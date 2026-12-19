@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Master Plan
 
 **Status:** Draft  
-**Version:** 0.3  
+**Version:** 0.4  
 **Last updated:** 2026-12-20
 
 ## 1. Product direction
@@ -414,3 +414,15 @@ The flow is a contract sequence, not a mandatory process topology. Each boundary
 ### 14.2 Implementation gate
 
 Implementation may begin only for a bounded capability whose contract, fixtures, error behavior and acceptance criteria are defined. A specification marked Draft is not evidence that an importer, geometry kernel, nesting algorithm or CAM engine has been implemented or production-validated.
+
+
+## 15. Geometry verification and kernel evaluation
+
+The next technical-risk work package is governed by two additional documents:
+
+- [Geometry and Nesting Verification Matrix](../verification/GEOMETRY_NESTING_VERIFICATION_MATRIX.md) defines controlled synthetic fixtures for primitives, transforms, topology, concave profiles, internal voids, geometric clearances, rotation policies, hard/soft constraints, determinism and Nesting-to-CAM invalidation.
+- [Geometry Kernel Evaluation Protocol](GEOMETRY_KERNEL_EVALUATION_PROTOCOL.md) defines hard gates, weighted criteria, benchmark workloads, prototype boundaries, licensing review and the required ADR output. It does not select a library.
+
+The fixture suite is the common acceptance baseline for candidate geometry providers. A candidate must not be scored before the same fixture set and controlled benchmark conditions have been applied. Correctness, numeric robustness, failure behavior, licensing and deployment are hard gates where applicable; performance cannot compensate for incorrect geometry.
+
+The initial evaluation must distinguish planar manufacturing suitability from broader B-rep/NURBS CAD suitability. A split geometry stack remains an admissible outcome if its boundaries are stable and the combined deployment is supportable.

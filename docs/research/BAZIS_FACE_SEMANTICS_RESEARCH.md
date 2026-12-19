@@ -98,3 +98,39 @@ The private research itself notes that B3D/FR3D raw binary structure is not a co
 Inspection of the private repository's `src/bazis.rs` and `src/bazis_geometry.rs` at the cited commit found that the current `PanelSolid` model contains contours, edge bandings and cuts, but no face-covering collection. The B3D sample research detects `Plastics`, yet the inspected panel extraction model does not expose it as a normalized panel field. The inspected geometry adapter also transfers `Cuts/Cut/Front` into an opaque parameter rather than resolving it to a physical face.
 
 This is an implementation coverage gap, not evidence that the source format lacks face data. ForgeCore 2.0 must not assume that the existing importer already preserves face coverings. A future adapter must add a lossless source record representation and a separately verified face-mapping stage before it can claim face-semantic preservation.
+
+## 8. Official BAZIS XML specification: additional verified vocabulary
+
+The official document **"Структура файла спецификации в формате XML"**, dated 2023-12-04, provides an independent production-data vocabulary (it is not a B3D binary specification).
+
+For a panel object, it explicitly lists:
+- `ЛицеваяСторона`: whether the face side is assigned (`Задана` / `Не задана`);
+- `Сторона`: `Сторона 1`, `Сторона 2`, or `Не задана`;
+- `СписокКромок1..4`: edge lists by panel side/edge index;
+- `ОблицовкаПласти1` and `ОблицовкаПласти2`;
+- `ПорядокОблицовкиПласти`, with separate `Сверху` and `Снизу` layer sequences;
+- `ОриентацияТекстуры`: `Горизонтальная`, `Вертикальная`, or `Не задана`.
+
+Within the XML face-covering material description, the schema lists material identity, dimensions, texture orientation, thickness and quantity. This means a robust import model must preserve not only the selected face covering but also its layer sequence and the texture orientation associated with the covering/material.
+
+The XML vocabulary confirms that BAZIS distinguishes a designated front face and two numbered sides in its production specification. It does **not** by itself prove:
+- whether `Сторона 1` corresponds to a particular local +Z/-Z normal;
+- whether `Сторона 1` is equivalent to the boolean `true` or `false` in `AddPlastic`;
+- whether `Сверху` / `Снизу` refer to the current panel local frame, assembly world frame, or a production-oriented view;
+- whether the XML `ЛицеваяСторона` enum is a boolean assignment flag only or also implies a direction elsewhere in the record.
+
+Therefore, store these XML values as source vocabulary and map them through a versioned profile only after controlled cross-export validation. Do not equate `Сторона 1`, `Сверху`, API boolean polarity, and ForgeCore `FaceA` without an explicit verified relation.
+
+### XML as a differential oracle
+
+For a single controlled BAZIS project, export both the native project and its official production XML. Compare:
+1. panel identity and part code;
+2. face-side assignment flag and numbered side;
+3. face covering 1/2, material code/name, thickness and quantity;
+4. top/bottom layer order;
+5. texture orientation;
+6. edge lists 1..4 versus contour-indexed edge-band records;
+7. hole position, direction vector, diameter and depth;
+8. groove dimensions and operation list.
+
+The XML is an independent semantic cross-check, not a substitute for the native project: it may be a production-oriented projection and may omit object history, exact geometry, source locators or operation detail. Every comparison must record omissions rather than treating XML as a lossless export.

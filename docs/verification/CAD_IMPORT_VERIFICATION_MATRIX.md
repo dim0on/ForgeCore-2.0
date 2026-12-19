@@ -1,0 +1,145 @@
+# ForgeCore 2.0 — CAD Import Verification Matrix
+
+**Status:** Draft  
+**Version:** 0.1  
+**Last updated:** 2026-12-20  
+**Document class:** Verification plan  
+**Scope:** Shared import invariants and source-specific fixture coverage for BAZIS, Rhino 3DM, DXF and DWG
+
+## 1. Purpose
+
+This matrix turns the CAD Import Contract into executable acceptance scenarios. It is a fixture plan, not evidence that any adapter/version currently passes. Each result must identify the exact source file fingerprint, source application/version, adapter build, mapping profile and test-run environment.
+
+Private production projects may be used for controlled local validation, but must not be copied into a public repository. Public fixtures should be synthetic, minimized or explicitly cleared for redistribution.
+
+## 2. Result vocabulary
+
+Each fixture/capability result is one of:
+- **PASS** — expected behavior and fidelity assertions are satisfied;
+- **LIMITED** — supported subset works, with declared and tested omissions;
+- **FAIL** — behavior violates a required invariant;
+- **UNSUPPORTED** — capability intentionally not implemented;
+- **UNVERIFIED** — no adequate fixture/evidence;
+- **INDETERMINATE** — source or numeric ambiguity prevents a defensible result.
+
+A format/version is production-supported only for the capability subset whose mandatory fixtures pass. A parser opening a file is not a PASS for semantic preservation.
+
+## 3. Shared import invariants
+
+| ID | Scenario | Required assertions |
+|---|---|---|
+| CI-001 | Source immutability | Source bytes and fingerprint are unchanged by import; all derived conversions are separate artifacts. |
+| CI-002 | Deterministic import | Same source fingerprint, adapter build and mapping profile produce equivalent canonical output and mapping report. |
+| CI-003 | Unknown version | Version is reported as unknown/unverified; no unsupported parser path is silently selected. |
+| CI-004 | Partial failure | Every discovered source object is accounted for as imported, opaque, skipped, invalid or failed; document status is partial/rejected as appropriate. |
+| CI-005 | Source locator mapping | Every mapped FDM/CGM object links to a source locator; unstable locators declare revision-scoped/unknown stability. |
+| CI-006 | Duplicate geometry | Geometrically identical but distinct source entities retain distinct source identities unless an explicit deduplication policy is selected. |
+| CI-007 | Unit conversion | Length, area and derived values preserve physical meaning; conversion and source/target units are recorded. |
+| CI-008 | Unknown units | Import may preserve source evidence, but dimensional manufacturing eligibility is blocked until units are resolved. |
+| CI-009 | Transform composition | Nested transforms preserve order, origin, handedness, reflection and scale; singular transforms fail safely. |
+| CI-010 | Analytic geometry | Lines, arcs, circles, ellipses and NURBS remain analytic where declared supported; no silent tessellation substitution. |
+| CI-011 | Polyline bulge | Positive/negative bulges produce correct arc direction, sweep and endpoints within declared tolerance. |
+| CI-012 | Composite contour | Member order/orientation is preserved; gaps and discontinuities are diagnosed, not silently closed. |
+| CI-013 | Region topology | Outer loops, holes and islands are classified correctly; self-intersections and ambiguous containment block automatic nesting. |
+| CI-014 | Annotation separation | Text, dimensions, centerlines, hatches and construction entities do not become machining geometry without an explicit rule. |
+| CI-015 | Metadata mapping | Material/thickness/features map only through verified source fields or versioned inference rules; conflicts remain unresolved. |
+| CI-016 | Opaque preservation | Unsupported/custom records remain traceable and recoverable where preservation is supported; they are not assigned invented semantics. |
+| CI-017 | Re-import change | Changed source creates a new import revision; user-authored corrections are not silently overwritten. |
+| CI-018 | Missing dependency | Missing linked file/xref is reported with affected objects and does not silently substitute stale content. |
+| CI-019 | Malformed input | Truncated, malformed, cyclic or oversized input fails safely without corrupting existing documents. |
+| CI-020 | Resource limits | File/entity/recursion/time/memory limits are enforced and recorded. |
+| CI-021 | Fidelity report | Entity-level and document-level mapping outcomes, diagnostics and capability coverage are complete. |
+| CI-022 | Transactional publish | Failed validation does not partially replace an existing project/document revision. |
+
+## 4. BAZIS fixture families
+
+BAZIS fixture status must be recorded independently for each exact project version and adapter path.
+
+| ID | Fixture family | Required assertions |
+|---|---|---|
+| BZ-01 | Minimal project/container | Container/version detection, file inventory and source fingerprint. |
+| BZ-02 | Single panel | Part identity, dimensions, thickness, material reference and manufacturing profile mapping where explicitly stored. |
+| BZ-03 | Assembly with repeated components | Parent/child structure, repeated occurrences and transforms preserved. |
+| BZ-04 | Non-rectangular panel | Analytic/profile geometry, holes and source-to-CGM traceability. |
+| BZ-05 | Drilling/boring metadata | Feature fields and coordinate/frame semantics verified against a controlled known project. |
+| BZ-06 | Edge/material metadata | Typed material/thickness/edge data distinguished from display labels. |
+| BZ-07 | Unknown record types | Unknown records retained/diagnosed; no semantic assignment from numeric ID alone. |
+| BZ-08 | Corrupt/truncated project | Safe failure and complete diagnostics. |
+| BZ-09 | Version migration | Same logical project saved by two exact BAZIS versions; structural/semantic differences documented. |
+| BZ-10 | Native versus neutral export | Compare geometry, part identity, hierarchy, materials and manufacturing metadata; report losses by domain. |
+
+The historical BAZIS research corpus may inform fixture design, but undocumented record semantics remain unverified until controlled experiments establish them.
+
+## 5. Rhino 3DM fixture families
+
+| ID | Fixture family | Required assertions |
+|---|---|---|
+| RH-01 | Rhino 8/9 document header | Exact file/application version, units and document tolerances detected. |
+| RH-02 | Mixed analytic curves | Line, arc, circle, ellipse, polyline and NURBS parameters preserved. |
+| RH-03 | Brep and surfaces | Supported topology/geometry mapped; unsupported data retained opaquely with fidelity report. |
+| RH-04 | Nested block instances | Definition/reference graph and composed transforms preserved without flattening identity. |
+| RH-05 | Layers/groups/attributes | Hierarchy, visibility-independent object attributes, names and user text preserved. |
+| RH-06 | Display/render meshes | Display mesh is not mistaken for exact manufacturing geometry. |
+| RH-07 | Plugin user data | Unknown user data remains opaque/diagnosed; no destructive drop without reporting. |
+| RH-08 | Invalid/open geometry | Open wires, invalid Breps and self-intersections correctly diagnosed for intended use. |
+
+Rhino 8 and Rhino 9 are separate rows in the compatibility report, even when the same adapter implementation is used.
+
+## 6. DXF fixture families
+
+| ID | Fixture family | Required assertions |
+|---|---|---|
+| DX-01 | Version and units | Header version, INSUNITS and unitless/unknown cases handled explicitly. |
+| DX-02 | Basic entities | LINE, ARC, CIRCLE, ELLIPSE geometry preserved analytically. |
+| DX-03 | LWPOLYLINE bulges | Positive/negative bulge, closed flag, widths and vertex ordering handled. |
+| DX-04 | Legacy/3D POLYLINE | Vertex sequence, flags and dimensionality preserved or explicitly unsupported. |
+| DX-05 | SPLINE | Degree, knots, control points, weights and domain preserved where supported. |
+| DX-06 | OCS and extrusion | Non-default extrusion direction and object coordinate system transformed correctly. |
+| DX-07 | Nested BLOCK/INSERT | Base point, insertion point, scale, rotation, nested references and attributes preserved. |
+| DX-08 | Model/paper space | Paper-space annotations are not mistaken for manufacturing geometry. |
+| DX-09 | Annotation and hatch | TEXT, MTEXT, DIMENSION and HATCH classification follows explicit policy. |
+| DX-10 | XREF/proxy | External dependency and unsupported proxy handling reported accurately. |
+
+## 7. DWG fixture families
+
+| ID | Fixture family | Required assertions |
+|---|---|---|
+| DW-01 | Version matrix | Exact DWG version detected and matched to the decoder's declared support. |
+| DW-02 | Native decoder | Entity/metadata coverage compared with source application and reference export. |
+| DW-03 | Conversion to DXF | Original DWG retained; converter/version/settings and conversion losses recorded. |
+| DW-04 | Proxy/custom objects | Unsupported custom objects retained or explicitly reported; no silent disappearance. |
+| DW-05 | Xrefs/blocks/units | Dependency graph, block transforms and unit semantics preserved through native read or conversion. |
+
+DWG support cannot be declared based on DXF fixture results.
+
+## 8. Compatibility record template
+
+For each format/version/import path, record:
+
+| Field | Example content |
+|---|---|
+| Format family | BAZIS / 3DM / DXF / DWG |
+| Exact source version | Exact application/file version, not a family label |
+| Import path | Native parser / vendor API / neutral conversion |
+| Adapter build | Immutable build or commit identifier |
+| Mapping profile | ID and version |
+| Fixture corpus | Version and fixture IDs |
+| Capability subset | Entity, geometry, metadata and hierarchy coverage |
+| Result | PASS / LIMITED / FAIL / UNSUPPORTED / UNVERIFIED / INDETERMINATE |
+| Known losses | Explicit domain-by-domain list |
+| Runtime/license | SDK/runtime versions and distribution conditions |
+| Evidence | Test logs, reference exports and approved sample fingerprints |
+
+## 9. Release gates
+
+1. **Parser gate:** format/version detection, source immutability, bounded resource use and safe failure pass.
+2. **Geometry gate:** required analytic geometry, units, frames, topology and error bounds pass.
+3. **Semantic gate:** part hierarchy, materials, thickness and manufacturing features are verified for the declared subset.
+4. **Workflow gate:** only eligible parts proceed to Nesting/CAM; unresolved/partial imports remain blocked or quarantined.
+5. **Compatibility gate:** exact version/path/capability claims are backed by fixture results and published in the compatibility matrix.
+
+A release may pass a limited subset, but the subset and exclusions must be explicit. No universal format-support claim is permitted.
+
+## 10. Data handling
+
+Private customer/production projects and proprietary source files are not committed to the public repository. The public fixture corpus should use generated or cleared samples. Test reports may contain fingerprints and minimized structural summaries, but must not disclose confidential geometry, customer names, job identifiers or embedded personal data.

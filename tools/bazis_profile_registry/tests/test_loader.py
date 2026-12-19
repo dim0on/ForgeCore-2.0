@@ -1,0 +1,90 @@
+import unittest
+
+from loader import ProfileError, SourceIdentity, resolve_profile, validate_semantics
+
+
+def make_profile(status="active", build="2026.1"):
+    return {
+        "profile_status": status,
+        "source": {
+            "vendor": "BAZIS", "product": "Furniture", "build": build,
+            "path": "native_b3d", "format_revision": "B3D-1",
+            "api_revision": None, "exporter_revision": None,
+        },
+        "fixture_set": {"fixture_ids": ["BZ-F01"]},
+        "evidence_manifest": [{
+            "evidence_id": "EV-1", "kind": "fixture_run",
+            "reference": "BZ-F01", "summary": "controlled fixture run",
+        }],
+        "rules": [{
+            "rule_id": "PANEL.TYPE",
+            "source_namespace": "bazis.b3d",
+            "source_locator": {"kind": "record_path", "path": "Panel.Type"},
+            "source_type": "integer",
+            "target_field": "part.kind",
+            "transform": {"kind": "enum_map", "parameters": {"4002": "panel"}},
+            "evidence_status": "verified",
+            "evidence_refs": ["EV-1"],
+            "supported_builds": ["2026.1"],
+            "conflict_policy": "fail_closed",
+            "missing_policy": "leave_unset",
+            "loss_policy": "preserve_raw_with_diagnostic",
+        }],
+    }
+
+
+class RegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.identity = SourceIdentity(
+            "BAZIS", "Furniture", "2026.1", "native_b3d", "B3D-1"
+        )
+
+    def test_exact_identity_selects_profile(self):
+        profile = make_profile()
+        self.assertIs(resolve_profile([profile], self.identity), profile)
+
+    def test_nearby_build_does_not_fallback(self):
+        with self.assertRaises(ProfileError) as ctx:
+            resolve_profile([make_profile()], SourceIdentity(
+                "BAZIS", "Furniture", "2026.2", "native_b3d", "B3D-1"
+            ))
+        self.assertEqual(ctx.exception.code, "no_exact_active_profile")
+
+    def test_template_is_never_selected(self):
+        with self.assertRaises(ProfileError):
+            resolve_profile([make_profile(status="template")], self.identity)
+
+    def test_source_namespaces_are_isolated(self):
+        profile = make_profile()
+        profile["rules"][0]["source_namespace"] = "bazis.production_xml"
+        with self.assertRaises(ProfileError) as ctx:
+            validate_semantics(profile, "test-profile")
+        self.assertEqual(ctx.exception.code, "source_namespace_path_mismatch")
+
+    def test_dangling_evidence_reference_is_rejected(self):
+        profile = make_profile()
+        profile["rules"][0]["evidence_refs"] = ["MISSING"]
+        with self.assertRaises(ProfileError) as ctx:
+            validate_semantics(profile, "test-profile")
+        self.assertEqual(ctx.exception.code, "dangling_evidence_reference")
+
+    def test_opaque_mapping_cannot_promote_semantics(self):
+        profile = make_profile()
+        profile["rules"][0]["evidence_status"] = "opaque"
+        with self.assertRaises(ProfileError) as ctx:
+            validate_semantics(profile, "test-profile")
+        self.assertEqual(ctx.exception.code, "unsafe_nonverified_transform")
+
+    def test_conflicting_rules_are_rejected(self):
+        profile = make_profile()
+        conflict = dict(profile["rules"][0])
+        conflict["rule_id"] = "PANEL.TYPE.CONFLICT"
+        conflict["target_field"] = "part.material"
+        profile["rules"].append(conflict)
+        with self.assertRaises(ProfileError) as ctx:
+            validate_semantics(profile, "test-profile")
+        self.assertEqual(ctx.exception.code, "conflicting_rules")
+
+
+if __name__ == "__main__":
+    unittest.main()

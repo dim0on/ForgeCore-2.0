@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Master Plan
 
 **Status:** Draft  
-**Version:** 0.5  
+**Version:** 0.6  
 **Last updated:** 2026-12-20
 
 ## 1. Product direction
@@ -445,3 +445,11 @@ The ownership boundary is deliberate: FDM owns domain identity and manufacturing
 The first conformance target is CGM-Panel-2D. This does not imply that every listed geometry kind or operation is already implemented. Provider-native types, handles and topology indices remain prohibited in persisted CGM and application contracts.
 
 The geometry service is initially an in-process modular-monolith boundary. IPC and process isolation remain deferred until evidence from provider stability, licensing or deployment justifies them. No serialization format, programming language or geometry provider is selected by these specifications.
+
+## 17. CAD Import contract and verification
+
+[CAD Import Contract](CAD_IMPORT_CONTRACT.md) now defines the source-to-FDM/CGM boundary, immutable source preservation, source locators, fidelity/mapping outcomes, partial-import states, geometry normalization, manufacturing-intent separation, re-import behavior and adapter responsibilities. It includes additional preservation requirements for BAZIS, Rhino 3DM, DXF and DWG.
+
+[CAD Import Verification Matrix](../verification/CAD_IMPORT_VERIFICATION_MATRIX.md) defines shared invariants and format-specific fixture families. It is a test plan, not evidence that any adapter/version currently passes. Compatibility claims must be scoped to exact source version, adapter path/build and verified entity/metadata capability.
+
+The initial adapter priorities remain BAZIS 2021/2022, Rhino 8/9, and DXF/DWG. Native project semantics and neutral geometry exchange are separate capability paths. DWG is not considered supported by virtue of DXF support. Unknown source units, ambiguous manufacturing semantics and incomplete geometry block automatic manufacturing use.

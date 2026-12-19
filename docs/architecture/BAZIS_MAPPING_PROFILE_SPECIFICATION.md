@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — BAZIS Mapping Profile Specification
 
 **Status:** Draft  
-**Version:** 0.1  
+**Version:** 0.2  
 **Last updated:** 2026-12-20  
 **Document class:** Architecture specification  
 **Scope:** Versioned source-to-FDM mapping rules for BAZIS native data, Script API and production XML
@@ -402,3 +402,37 @@ No general BAZIS version support is declared here. The next implementation seque
 6. publish compatibility only after the relevant release gates pass.
 
 No parser or profile implementation is implied by this document.
+
+## 18. Machine-readable profile schema and registry
+
+The normative machine-readable contract is [`schemas/bazis-mapping-profile.schema.json`](../../schemas/bazis-mapping-profile.schema.json), JSON Schema Draft 2020-12. The initial non-loadable example is [`profiles/bazis/template.native-b3d.profile.json`](../../profiles/bazis/template.native-b3d.profile.json). The example deliberately has no exact BAZIS build, no fixture assignment and no semantic rules; it is a template, not a supported profile.
+
+### 18.1 Registry layout and identity
+
+The initial repository layout is:
+
+- `schemas/bazis-mapping-profile.schema.json`: normative profile schema;
+- `profiles/bazis/<profile-id>.profile.json`: immutable profile revisions, one source compatibility path per profile;
+- `profiles/bazis/README.md`: registry conventions and review/release process (to be added with the registry implementation).
+
+A profile ID remains stable across revisions; `profile_revision` changes whenever rules, evidence status, compatibility, transforms or fixture scope changes. Published profile artifacts are immutable. A corrected profile is a new revision that supersedes the prior one.
+
+### 18.2 Activation gates
+
+A profile with `profile_status=active` is eligible for runtime selection only when it has an exact non-empty source build, at least one fixture ID, and a non-empty rule set. Every rule marked `verified` must reference evidence. Coordinate-transform rules must declare both source and target frames. These conditions are enforced by the JSON Schema where expressible and MUST also be checked by the registry loader.
+
+The loader must additionally validate semantic invariants that JSON Schema cannot establish: source namespace/path compatibility, fixture existence and result, supported-build match, rule conflicts, transform parameter validity, and that each claimed capability has its required passing fixtures. Schema-valid does not mean evidence-valid.
+
+### 18.3 Deterministic resolution
+
+The registry query key is exact source vendor/product/build, import path, and detected format/API/export revision. Resolution must return exactly one active compatible profile or a typed failure: `unknown_source_build`, `unsupported_source_path`, `revision_mismatch`, `no_active_profile`, `ambiguous_profile`, or `profile_prerequisite_failed`. Zero or multiple matches never result in arbitrary selection.
+
+The resolver must not use semantic version proximity, filename heuristics, locale, machine installation defaults or a user's most recently used profile as an implicit fallback. Any manually selected inspection-only compatibility override is stored outside the immutable profile and cannot elevate evidence or enable manufacturing release.
+
+### 18.4 Capability-scoped activation
+
+An active profile does not make every BAZIS field supported. Runtime capability is derived per rule/feature from evidence status and passing fixtures. A profile may decode a panel and preserve raw coverings while face identity remains unknown; in that state, geometry inspection can proceed but face-dependent Nesting/CAM operations remain gated. Registry selection and manufacturing eligibility are separate decisions.
+
+### 18.5 Validation and publication
+
+Every profile artifact must pass JSON Schema validation, registry semantic validation, exact-selection tests, fixture-reference integrity checks and regression tests before publication. CI must reject an active profile with placeholder build/revision values, missing fixture references, unreviewed verified rules, duplicate IDs or conflicting active compatibility keys. No production profile is published by this initial schema/template change.

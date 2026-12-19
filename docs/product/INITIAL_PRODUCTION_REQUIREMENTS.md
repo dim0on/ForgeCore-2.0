@@ -31,7 +31,7 @@ The initial target is to reduce manual work currently split across BAZIS CNC, Ar
 
 ### 2.3 Postprocessor policy
 
-The current expectation is standard G-code without unusual custom requirements. This is a working assumption, not a sufficient postprocessor specification.
+The initial output target is G-code accepted by the existing NCStudio 5.5.60 machine setup. “Standard G-code” describes the practical expectation, but does not prove that different controllers accept identical programs. PathMaster must be validated separately.\n\nThe CAM data model must be controller-independent and preserve semantic motion metadata before any postprocessor is designed. See [CAM Toolpath IR specification](../architecture/CAM_TOOLPATH_IR_SPECIFICATION.md). Postprocessor architecture is intentionally deferred to a dedicated design phase.
 
 Each machine profile must independently define and test:
 - supported G-code dialect and controller version;
@@ -93,7 +93,7 @@ Provide configurable placement policies for small parts, including:
 - prefer placement toward the sheet center; and/or
 - prohibit placement within a configurable edge exclusion band, initially 50 mm from the sheet boundary.
 
-These policies are alternatives or combinable rules selected by the operator/job template, not one hard-coded behavior. Define what qualifies as a "small part" using configurable criteria (e.g. area, minimum dimension, bounding-box dimensions, or a named part class); do not invent a universal threshold.
+These policies are alternatives or combinable rules selected by the operator/job template, not one hard-coded behavior. They are generic nesting constraints and MUST NOT be coupled to a specific vacuum-table layout, vacuum-zone topology, or machine model. Machine-specific hold-down strategies may later consume the nest as an independent planning/verification layer. Define what qualifies as a "small part" using configurable criteria (e.g. area, minimum dimension, bounding-box dimensions, or a named part class); do not invent a universal threshold.
 
 The 50 mm value is an initial shop requirement and must be configurable per machine, spoilboard/vacuum-zone setup, material, and job. The exclusion geometry must account for the actual usable sheet boundary and any machine/workholding zones.
 

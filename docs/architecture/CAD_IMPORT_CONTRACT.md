@@ -431,3 +431,5 @@ Evidence status (`verified`, `observed`, `inferred`, `opaque`, `unsupported`, `c
 The BAZIS Mapping Profile schema, registry-selection contract and reference loader are defined in `BAZIS_MAPPING_PROFILE_SPECIFICATION.md` and implemented initially under `tools/bazis_profile_registry/`.
 
 The loader validates profile artifacts and exact source compatibility; it does not detect a BAZIS build from source bytes, decode B3D/FR3D, execute mapping rules or certify semantic fidelity. Those responsibilities remain separate adapter and verification stages. Until source probing and fixture-backed capability gates are implemented, the checked-in template cannot be selected and BAZIS semantic import remains unsupported/unverified as appropriate to the import result.
+
+The profile loader also validates the machine-readable BAZIS fixture catalog at `verification/fixtures/bazis-fixtures.catalog.json`. A catalog entry in `planned` or `unverified` state cannot satisfy an active profile's fixture gate. Catalog status is recorded evidence metadata; it is not independently verified by the loader, and the fixture execution harness remains a separate implementation task.

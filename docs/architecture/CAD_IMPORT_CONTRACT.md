@@ -374,3 +374,24 @@ A layer/object name such as CUT, DRILL or 18mm is not sufficient by itself to es
 Source files are untrusted. Adapters enforce configurable limits for file size, entity count, nesting/recursion depth, decompression expansion, memory, CPU/time and external references. Do not execute embedded scripts, macros, plugins or external commands during import. Do not automatically resolve arbitrary network paths. External dependencies require explicit resolution policy and read-only access.
 
 Malformed/truncated files, cyclic block/assembly references, pathological curves and decompression bombs must fail safely without corrupting existing document state.
+
+## 20. Face-aware import mapping
+
+For panel-oriented sources, adapters MUST inspect and preserve physical face semantics independently of the part's planar contour and coordinate orientation.
+
+Where the source format exposes them, import:
+- front/back or top/bottom face identifiers and the source application's definition of those terms;
+- face-specific laminate, veneer, foil, finish, texture, color and material/catalog references;
+- grain direction and its coordinate frame;
+- edge banding/edge finish independently from face finish;
+- drilling, pocketing, recess, engraving and other features with their source face/access side;
+- through-feature entry/exit semantics where available;
+- source-side orientation, part coordinate frame and any flip/rotation state.
+
+The adapter MUST record the source vocabulary and mapping rule used to map source sides to ForgeCore's stable physical face identities (Face A/Face B). It MUST NOT assume that "front" always maps to Face A across projects, templates or source versions. If the mapping cannot be established, face assignment remains unknown and the import report identifies the affected part/features.
+
+Face-specific source data may be distributed across panel records, material catalogs, edge/face assignments, drilling records or assembly context. The adapter may combine evidence only through a documented, version-specific mapping rule. A display color, layer name or arbitrary label is not sufficient proof of physical face identity.
+
+A source export that preserves outline geometry but drops face assignments or side-bound machining metadata is a lossy import path. It may still be offered for geometry-only workflows, but the fidelity report MUST explicitly mark face semantics unavailable; it cannot claim manufacturing-semantic preservation.
+
+A part with unknown face orientation may be imported for inspection, but automatic face-sensitive nesting/CAM eligibility is blocked until the operator or a verified mapping resolves the ambiguity. User-confirmed mappings are stored as explicit, revision-scoped decisions and must not mutate the source artifact.

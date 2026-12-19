@@ -158,3 +158,22 @@ Private customer/production projects and proprietary source files are not commit
 | CI-F08 | Missing side assignment | Import remains inspectable but automatic face-sensitive manufacturing eligibility is blocked. |
 | CI-F09 | Conflicting side metadata | Conflict is diagnosed; adapter does not pick a side based on display order or color. |
 
+## 12. BAZIS face-semantics controlled fixtures
+
+These fixtures are specifically intended to establish side mappings from evidence. They are test scenarios, not claims that current BAZIS import already passes them.
+
+| ID | Scenario | Required assertions |
+|---|---|---|
+| BZ-F01 | Single-face covering | A covering created on one known physical face is retained with source locator, material and thickness; side mapping is not guessed. |
+| BZ-F02 | Opposite-face covering | Same panel with covering on the opposite face proves whether source representation distinguishes the two sides. |
+| BZ-F03 | Dual-face coverings | Different materials on both faces map independently; source layer/order metadata is retained. |
+| BZ-F04 | Script API side boolean | Controlled `AddPlastic(material, false/true)` exports establish boolean polarity against UI-created reference panels; repeat for each supported BAZIS version. |
+| BZ-F05 | XML face cross-check | B3D/API assignments compare with XML `ОблицовкаПласти1/2` and `ПорядокОблицовкиПласти`; unresolved correspondence remains unknown. |
+| BZ-F06 | Cuts Front polarity | Matched machining features created from opposite physical faces establish the meaning and polarity of `Cuts/Cut/Front`; field name alone is not accepted as proof. |
+| BZ-F07 | Cut geometry frame | `Contour` and `Trajectory` blobs are compared with API/reference exports to establish coordinate frame, handedness, units and operation geometry. |
+| BZ-F08 | Panel assembly transform | Parent rotation/transform does not change physical face identity; local and world face normals transform consistently. |
+| BZ-F09 | Through-feature direction | Entry face, exit face and through/depth semantics are recorded independently where the source exposes them. |
+| BZ-F10 | Edge-versus-face separation | `Butts/Butt` remains edge metadata linked to contour elements; `Plastics/Plastic` remains face-covering metadata. No cross-domain inference is allowed. |
+| BZ-F11 | Missing/ambiguous side | Missing or conflicting source-side evidence produces `unknown` plus diagnostics and blocks face-sensitive manufacturing eligibility. |
+| BZ-F12 | Version/profile regression | Boolean polarity, `Front` semantics and XML mapping are revalidated per exact BAZIS version and mapping-profile revision. |
+

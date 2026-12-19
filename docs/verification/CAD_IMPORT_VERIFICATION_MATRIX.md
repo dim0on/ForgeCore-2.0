@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — CAD Import Verification Matrix
 
 **Status:** Draft  
-**Version:** 0.1  
+**Version:** 0.2  
 **Last updated:** 2026-12-20  
 **Document class:** Verification plan  
 **Scope:** Shared import invariants and source-specific fixture coverage for BAZIS, Rhino 3DM, DXF and DWG
@@ -193,3 +193,24 @@ The official BAZIS XML specification exposes production vocabulary for numbered 
 | BZ-XML-08 | XML projection loss | Fields absent from XML remain sourced from native data or explicitly unavailable; XML omission is not interpreted as source absence. |
 | BZ-XML-09 | Cross-export consistency | Native project, Script API export and XML agree for all verified face/material assignments; conflicts block semantic promotion. |
 
+## 14. BAZIS mapping-profile fixtures
+
+These tests verify profile selection, rule governance and provenance independently from the semantic correctness of individual mappings. They are required in addition to BZ-F01..BZ-F12 and BZ-XML-01..09.
+
+| ID | Scenario | Required assertions |
+|---|---|---|
+| BZ-MP-01 | Exact profile selection | Exact BAZIS build, source path and format/API/export revision select only a compatible profile. |
+| BZ-MP-02 | Unknown build | Unknown build is reported; no nearest-version or generic profile is silently selected. |
+| BZ-MP-03 | Source-path separation | Native, Script API and XML vocabularies remain isolated unless an evidenced relation exists. |
+| BZ-MP-04 | Rule provenance | Every promoted target value identifies the raw locator, rule, profile revision and fixture evidence. |
+| BZ-MP-05 | Conflicting mappings | Conflicting rules/source paths produce diagnostics; no last-rule-wins behavior occurs. |
+| BZ-MP-06 | Missing versus undefined | An absent field and an explicit undefined enum remain distinguishable. |
+| BZ-MP-07 | Unknown enum preservation | Unknown values survive as opaque evidence and are not coerced to a default. |
+| BZ-MP-08 | Exact versus fallback | Fallback requires explicit acceptance, remains unverified and cannot unlock manufacturing eligibility. |
+| BZ-MP-09 | Profile revision invalidation | Profile/rule changes invalidate dependent mapped values and downstream derived artifacts. |
+| BZ-MP-10 | Operator mapping revision | Operator correction is separate from source/profile data and is revision-scoped with provenance. |
+| BZ-MP-11 | Opaque round-trip | Unmapped payloads survive import/save/reload where container support allows. |
+| BZ-MP-12 | Frame and handedness | Verified transforms preserve face identity, vectors and directional machining semantics. |
+| BZ-MP-13 | Version regression | Every declared supported build reruns mandatory mapping fixtures before compatibility is retained. |
+
+A PASS for profile selection does not imply a PASS for face, edge, hole or machining semantics. Each semantic capability remains gated by its own fixtures and evidence status.

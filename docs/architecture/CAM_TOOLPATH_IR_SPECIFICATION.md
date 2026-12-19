@@ -74,14 +74,19 @@ Spindle start/stop/speed changes, feed-mode changes, tool changes, dwell, coolan
 
 The sequence semantics must define whether a state applies before or after a motion record. The effective process state for every motion must be determinable without parsing controller code.
 
-### 4.3 Provenance and diagnostics
+### 4.3 Safe-area and connection constraints
+
+The IR MUST be able to represent approach/retract and link constraints with an explicit safe-area geometry type. At minimum, the schema must not assume that every safe area is a single horizontal plane: plane-based and cylindrical definitions must be representable, with their parameters, coordinate frame, and validity/diagnostic state. Lead/link boundaries and their movement semantics must remain explicit and must not be collapsed into generic travel moves.
+
+### 4.4 Provenance and diagnostics
 
 Each segment/event SHOULD retain its generating operation, strategy, source feature/geometry references, engine/provider and version, and relevant calculation parameters. Unsupported or ambiguous source data must remain visible as diagnostics; it must not be silently converted into a plausible cutting move.
 
 ## 5. Feed and spindle control granularity
 
 Feed rate and spindle speed are not only operation-level settings. The IR MUST permit their values or overrides to vary at any supported segment/event boundary, including:
-- rapid/positioning;
+- rapid/positioning (including separately classified link-rapid, approach-rapid and retract-rapid where the source distinguishes them);
+- skim/non-cutting feed moves;
 - approach and retract;
 - plunge and ramp entry;
 - lead-in and lead-out;

@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Master Plan
 
 **Status:** Draft  
-**Version:** 0.9  
+**Version:** 1.0  
 **Last updated:** 2026-12-20
 
 ## 1. Product direction
@@ -238,7 +238,7 @@ Deliverables:
 - native normalized project/package prototype;
 - first narrow BAZIS and Rhino intake paths based on confirmed source mechanisms;
 - source-to-normalized mapping and fidelity reports;
-- versioned BAZIS Mapping Profile registry with exact build/path matching, evidence-bearing rules and fail-closed behavior;
+- versioned BAZIS Mapping Profile registry with exact build/path matching, evidence-bearing rules and fail-closed behavior;\n- reference profile loader with JSON Schema validation, semantic checks, deterministic exact-match resolution and regression tests;
 - controlled native/API/XML differential fixtures for face, edge, machining and coordinate semantics;
 - synthetic/anonymized regression fixtures.
 
@@ -472,3 +472,10 @@ The profile records atomic rules, transforms, units/frames, evidence status, fix
 
 
 The profile contract now has a Draft 2020-12 [JSON Schema](../../schemas/bazis-mapping-profile.schema.json) and a deliberately non-loadable [BAZIS profile template](../../profiles/bazis/template.native-b3d.profile.json). The next source-intake implementation step is a deterministic registry resolver and schema/semantic validation pipeline; the template is not a compatibility claim.
+
+
+## 10. BAZIS profile registry implementation status
+
+The repository now contains the first reference loader under `tools/bazis_profile_registry/`. It validates the profile schema, checks key cross-field invariants and resolves only an exact active source identity. The checked-in BAZIS profile remains a non-loadable template; no BAZIS build is yet declared production-supported.
+
+This is an implementation milestone within Phase 1, not completion of BAZIS intake. Remaining gates include source build/format probing, an authoritative fixture-result catalog, capability-to-fixture evidence checks, source decoding, raw payload preservation, and controlled native/API/XML differential validation.

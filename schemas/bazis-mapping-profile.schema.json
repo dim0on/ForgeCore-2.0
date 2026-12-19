@@ -386,7 +386,115 @@
             "null"
           ]
         }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "evidence_status": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "evidence_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_refs": {
+                "minItems": 1
+              },
+              "confidence_note": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "transform": {
+                "properties": {
+                  "kind": {
+                    "const": "coordinate_transform"
+                  }
+                }
+              }
+            },
+            "required": [
+              "transform"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_frame": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target_frame": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "profile_status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "profile_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "build": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "rules": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile_status": {
+            "enum": [
+              "active",
+              "deprecated"
+            ]
+          }
+        },
+        "required": [
+          "profile_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fixture_set": {
+            "properties": {
+              "fixture_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        }
       }
     }
-  }
+  ]
 }

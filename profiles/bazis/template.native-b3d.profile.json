@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "bazis.template.native-b3d",
+  "profile_revision": "0.1.0",
+  "profile_status": "template",
+  "source": {
+    "vendor": "BAZIS",
+    "product": null,
+    "build": null,
+    "path": "native_b3d",
+    "format_revision": null,
+    "api_revision": null,
+    "exporter_revision": null
+  },
+  "adapter": {
+    "id": "forgecore.bazis.native",
+    "version": "0.0.0-template"
+  },
+  "fixture_set": {
+    "revision": "unassigned",
+    "fixture_ids": []
+  },
+  "evidence_manifest": [],
+  "rules": [],
+  "notes": [
+    "NON-LOADABLE TEMPLATE: exact BAZIS build and format revision are not established.",
+    "No semantic mapping rules are verified. Do not activate or use this template for manufacturing import."
+  ]
+}

@@ -1,4 +1,8 @@
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from loader import ProfileError, SourceIdentity, resolve_profile, validate_semantics
 
@@ -74,6 +78,13 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaises(ProfileError) as ctx:
             validate_semantics(profile, "test-profile")
         self.assertEqual(ctx.exception.code, "unsafe_nonverified_transform")
+
+    def test_rule_must_declare_exact_profile_build(self):
+        profile = make_profile()
+        profile["rules"][0]["supported_builds"] = ["2026.2"]
+        with self.assertRaises(ProfileError) as ctx:
+            validate_semantics(profile, "test-profile")
+        self.assertEqual(ctx.exception.code, "rule_build_scope_mismatch")
 
     def test_conflicting_rules_are_rejected(self):
         profile = make_profile()

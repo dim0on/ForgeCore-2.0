@@ -48,6 +48,7 @@ class RegistryTests(unittest.TestCase):
         profiles = load_registry(
             root / "profiles" / "bazis",
             root / "schemas" / "bazis-mapping-profile.schema.json",
+            root / "verification" / "fixtures" / "bazis-fixtures.catalog.json",
         )
         self.assertEqual(len(profiles), 1)
         with self.assertRaises(ProfileError) as ctx:

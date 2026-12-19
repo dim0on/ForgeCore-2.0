@@ -312,3 +312,65 @@ The following require evidence and/or dedicated ADRs:
 - whether source artifact storage is embedded, linked, or content-addressed.
 
 These decisions MUST NOT be guessed in parser code.
+
+## 17. Adapter-specific preservation requirements
+
+### 17.1 BAZIS project families
+
+BAZIS support is version- and project-structure-specific. The adapter capability manifest must distinguish container/package decoding, record/object parsing, geometry interpretation, material/part metadata extraction and manufacturing-data interpretation as separate capabilities.
+
+For BAZIS 2021/2022 and candidate newer releases through 2026:
+- record exact application/project version and any exporter/API build used;
+- preserve unknown records and source locators where feasible;
+- do not infer undocumented record semantics from numeric IDs, adjacency or recurring byte patterns alone;
+- separate a successfully decoded field from a semantically verified field;
+- retain raw/opaque representations for records whose meaning is unresolved;
+- treat native project parsing and neutral geometry export as different import paths with different fidelity reports.
+
+A vendor API/exporter route must record export settings and known omissions. A neutral export may provide geometry fallback, but cannot claim to preserve native assembly, material catalog, drilling or CAM semantics unless each has fixture evidence.
+
+### 17.2 Rhino 3DM
+
+Rhino 8 and Rhino 9 must be separate tested compatibility targets. Preserve object identifiers where available, object attributes, layer hierarchy, groups, instance definitions and references, transforms, document units/tolerances, user text and supported geometry classes.
+
+Do not flatten block instances without retaining instance identity and transform. Render/display meshes are not exact NURBS or B-rep geometry. Plugin-specific user data and history may be retained opaquely when it cannot be interpreted. RhinoCommon or another vendor runtime remains adapter-internal and its version/deployment/license requirements must be recorded.
+
+### 17.3 DXF
+
+At minimum, the fixture suite must cover LINE, ARC, CIRCLE, ELLIPSE, LWPOLYLINE including bulge arcs, POLYLINE/3D POLYLINE, SPLINE, INSERT/BLOCK, HATCH, TEXT/MTEXT, DIMENSION, XREF and proxy/unknown entities.
+
+The adapter must preserve entity handles, layers, model/paper space distinction, header units, OCS/extrusion direction, block insertion transforms and nested block structure. It must not interpret text, dimensions, hatch patterns or construction entities as cut geometry without an explicit mapping rule.
+
+### 17.4 DWG
+
+DWG is a separately versioned and licensed capability; DXF support does not imply DWG support. Record the exact decoder SDK/library and version, supported DWG versions, license and deployment conditions.
+
+If conversion to DXF is used, retain the original DWG as source, record converter/version/settings, and report conversion loss. Proxy/custom entities, xrefs, blocks, units and metadata must be included in the conversion verification fixtures.
+
+## 18. Import mapping and geometry normalization details
+
+### 18.1 Source locators and instances
+
+A source locator may be a native GUID/handle, record path, assembly path, or block path plus entity handle. Its stability is declared as persistent, revision-scoped or unknown. A display name or geometry hash alone is never an identity key.
+
+Repeated source instances may share one canonical definition geometry, but each occurrence retains its own source identity, parent, transform and attributes. If an adapter cannot preserve occurrence semantics, it must report the loss rather than silently flattening.
+
+### 18.2 Unit and transform policy
+
+Unknown units block dimensional manufacturing use; the importer must not guess millimetres. Capture document-level and per-object units where the format supports them. Preserve transform composition order, handedness, non-uniform scale, reflection and shear. If the canonical geometry profile cannot represent a transform safely, preserve the source object opaquely or reject that conversion with a diagnostic.
+
+### 18.3 Analytic geometry preservation
+
+Preserve line, circular arc, circle, ellipse, elliptic arc and NURBS data analytically where supported. Polyline bulges must become correctly oriented circular arcs, not straight chords. Composite curves retain member order and orientation. Tessellation is a separate representation with a declared error bound; it must not replace exact geometry for nesting or CAM.
+
+A collection of closed curves is not automatically a manufacturing region. Validate connectivity, closure, degeneracy, self-intersection, coincident boundaries, planarity, containment and holes/islands under explicit tolerances. Region construction is a derived activity with provenance.
+
+### 18.4 Manufacturing semantic inference
+
+A layer/object name such as CUT, DRILL or 18mm is not sufficient by itself to establish manufacturing meaning. Map material, thickness, grain, edge banding, drilling and operation metadata only from documented source fields/catalog references or a versioned, reviewable inference rule. Inferred profiles carry confidence and require review under the import policy.
+
+## 19. Security and resource limits
+
+Source files are untrusted. Adapters enforce configurable limits for file size, entity count, nesting/recursion depth, decompression expansion, memory, CPU/time and external references. Do not execute embedded scripts, macros, plugins or external commands during import. Do not automatically resolve arbitrary network paths. External dependencies require explicit resolution policy and read-only access.
+
+Malformed/truncated files, cyclic block/assembly references, pathological curves and decompression bombs must fail safely without corrupting existing document state.

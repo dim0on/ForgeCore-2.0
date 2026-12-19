@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Nesting Engine Specification
 
 **Status:** Draft  
-**Version:** 0.2  
+**Version:** 0.3  
 **Last updated:** 2026-12-20  
 **Document class:** Architecture specification  
 **Scope:** Machine-independent sheet nesting, geometric feasibility, orientation, constraints and result semantics
@@ -282,3 +282,81 @@ An explicitly approved manual override may admit a profile for a restricted work
 Nesting results MUST carry the import revision, source artifact fingerprint, profile revision and CGM geometry revision for every placed/unplaced part instance. If any dependency changes, the result becomes stale and cannot be reused for CAM release without revalidation.
 
 The import eligibility gate is independent of the geometry provider. It evaluates ForgeCore quality/confidence/diagnostic contracts, not provider-specific success flags.
+
+## 18. Physical face orientation and reversible placement
+
+In-plane rotation and physical face orientation are independent placement dimensions. A placement MUST record both.
+
+### 18.1 Face model
+
+Each Part Definition exposes stable physical face identities (initially Face A and Face B) and face-dependent attributes such as laminate/veneer/foil/finish, texture/grain direction, appearance and restrictions. The stock definition may also declare its usable face(s), finish and directional constraints.
+
+The nesting engine MUST NOT infer that both faces are equivalent when one face's data is absent. Face state is one of:
+- `equivalent` — verified equivalent for the properties and operations relevant to the job;
+- `asymmetric` — known differences exist;
+- `unknown` — insufficient evidence; conservative policy applies.
+
+### 18.2 Allowed face orientation policy
+
+Each part instance or compatible group declares a face-orientation policy, separately from its in-plane rotation domain:
+- `face_a_up_only`;
+- `face_b_up_only`;
+- `either_face_allowed`;
+- `operator_choice_required`;
+- `unknown_blocked`.
+
+The selected placement records which physical face points toward the sheet's designated top/reference side. The sheet's reference side and stock-face semantics must be explicit. A non-two-sided material or a face-specific finish may force one orientation. A reversible material does not automatically make face-bound machining reversible.
+
+### 18.3 Physical flip transformation
+
+A physical flip is a placement/setup transformation that exchanges which physical face is presented upward. It MUST NOT be represented merely by toggling a display flag or by silently mirroring the part's manufacturing geometry.
+
+The transformation record includes:
+- stable part-instance and placement revision;
+- prior and resulting face-up identities;
+- flip axis/operation and resulting 3D orientation transform;
+- sheet reference side;
+- source face mapping and grain/texture direction after transformation;
+- operator or optimizer origin, timestamp and reason;
+- revalidation results and affected downstream artifacts.
+
+A flip is not equivalent to an arbitrary 2D mirror. In-plane mirror remains separately prohibited unless the part/material/process explicitly permits it.
+
+### 18.4 Manual flip after nesting
+
+The operator MAY flip an already placed part to its opposite physical face without rebuilding the entire nesting job, provided the resulting placement is revalidated. The action creates a new placement revision; it does not overwrite the previous layout state.
+
+The system MUST re-evaluate:
+- face-specific finish/laminate/veneer and stock-face compatibility;
+- grain/texture direction and directional restrictions;
+- face-bound machining features and operation accessibility;
+- whether the required operations are supported from the selected machine setup;
+- fixture, hold-down and handling constraints in the downstream machine/setup planner;
+- labels, orientation indicators and CAM handoff metadata.
+
+If any required check fails or is unresolved, the flip is rejected or left in an explicit `needs_review` state. It MUST NOT silently preserve an invalid CAM release. A valid flip invalidates/requires regeneration of dependent CAM plans, simulations and NC artifacts whose face/setup assumptions changed. Geometry-only nesting collision checks may be reused only when the planar footprint and transform equivalence are proven unchanged.
+
+### 18.5 Nesting result and labels
+
+Every placement MUST record:
+- in-plane rotation;
+- physical face-up identity;
+- whether a physical flip was applied relative to the part reference orientation;
+- face policy and validation status;
+- orientation transform and revision.
+
+Part labels and layout annotations SHOULD visibly distinguish face A/B and flip state using configurable text/symbol conventions. Label data must not rely on color alone.
+
+## 19. Face-aware acceptance criteria
+
+The verification suite must demonstrate:
+1. asymmetric face finishes are preserved and prevent invalid face-up choices;
+2. missing face metadata is treated as unknown, not equivalent;
+3. face-specific operations remain bound to their physical face after rotation and flip;
+4. physical flip is not conflated with 2D mirror;
+5. grain/texture direction is transformed correctly;
+6. manual post-nesting flip creates a new placement revision and retains prior history;
+7. flip revalidates stock-face, finish, machining access and machine/setup constraints;
+8. dependent CAM/simulation/NC artifacts become stale when face assumptions change;
+9. labels expose face orientation unambiguously.
+

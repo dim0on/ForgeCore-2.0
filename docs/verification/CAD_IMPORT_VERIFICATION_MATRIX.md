@@ -143,3 +143,18 @@ A release may pass a limited subset, but the subset and exclusions must be expli
 ## 10. Data handling
 
 Private customer/production projects and proprietary source files are not committed to the public repository. The public fixture corpus should use generated or cleared samples. Test reports may contain fingerprints and minimized structural summaries, but must not disclose confidential geometry, customer names, job identifiers or embedded personal data.
+
+## 11. Face and side semantics fixtures
+
+| ID | Scenario | Required assertions |
+|---|---|---|
+| CI-F01 | Asymmetric panel faces | Face A/B identities and different finish/material assignments are preserved. |
+| CI-F02 | Source front/back vocabulary | Mapping is version/profile-specific; no global assumption that front equals Face A. |
+| CI-F03 | Face-specific drilling | Drill/pocket/recess features retain physical access face and coordinate frame. |
+| CI-F04 | Through-hole semantics | Entry/exit side is preserved where source provides it; unknown values remain unknown. |
+| CI-F05 | Grain direction | Direction vector and its face/part frame survive transforms and unit normalization. |
+| CI-F06 | Edge banding versus face finish | Edge attributes are not conflated with either face's laminate/finish. |
+| CI-F07 | Neutral geometry export | Geometry may pass while lost face/manufacturing metadata is explicitly reported as lossy. |
+| CI-F08 | Missing side assignment | Import remains inspectable but automatic face-sensitive manufacturing eligibility is blocked. |
+| CI-F09 | Conflicting side metadata | Conflict is diagnosed; adapter does not pick a side based on display order or color. |
+

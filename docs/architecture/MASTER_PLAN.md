@@ -426,3 +426,7 @@ The next technical-risk work package is governed by two additional documents:
 The fixture suite is the common acceptance baseline for candidate geometry providers. A candidate must not be scored before the same fixture set and controlled benchmark conditions have been applied. Correctness, numeric robustness, failure behavior, licensing and deployment are hard gates where applicable; performance cannot compensate for incorrect geometry.
 
 The initial evaluation must distinguish planar manufacturing suitability from broader B-rep/NURBS CAD suitability. A split geometry stack remains an admissible outcome if its boundaries are stable and the combined deployment is supportable.
+
+### 15.1 Preliminary candidate research
+
+[Geometry Kernel Candidate Research](../research/GEOMETRY_KERNEL_CANDIDATE_RESEARCH.md) records public-evidence findings for OCCT and CGAL. It is explicitly not a selection or benchmark result. OCCT is investigated as a general CAD/B-rep provider; CGAL is investigated as a possible specialized computational-geometry provider. Package-specific licensing, exact versions, fixture correctness and deployment must be verified before an ADR can approve either dependency.

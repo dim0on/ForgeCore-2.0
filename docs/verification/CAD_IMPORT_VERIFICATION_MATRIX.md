@@ -232,3 +232,18 @@ These fixtures validate the machine-readable profile contract and registry gates
 | BZ-MP-22 | Schema-valid but evidence-invalid | Registry semantic validation rejects a profile whose referenced fixtures fail or do not establish the claimed capability. |
 
 CI must validate all committed profile JSON files against the normative Draft 2020-12 schema. A template is explicitly exempt from runtime activation, not from structural schema validation.
+
+
+## 16. BAZIS profile loader implementation tests
+
+These scenarios exercise the reference loader under `tools/bazis_profile_registry/`. They supplement the schema and registry design tests above.
+
+| ID | Scenario | Required assertions |
+|---|---|---|
+| BZ-MP-23 | Exact source tuple | Product, build, path and relevant format/API/export revision must all match; a partial match is rejected. |
+| BZ-MP-24 | Rule build scope | Every rule used by a profile declares the exact profile build in its supported-build list. |
+| BZ-MP-25 | Non-promoting opaque rule | Opaque, unsupported, conflicting or invalid evidence cannot use a semantic promotion transform. |
+| BZ-MP-26 | Duplicate source selector | Two rules with the same source namespace, locator and source-value selector but different target/transform are rejected. |
+| BZ-MP-27 | No active profile in template registry | The checked-in template validates structurally but resolution returns `no_exact_active_profile`. |
+
+The reference loader tests currently cover exact match, no-nearby-version fallback, template exclusion, namespace/path isolation, dangling evidence, opaque-rule promotion, rule build scope and conflicting selectors. Fixture-catalog result verification and a full adapter execution test remain future work.

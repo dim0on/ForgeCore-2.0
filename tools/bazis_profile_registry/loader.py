@@ -128,6 +128,24 @@ def load_registry(profile_dir: Path, schema_path: Path) -> list[dict[str, Any]]:
         validate_semantics(profile, str(path))
         profile["_registry_path"] = str(path)
         profiles.append(profile)
+
+    identities = set()
+    active_keys = set()
+    for profile in profiles:
+        identity = (profile["profile_id"], profile["profile_revision"])
+        if identity in identities:
+            raise ProfileError("duplicate_profile_revision", f"Duplicate profile identity: {identity}")
+        identities.add(identity)
+        if profile["profile_status"] == "active":
+            src = profile["source"]
+            key = tuple(src.get(field) for field in (
+                "vendor", "product", "build", "path",
+                "format_revision", "api_revision", "exporter_revision",
+            ))
+            if key in active_keys:
+                raise ProfileError("duplicate_active_compatibility_key",
+                                   f"More than one active profile declares source identity {key}")
+            active_keys.add(key)
     return profiles
 
 

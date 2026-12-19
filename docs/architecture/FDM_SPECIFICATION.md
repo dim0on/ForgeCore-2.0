@@ -779,3 +779,29 @@ Implementation should begin only after the relevant contracts are sufficiently s
 FDM is the authoritative, kernel-independent domain model of ForgeCore 2.0. Documents own persistent entities; entity identity is stable and explicit; containment and semantic relations are separate; core properties are typed; geometry is referenced through the canonical geometry boundary; provenance and history are distinct; unknown data is preserved or loss is reported; and manufacturing output remains blocked until its semantics are validated.
 
 The exact storage technology and several domain/catalog choices remain open. This draft records the required invariants without prematurely selecting those technologies.
+
+## 18. Part faces, face-dependent finish and machining
+
+A panel/part definition MUST distinguish its physical faces from its in-plane orientation. The initial vocabulary is neutral: `FaceA` and `FaceB` (or equivalent stable face IDs), not assumptions such as top/bottom, front/back or visible/hidden. Their physical meaning is supplied by source mapping, material definition or an explicit user decision.
+
+The model MUST support:
+- a stable face identity and a declared reference face for the part-local coordinate frame;
+- face-specific material/finish/laminate/veneer/foil/texture/appearance attributes, including unresolved or unknown values;
+- grain/texture direction expressed relative to the face and part-local frame;
+- edge attributes independently of either face;
+- manufacturing features and operations bound to a face, to both faces, to an edge, or to a through-feature;
+- source provenance and confidence for every face assignment and face-dependent property.
+
+A part with asymmetric faces MUST NOT be treated as reversible merely because its planar outline is symmetric. Missing face information is `unknown`, not `same_on_both_sides`.
+
+### 18.1 Face-bound manufacturing semantics
+
+A drilling, pocket, engraving, counterbore, recess or other operation MUST declare its access/target face where applicable. Through-holes may declare entry face, exit face and whether the operation is genuinely through. A face-specific operation is not automatically transferred to the opposite face when the part is flipped.
+
+CAM setup planning MUST resolve the relationship between part faces, sheet top/bottom, machine setup and tool access. Unsupported opposite-face operations must be reported as requiring a second setup, manual handling or an unavailable capability; they must not be silently emitted as if accessible from the current setup.
+
+### 18.2 Orientation and flip are separate
+
+In-plane rotation changes the part's orientation within the sheet plane. A face flip changes which physical face is presented toward the sheet top/machine side and transforms the face/feature mapping. Mirror is a separate geometric transformation and is not a synonym for physical flipping.
+
+The FDM model MUST preserve the physical face identity through all these transformations. A display label such as "front" may be derived for a particular setup, but must not replace stable face identity.

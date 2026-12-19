@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — FDM Specification
 
 **Status:** Draft  
-**Version:** 0.1  
+**Version:** 0.2  
 **Last updated:** 2026-12-19  
 **Document class:** Architecture specification  
 **Scope:** Logical domain model and data-contract semantics
@@ -319,7 +319,7 @@ These states MUST be distinguishable and available to diagnostics. An unresolved
 
 ## 10. Initial domain concepts
 
-This section establishes semantic distinctions needed by the product direction. It is a proposed baseline catalog, not a complete entity registry.
+This section establishes semantic distinctions needed by the product direction. It is a proposed baseline catalog, not a complete entity registry. The examples below describe logical roles; they do not prescribe a class hierarchy or serialization layout.
 
 ### 10.1 Part definition
 
@@ -358,6 +358,37 @@ Manufacturing operations that are incomplete, inferred, ambiguous, unsupported, 
 The exact initial entity and relation identifiers, required properties, and release scope MUST be maintained in a governed core catalog. They MUST NOT be inferred from UI class names or exchange-format entity names.
 
 The catalog should begin with the minimum types required to validate the Foundation and first integrated workflow. Additional domain types must be introduced through reviewed schema changes.
+
+### 10.6 Parametric and direct modeling
+
+FDM MUST support both parametric and direct modeling without making either mode mandatory for every entity.
+
+- **Parametric design data** represents authored intent: parameters, expressions, sketches, constraints, feature definitions, dependency relationships, and recomputation state.
+- **Directly authored or edited geometry** represents explicit model state that does not require a complete parametric feature history.
+- **Derived geometry** is a geometry result produced from parametric evaluation, direct operations, import, conversion, or another declared activity.
+
+These are semantic roles, not three mutually exclusive document types. A single Part Definition MAY contain parametric design data, directly edited geometry, and derived geometry at the same time.
+
+The model MUST distinguish authored inputs from computed results. A computed result MUST NOT be mistaken for an independently authored source. When a direct edit changes or replaces geometry previously produced by a parametric operation, the affected dependency state MUST be made explicit. The system MUST NOT silently keep presenting an invalidated parametric result as current.
+
+FDM does not prescribe one universal policy for every mixed edit. The owning feature/modeling contract MUST declare whether an operation:
+- updates an existing parametric definition;
+- creates a new direct-edit result;
+- freezes or detaches a portion of the parametric dependency chain;
+- invalidates downstream results and requires recomputation; or
+- is rejected because the dependency cannot be preserved safely.
+
+The user-facing application may offer different workflows, but the persisted model MUST preserve enough semantic information to explain which data is authored, evaluated, directly edited, frozen, stale, or invalid.
+
+### 10.7 Assembly reuse and occurrence semantics
+
+A reusable definition and each of its uses are separate domain identities. A Component Occurrence MUST reference a Part Definition or Assembly Definition; it MUST NOT duplicate the definition's identity.
+
+Occurrence-specific placement, suppression/state, and instance overrides belong to the occurrence context. Shared design properties belong to the referenced definition unless the property contract explicitly permits an occurrence-level override.
+
+An occurrence-level override MUST be explicit and MUST NOT silently mutate the shared definition. If an occurrence is made unique or detached from its source definition, that action MUST be represented as a deliberate domain operation with traceable lineage.
+
+FDM defines the semantic distinction only. Transform representation, assembly constraints, kinematics, and persistent subshape mapping belong to their dedicated contracts.
 
 ## 11. Geometry references
 
@@ -484,6 +515,16 @@ Undo/redo is an application editing capability, not a synonym for provenance or 
 Recovery behavior MUST prevent a partially written or partially applied transaction from being presented as a valid committed state.
 
 The retention policy, storage layout, and collaboration semantics for history are open decisions.
+
+### 15.4 Modeling dependency state
+
+Parametric dependencies MUST be explicit enough to determine which results depend on which authored inputs. A dependency graph MUST be validated for cycles according to the semantics of the relevant feature/modeling system.
+
+A recomputation result SHOULD identify the input revision or dependency state from which it was produced. When an input changes, dependent results MUST be marked stale, recomputed, or reported as failed; they MUST NOT remain silently marked current.
+
+Direct edits that affect parametric dependencies MUST produce an explicit outcome: dependency update, freeze/detach, invalidation, or rejected operation. The exact policy and user interaction are defined by the modeling specification and ADRs, not by a universal FDM rule.
+
+A document MUST remain inspectable and recoverable when recomputation fails. Failure MUST NOT silently replace the last known valid result with partial or corrupt geometry.
 
 ## 16. Extensions and unknown data
 
@@ -660,6 +701,8 @@ The FDM implementation must be supported by automated tests and reviewable fixtu
 | Migration | Deterministic fixtures; identity preservation; unknown-data preservation; failure atomicity. |
 | Diagnostics | Stable codes, affected-object references, reproducible validation results. |
 | Manufacturing safety | Geometric feature alone does not produce a validated operation or machine-ready output. |
+| Parametric/direct coexistence | One part combines a parametric feature and a direct edit; dependency invalidation and recompute failure remain explicit and recoverable. |
+| Assembly reuse | Two occurrences reference one definition; changing an occurrence override does not mutate the shared definition. |
 
 Fixtures must document their provenance and licensing. Production-critical mappings require domain review and differential evidence where a trusted reference implementation is available.
 
@@ -681,6 +724,9 @@ The following decisions are intentionally not fixed by this draft. Each should b
 | FDM-OD-10 | Assembly and occurrence catalog | Review Part Definition, Assembly Definition, and Component Occurrence semantics and required properties. |
 | FDM-OD-11 | Material and manufacturing domain | Define initial material, manufacturing feature, operation, setup, and machine-capability boundaries. |
 | FDM-OD-12 | Diagnostics contract | Define diagnostic code registry, severity model, localization parameters, and persistence policy. |
+| FDM-OD-13 | Parametric/direct interaction | Define feature dependency representation, recompute states, direct-edit policies, freeze/detach behavior, and failure recovery. |
+| FDM-OD-14 | Assembly occurrence overrides | Define occurrence-level property overrides, uniqueness/detach operations, and shared-definition update semantics. |
+| FDM-OD-15 | Derived geometry lifecycle | Define geometry result revisioning, stale-state detection, cache invalidation, and last-known-valid result behavior. |
 
 No programming language, database, serialization library, geometry kernel, or UI framework is selected by this document.
 
@@ -693,7 +739,9 @@ This specification is ready for architectural review when:
 - initial entity and relation semantics are reviewed by the relevant domain stakeholders;
 - open decisions have owners and an evidence or ADR plan;
 - proposed invariants have corresponding test scenarios;
-- no implementation-specific type has leaked into the logical contract.
+- no implementation-specific type has leaked into the logical contract;
+- parametric/direct coexistence and assembly reuse have agreed semantic examples;
+- the FDM-to-Geometry boundary has no unresolved ownership or identity contradiction.
 
 Implementation should begin only after the relevant contracts are sufficiently stable to produce interoperable fixtures and round-trip tests.
 

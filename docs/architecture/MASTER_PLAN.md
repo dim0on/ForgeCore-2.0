@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Master Plan
 
 **Status:** Draft  
-**Version:** 0.8  
+**Version:** 0.9  
 **Last updated:** 2026-12-20
 
 ## 1. Product direction
@@ -469,3 +469,6 @@ Physical flipping is not a synonym for 2D mirroring. The part's stable physical 
 The [BAZIS Mapping Profile Specification](BAZIS_MAPPING_PROFILE_SPECIFICATION.md) defines a versioned semantic mapping layer between decoded BAZIS source vocabularies and FDM. It keeps native B3D/FR3D, Script API and production XML mappings independent until controlled fixtures prove their relationship, and requires exact source-build/path matching before semantic promotion.
 
 The profile records atomic rules, transforms, units/frames, evidence status, fixture provenance, conflict behavior and revision invalidation. Unknown or mismatched source versions may be preserved for inspection, but cannot silently inherit a nearby profile or unlock manufacturing-sensitive workflows. BAZIS semantic support remains capability- and fixture-scoped; this specification is a contract, not evidence that an adapter or mapping profile has been implemented.
+
+
+The profile contract now has a Draft 2020-12 [JSON Schema](../../schemas/bazis-mapping-profile.schema.json) and a deliberately non-loadable [BAZIS profile template](../../profiles/bazis/template.native-b3d.profile.json). The next source-intake implementation step is a deterministic registry resolver and schema/semantic validation pipeline; the template is not a compatibility claim.

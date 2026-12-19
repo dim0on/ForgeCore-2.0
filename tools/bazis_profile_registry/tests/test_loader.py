@@ -97,6 +97,13 @@ class RegistryTests(unittest.TestCase):
             validate_semantics(profile, "test-profile")
         self.assertEqual(ctx.exception.code, "rule_build_scope_mismatch")
 
+    def test_inferred_mapping_cannot_promote_semantics(self):
+        profile = make_profile()
+        profile["rules"][0]["evidence_status"] = "inferred"
+        with self.assertRaises(ProfileError) as ctx:
+            validate_semantics(profile, "test-profile")
+        self.assertEqual(ctx.exception.code, "unsafe_nonverified_transform")
+
     def test_conflicting_rules_are_rejected(self):
         profile = make_profile()
         conflict = dict(profile["rules"][0])

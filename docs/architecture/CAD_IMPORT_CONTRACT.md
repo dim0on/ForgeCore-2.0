@@ -408,3 +408,11 @@ Current BAZIS research identifies the following source concepts for panel record
 - `Cuts/Cut` exposes a `Front` field in observed records, but the field's semantics and polarity are not yet verified. Preserve it as source evidence; do not treat it as a resolved physical-face assignment.
 
 Until the corresponding version-specific fixtures pass, BAZIS side mapping MUST remain unresolved where the evidence does not establish a physical face. The adapter MUST preserve raw source values and locators, and MUST NOT infer side from boolean polarity, field name, child order, UI color, or display orientation. See `docs/research/BAZIS_FACE_SEMANTICS_RESEARCH.md` and fixtures BZ-F01 through BZ-F12 in the CAD Import Verification Matrix.
+
+### 20.2 BAZIS production XML cross-check
+
+The official BAZIS XML specification (dated 2023-12-04) exposes the following production fields: `ЛицеваяСторона` (`Задана/Не задана`), `Сторона` (`Сторона 1/Сторона 2/Не задана`), `ОблицовкаПласти1/2`, `ПорядокОблицовкиПласти` with `Сверху/Снизу` layer sequences, `ОриентацияТекстуры`, and edge lists `СписокКромок1..4`. Hole records include position, direction vector, diameter and depth.
+
+When both native BAZIS data and production XML are available, the adapter SHOULD use XML as a differential semantic cross-check for the same project revision. XML values MUST retain their original vocabulary and scope. The importer MUST NOT assume that numbered sides, top/bottom layer lists, native API boolean side selectors, or `FaceA/FaceB` share one orientation convention until controlled fixtures establish the mapping.
+
+XML is a production-oriented projection, not a guaranteed lossless native-project representation. XML omissions MUST be reported as unavailable in that export path, not as proof that the native project contains no corresponding data.

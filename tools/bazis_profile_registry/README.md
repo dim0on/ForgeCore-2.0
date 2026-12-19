@@ -3,7 +3,7 @@
 This reference tool validates profile JSON against the repository's JSON Schema
 Draft 2020-12, performs cross-field semantic checks, and resolves a profile only
 by exact source identity. It is not a BAZIS parser and does not prove that a
-mapping is true merely because the profile passes validation.
+mapping is true merely because the profile passes validation. Active profiles must also reference catalogued fixtures with recorded PASS results.
 
 ## Requirements
 

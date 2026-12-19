@@ -1,0 +1,314 @@
+# ForgeCore 2.0 — CAD Import Contract
+
+**Status:** Draft  
+**Version:** 0.1  
+**Last updated:** 2026-12-20  
+**Document class:** Architecture specification  
+**Scope:** Import boundary, source fidelity, normalization, diagnostics, adapter responsibilities
+
+## 1. Purpose
+
+This document defines the contract between external CAD/exchange sources and the ForgeCore Data Model (FDM). It establishes how source projects become normalized ForgeCore documents without making BAZIS, Rhino, DXF, or DWG object models the native domain schema.
+
+The contract is deliberately independent of a particular parser, SDK, programming language, process topology, or persistence format. It defines observable behavior and data obligations, not implementation technology.
+
+This specification is subordinate to `MASTER_PLAN.md` and `FDM_SPECIFICATION.md`. The Canonical Geometry Model (CGM) and manufacturing-part contracts define the meaning of normalized geometry and production entities.
+
+Normative terms **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** have their ordinary requirements meaning.
+
+## 2. Goals
+
+A conforming import pipeline MUST:
+
+1. Accept a source through a format-specific adapter.
+2. Preserve the original source artifact unchanged.
+3. Produce a normalized, typed import result independent of the source application's object model.
+4. Preserve source identity, hierarchy, attributes, units, coordinate systems, and provenance where available.
+5. Distinguish verified facts from observed, inferred, unsupported, ambiguous, and invalid data.
+6. Report every material loss, conversion, approximation, or unresolved reference.
+7. Support partial import without pretending the result is complete.
+8. Permit re-import and comparison without relying on filenames or display names as identity.
+9. Keep source-specific parsing and version handling outside downstream Nesting and CAM modules.
+
+## 3. Non-goals
+
+This contract does not:
+- guarantee that every source format/version is fully supported;
+- define a universal CAD feature-history translator;
+- reconstruct missing design intent from tessellation or flattened exchange geometry;
+- prescribe a geometry kernel or a specific file parser;
+- define interactive CAD editing or round-trip export;
+- infer manufacturing operations solely from layer names, object names, colors, or visual appearance;
+- authorize NC generation from an import result.
+
+Import is a controlled interpretation boundary, not a promise of lossless semantic translation.
+
+## 4. Pipeline and responsibility boundaries
+
+The logical pipeline is:
+
+`Source Artifact → Detection → Adapter Parse → Source Graph → Normalization → Geometry Validation → FDM Import Package → Consumer Validation`
+
+### 4.1 Source artifact
+
+The source artifact is the exact byte sequence supplied for import, including a multi-file project and its dependencies where the format requires them.
+
+The import session MUST record:
+- source artifact identifier and content hash;
+- original filename(s) as supplied, without using them as identity;
+- detected format and declared/observed version;
+- import timestamp and adapter identity/version;
+- dependency inventory and resolution status;
+- source file size and any integrity/read errors.
+
+The original artifact MUST NOT be modified in place. If a format requires temporary conversion or extraction, that output is a derived artifact with its own provenance.
+
+### 4.2 Format adapter
+
+An adapter owns:
+- file/container parsing;
+- source-version detection;
+- source object enumeration;
+- extraction of source attributes and relationships;
+- extraction or conversion of source geometry;
+- preservation of uninterpreted source payloads;
+- source-specific diagnostics.
+
+An adapter MUST NOT:
+- make Nesting placement decisions;
+- generate CAM operations;
+- choose machine-specific feeds, speeds, or postprocessor behavior;
+- silently repair invalid geometry;
+- silently map unknown source object types to a semantically different FDM entity.
+
+### 4.3 Normalization layer
+
+Normalization maps source objects to FDM and CGM concepts. It owns:
+- stable import-session identity and source-to-native mapping;
+- unit and coordinate-frame normalization;
+- type mapping with explicit confidence;
+- hierarchy and relation mapping;
+- canonical geometry references;
+- diagnostic aggregation;
+- unsupported/opaque payload retention.
+
+Normalization MUST be deterministic for the same source, adapter version, and declared import options, except where a documented nondeterministic dependency exists.
+
+### 4.4 Downstream consumers
+
+Nesting, CAM, labeling, and production planning consume normalized contracts only. They MUST NOT parse BAZIS/Rhino/DXF/DWG source records directly.
+
+Consumers MUST check validity and confidence requirements for the operation they intend to perform. A partially imported document may be useful for visualization but not eligible for production.
+
+## 5. Import result envelope
+
+Every import attempt MUST produce an Import Result, including failed and partial attempts.
+
+The logical envelope contains:
+
+| Field | Requirement |
+|---|---|
+| `import_id` | Unique identity for this import attempt |
+| `source_artifacts[]` | Original artifact references, hashes, names, detected format/version |
+| `adapter` | Adapter ID, version, capabilities and configuration snapshot |
+| `target_document_id` | FDM document identity when a document was created |
+| `source_to_native_map[]` | Source object locator to native entity/geometry mapping |
+| `status` | `success`, `partial`, `failed`, or `cancelled` |
+| `diagnostics[]` | Structured warnings, errors, losses and unresolved dependencies |
+| `coverage` | Counts of discovered, imported, skipped, opaque and invalid objects |
+| `fidelity` | Per-domain fidelity status, not a single unsupported global score |
+| `options` | Explicit import options and defaults used |
+| `provenance` | Timestamp, source hashes, adapter build and transformation lineage |
+
+A failed import MUST still report the failure stage and any diagnostics collected before failure. A partial import MUST identify exactly which source objects were omitted, retained opaque, or converted with reduced fidelity.
+
+## 6. Source object identity and mapping
+
+A source locator is an adapter-defined address for an object in its original artifact. It is not assumed to be globally stable or reusable across revisions.
+
+The source-to-native map SHOULD include:
+- source artifact ID/hash;
+- source object locator;
+- source type identifier/name;
+- source parent locator;
+- native Entity ID and/or Geometry Resource ID;
+- mapping status and confidence;
+- transformation activity and diagnostics.
+
+Rules:
+
+1. Native FDM IDs MUST follow FDM identity rules; source IDs MUST NOT be copied into native IDs unless a separately approved identity policy explicitly allows it.
+2. Source locators MUST be preserved as provenance.
+3. Display names, layer names, object order, and file paths MUST NOT be used as sole identity keys.
+4. If a source object has no stable identifier, the adapter MUST use a documented locator strategy and mark its stability limitations.
+5. If mapping across source revisions is ambiguous, the importer MUST report ambiguity rather than bind to a merely similar object.
+6. Duplicate or conflicting source identifiers MUST be diagnosed.
+
+## 7. Format and version capability model
+
+Support MUST be declared per format family, version range, and capability. A single label such as “supports BAZIS” or “supports DXF” is insufficient.
+
+Each adapter release MUST publish a capability manifest with at least:
+- format family and recognized version signatures;
+- tested version/build identifiers;
+- supported object/entity families;
+- supported geometry classes;
+- supported units and coordinate systems;
+- supported attributes, hierarchy, materials and manufacturing metadata;
+- known unsupported or lossy constructs;
+- fixture/test corpus version;
+- adapter version and regression status.
+
+### 7.1 Initial source priorities
+
+The initial priority order is:
+1. BAZIS projects, especially versions 2021/2022; newer releases through 2026 are candidates for detection and compatibility testing, not assumed supported.
+2. Rhino 8/9.
+3. DXF and DWG as exchange sources, with capability declared by version and entity class.
+
+No version is considered production-supported solely because a file opens or basic geometry is visible.
+
+### 7.2 Capability states
+
+For each source capability, use one of:
+- `tested_supported`: controlled fixtures pass the declared acceptance tests;
+- `tested_limited`: supported only for a documented subset;
+- `detected_unverified`: version/signature recognized but fixtures are insufficient;
+- `unsupported`: explicitly not implemented;
+- `unknown`: no reliable detection or evidence.
+
+A capability manifest MUST distinguish “can parse” from “preserves semantics” and “eligible for manufacturing”.
+
+## 8. Normalized domain mapping
+
+Adapters map source content into FDM entities and CGM resources. The following mapping principles are mandatory:
+
+- Part definitions and component occurrences remain distinct.
+- Assembly hierarchy is preserved where the source exposes it.
+- A source block/instance/reference is not flattened without recording the loss of occurrence semantics.
+- Materials, thickness, grain/direction, edge banding, drilling/boring attributes, and part identifiers are typed values or typed relations when their semantics are established.
+- Layer, color, name, and arbitrary user properties remain source attributes unless a verified mapping exists.
+- A manufacturing feature is not inferred solely from geometry; geometry-derived candidates are explicitly marked as inferred.
+- Source coordinate frames and transforms are preserved, even when geometry is additionally normalized into a canonical frame.
+- Units are explicit at every boundary; unitless physical dimensions are invalid.
+
+Unknown source properties SHOULD be retained in a namespaced source payload or opaque extension. They MUST NOT be silently discarded if the adapter can preserve them safely.
+
+## 9. Geometry import and fidelity
+
+Geometry conversion is governed by the Canonical Geometry Model specification.
+
+An adapter MUST identify, where available:
+- geometry representation type (analytic, NURBS, mesh, polyline, proxy, opaque);
+- source units and frame;
+- transformation chain;
+- geometric tolerance and approximation settings;
+- closure, planarity, self-intersection and validity status for manufacturing contours;
+- whether the geometry is exact, converted, tessellated, approximated, or incomplete.
+
+A tessellated preview MUST NOT be substituted for exact manufacturing geometry without an explicit approximation status and declared tolerance.
+
+Geometry repair is a separate transformation activity. If repair is offered, the importer MUST preserve the pre-repair representation or source reference, record the repair operation, and report changed geometry and tolerance. No automatic repair may be presented as source-exact geometry.
+
+## 10. Coordinate systems and units
+
+Every imported geometric object MUST be traceable to:
+- source coordinate frame;
+- source-to-document transform;
+- normalized document frame;
+- source unit and normalized unit;
+- handedness and axis convention when known;
+- transform composition and precision/tolerance.
+
+The normalized internal length unit is a project-level decision to be finalized by an ADR. Until then, every quantity MUST carry an explicit unit and conversion metadata; implementations MUST NOT assume millimetres merely because a particular machine commonly uses them.
+
+Transforms MUST be explicit and composable. Non-uniform scale, reflection, shear, and singular transforms MUST be detected. If a transform cannot be represented safely by a downstream geometry type, the importer MUST reject that conversion or preserve the source object as opaque with diagnostics.
+
+## 11. Diagnostics and fidelity states
+
+Diagnostics MUST be structured and machine-readable, with:
+- stable diagnostic code;
+- severity (`info`, `warning`, `error`, `fatal`);
+- affected source locator and native entity/resource where applicable;
+- stage and adapter identity;
+- human-readable explanation;
+- remediation or limitation description where known.
+
+Each imported item MUST carry a fidelity/interpretation state:
+- `verified`: semantics established by documentation and/or controlled fixtures;
+- `observed`: present in a sample but semantics not fully established;
+- `inferred`: inferred from context or geometry;
+- `opaque`: retained without semantic interpretation;
+- `invalid`: malformed, contradictory, or unusable for the declared purpose.
+
+These states are not interchangeable with import status. A successful parse can contain opaque or invalid objects.
+
+## 12. Re-import and change detection
+
+Re-import MUST be a new import activity with new source hashes and adapter metadata. It MUST NOT overwrite the original source artifact.
+
+A future comparison service SHOULD classify source-to-native changes as:
+- unchanged;
+- source geometry changed;
+- source attributes changed;
+- source hierarchy/relations changed;
+- object added or removed;
+- mapping ambiguous;
+- unsupported change.
+
+Automatic merge of changed source data into an edited native document is out of scope until conflict semantics are specified. The system MUST NOT silently overwrite user-authored native changes during re-import.
+
+## 13. Manufacturing eligibility gate
+
+Import success is not manufacturing approval.
+
+Before a part can enter Nesting or CAM, the consuming workflow MUST verify at minimum:
+- required part identity and production attributes are present;
+- material and thickness are known and compatible with the job;
+- geometry is valid for the intended operation;
+- coordinate frame and units are resolved;
+- no unresolved critical diagnostic affects the operation;
+- approximation and inference levels satisfy the operation's declared policy.
+
+Eligibility is operation-specific. A part may be eligible for visual review or nesting but not for drilling if hole semantics or face orientation are uncertain.
+
+## 14. Security and robustness
+
+Adapters MUST treat source files as untrusted input:
+- enforce configurable resource and size limits;
+- avoid executing embedded scripts/macros;
+- validate archive paths and external references;
+- guard against malformed records, recursion, oversized allocations and decompression bombs;
+- isolate native parser crashes where practical;
+- return diagnostics instead of corrupting the host document;
+- avoid leaking absolute local paths or embedded sensitive metadata into public logs.
+
+## 15. Acceptance criteria
+
+The contract is ready for implementation only when fixtures demonstrate:
+1. Source artifact remains byte-identical after import.
+2. Format/version detection is deterministic and reports unknown versions.
+3. Source object locators map to native IDs with provenance.
+4. Partial imports enumerate all skipped/opaque/invalid objects.
+5. Units and transforms are preserved and validated.
+6. Unknown properties survive where representable.
+7. Geometry approximation and repair are explicit and traceable.
+8. Manufacturing eligibility rejects unresolved critical conditions.
+9. Re-import does not overwrite native edits or source artifacts.
+10. Adapter capability manifests match tested fixtures.
+
+## 16. Open decisions
+
+The following require evidence and/or dedicated ADRs:
+- canonical internal length unit and angular unit;
+- exact source identity strategy for BAZIS versions and Rhino object references;
+- BAZIS project dependency/package handling;
+- supported DXF/DWG version and entity-class matrix;
+- Rhino document/plugin metadata extraction boundaries;
+- whether import adapters run in-process or isolated workers;
+- geometry-kernel choice and supported exact-geometry interchange;
+- merge/conflict policy for re-import;
+- stable diagnostic code registry;
+- whether source artifact storage is embedded, linked, or content-addressed.
+
+These decisions MUST NOT be guessed in parser code.

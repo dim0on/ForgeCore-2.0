@@ -380,3 +380,37 @@ The following topics require dedicated specifications, prototypes, or ADRs:
 ## Decision summary
 
 ForgeCore 2.0 follows **Hybrid → Independent**. ForgeCore owns its data, semantics, canonical models, and product workflows. Third-party technologies are replaceable implementation components, not authorities over the product architecture.
+
+## 14. Manufacturing workflow contracts
+
+The first manufacturing workflow is governed by the following focused specifications. These documents elaborate the roadmap phases; they do not imply that the corresponding software is already implemented.
+
+| Contract | Responsibility | Current status |
+|---|---|---|
+| [FDM Specification](FDM_SPECIFICATION.md) | Canonical domain entities, identity, relations, provenance and lifecycle | Draft |
+| [CAD Import Contract](CAD_IMPORT_CONTRACT.md) | Source adapters, version/capability declarations, source preservation, normalization and import diagnostics | Draft |
+| [Part Geometry Specification](PART_GEOMETRY_SPECIFICATION.md) | Part-local geometry, contours, voids, features, coordinate frames and manufacturing validity | Draft |
+| [Nesting Engine Specification](NESTING_ENGINE_SPECIFICATION.md) | Machine-independent geometric placement, orientation, clearance and constraints | Draft |
+| [Nesting to CAM Handoff Contract](NESTING_CAM_HANDOFF_CONTRACT.md) | Placement, stock, material, thickness, transforms and traceability passed to CAM | Draft |
+| [CAM Toolpath IR Specification](CAM_TOOLPATH_IR_SPECIFICATION.md) | Typed semantic motions, geometry, process state, provenance and validation | Draft |
+
+The intended data flow is:
+
+`External CAD → CAD Import → FDM / Canonical Geometry → Manufacturing Part Geometry → Nesting Job → Nesting Result → CAM Handoff → CAM Operations → Toolpath IR → Postprocessor / NC Release`
+
+The flow is a contract sequence, not a mandatory process topology. Each boundary must be independently testable. Source adapters must not leak into Nesting/CAM; machine-specific vacuum and fixture constraints must not leak into the generic Nesting algorithm; controller syntax must not leak into Toolpath IR.
+
+### 14.1 Current architecture boundaries
+
+- Original CAD source artifacts remain immutable and traceable.
+- Import fidelity is evaluated per object/domain; successful parsing is not manufacturing approval.
+- Geometry validity is operation-specific. Open, ambiguous, self-intersecting or approximate profiles are not silently accepted.
+- Nesting uses actual profile geometry for final clearance checks; bounding boxes are broad-phase aids only.
+- Rotation policy distinguishes fixed, 90-degree and free rotation; mirroring is independent.
+- Vacuum zones, clamps and machine setup feasibility are evaluated outside the machine-independent Nesting core.
+- Nesting output carries stable part-instance identity and explicit transforms into CAM.
+- CAM operations and Toolpath IR retain source part, geometry revision, placement and setup provenance.
+
+### 14.2 Implementation gate
+
+Implementation may begin only for a bounded capability whose contract, fixtures, error behavior and acceptance criteria are defined. A specification marked Draft is not evidence that an importer, geometry kernel, nesting algorithm or CAM engine has been implemented or production-validated.

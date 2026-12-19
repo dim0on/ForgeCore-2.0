@@ -436,3 +436,20 @@ An active profile does not make every BAZIS field supported. Runtime capability 
 ### 18.5 Validation and publication
 
 Every profile artifact must pass JSON Schema validation, registry semantic validation, exact-selection tests, fixture-reference integrity checks and regression tests before publication. CI must reject an active profile with placeholder build/revision values, missing fixture references, unreviewed verified rules, duplicate IDs or conflicting active compatibility keys. No production profile is published by this initial schema/template change.
+
+
+## 19. Reference registry loader
+
+The initial reference implementation is located at `tools/bazis_profile_registry/`:
+
+- `loader.py` validates profile documents against the Draft 2020-12 schema;
+- semantic checks verify namespace/path isolation, evidence-reference integrity, exact build scope, non-promoting behavior for opaque/unsupported/conflicting/invalid rules, duplicate selectors, and the presence of at least one verified capability before an active profile can be selected;
+- the resolver compares the complete source identity tuple and returns a profile only when exactly one active profile matches;
+- `tests/test_loader.py` exercises the fail-closed behavior;
+- dependency bounds are recorded in `requirements.txt`.
+
+The loader is deliberately a registry component, not a BAZIS decoder. It does not inspect a native project to discover its build or format revision; those values must be established by a separate source probe and passed to the resolver. It also does not execute coordinate transforms or apply mapping rules to source objects. Those are adapter/runtime responsibilities and require their own tested implementation.
+
+The current registry contains only a template. Therefore the expected runtime result is rejection with `no_exact_active_profile`. This is a successful safety outcome, not a loader failure.
+
+The current semantic validator checks internal profile consistency, but it does not yet resolve fixture IDs against an authoritative machine-readable fixture catalog or prove that a fixture run supports a claimed mapping. Before any profile is marked active, registry publication must add fixture-catalog integrity, recorded fixture results, review provenance and capability-to-fixture coverage checks. Passing the loader is necessary, never sufficient, evidence for manufacturing release.

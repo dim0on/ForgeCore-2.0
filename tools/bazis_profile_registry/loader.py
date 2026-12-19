@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Exact-match validator/resolver for ForgeCore BAZIS Mapping Profiles.
+
+Requires Python 3.11+ and jsonschema>=4.21,<5. This tool validates profile
+artifacts; it does not parse BAZIS files or prove semantic correctness.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+
+class ProfileError(Exception):
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+@dataclass(frozen=True)
+class SourceIdentity:
+    vendor: str
+    product: str
+    build: str
+    path: str
+    format_revision: str | None = None
+    api_revision: str | None = None
+    exporter_revision: str | None = None
+
+
+def read_json(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ProfileError("invalid_profile_json", f"{path}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ProfileError("invalid_profile_shape", f"{path}: root must be an object")
+    return value
+
+
+def validate_schema(profile: dict[str, Any], schema: dict[str, Any], source: str) -> None:
+    try:
+        Draft202012Validator.check_schema(schema)
+    except Exception as exc:
+        raise ProfileError("invalid_schema", str(exc)) from exc
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    errors = sorted(validator.iter_errors(profile), key=lambda e: list(map(str, e.absolute_path)))
+    if errors:
+        details = "; ".join(
+            f"{source} at {'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}"
+            for e in errors
+        )
+        raise ProfileError("schema_validation_failed", details)
+
+
+def validate_semantics(profile: dict[str, Any], source: str) -> None:
+    status = profile["profile_status"]
+    src = profile["source"]
+    if status in {"active", "deprecated"}:
+        if not src.get("build") or src["build"].strip().lower() in {"unknown", "latest", "any", "*"}:
+            raise ProfileError("missing_exact_build", f"{source}: exact source build required")
+        if not profile["fixture_set"]["fixture_ids"] or not profile["rules"]:
+            raise ProfileError("missing_fixtures_or_rules", f"{source}: fixtures and rules are required")
+
+    evidence_ids = [item["evidence_id"] for item in profile["evidence_manifest"]]
+    if len(evidence_ids) != len(set(evidence_ids)):
+        raise ProfileError("duplicate_evidence_id", f"{source}: evidence IDs must be unique")
+    evidence_set = set(evidence_ids)
+
+    expected_namespace = {
+        "native_b3d": "bazis.b3d",
+        "native_fr3d": "bazis.fr3d",
+        "script_api": "bazis.script_api",
+        "production_xml": "bazis.production_xml",
+    }[src["path"]]
+
+    seen: dict[tuple[str, str, str], tuple[str, str]] = {}
+    verified_count = 0
+    for rule in profile["rules"]:
+        rid = rule["rule_id"]
+        if rule["source_namespace"] != expected_namespace:
+            raise ProfileError("source_namespace_path_mismatch",
+                               f"{source}: rule {rid} namespace does not match source path")
+        dangling = set(rule["evidence_refs"]) - evidence_set
+        if dangling:
+            raise ProfileError("dangling_evidence_reference",
+                               f"{source}: rule {rid} references {sorted(dangling)}")
+        if rule["evidence_status"] == "verified":
+            verified_count += 1
+            if not rule["evidence_refs"]:
+                raise ProfileError("verified_rule_without_evidence", f"{source}: {rid}")
+        if rule["evidence_status"] in {"opaque", "unsupported", "conflicting", "invalid"}:
+            if rule["transform"]["kind"] not in {"preserve_raw", "opaque_preserve"}:
+                raise ProfileError("unsafe_nonverified_transform",
+                                   f"{source}: {rid} promotes {rule['evidence_status']} data")
+        if rule["transform"]["kind"] == "coordinate_transform":
+            params = rule["transform"].get("parameters")
+            if not isinstance(params, dict) or not params:
+                raise ProfileError("missing_transform_parameters", f"{source}: {rid}")
+        selector = (
+            rule["source_namespace"],
+            rule["source_locator"]["path"],
+            json.dumps(rule.get("source_value_match"), sort_keys=True, separators=(",", ":")),
+        )
+        signature = (rule["target_field"], json.dumps(rule["transform"], sort_keys=True))
+        if selector in seen and seen[selector] != signature:
+            raise ProfileError("conflicting_rules", f"{source}: conflicting source selector in {rid}")
+        seen[selector] = signature
+
+    if status == "active" and verified_count == 0:
+        raise ProfileError("no_verified_capability", f"{source}: no verified rules")
+
+
+def load_registry(profile_dir: Path, schema_path: Path) -> list[dict[str, Any]]:
+    schema = read_json(schema_path)
+    profiles = []
+    for path in sorted(profile_dir.glob("*.profile.json")):
+        profile = read_json(path)
+        validate_schema(profile, schema, str(path))
+        validate_semantics(profile, str(path))
+        profile["_registry_path"] = str(path)
+        profiles.append(profile)
+    return profiles
+
+
+def resolve_profile(profiles: list[dict[str, Any]], identity: SourceIdentity) -> dict[str, Any]:
+    if identity.vendor != "BAZIS":
+        raise ProfileError("unknown_source_vendor", identity.vendor)
+    if not identity.build or not identity.path:
+        raise ProfileError("incomplete_source_identity", "Exact build and import path are required")
+    requested = {
+        "vendor": identity.vendor,
+        "product": identity.product,
+        "build": identity.build,
+        "path": identity.path,
+        "format_revision": identity.format_revision,
+        "api_revision": identity.api_revision,
+        "exporter_revision": identity.exporter_revision,
+    }
+    matches = [
+        p for p in profiles
+        if p["profile_status"] == "active"
+        and all(p["source"].get(key) == value for key, value in requested.items())
+    ]
+    if not matches:
+        raise ProfileError("no_exact_active_profile", "No active profile exactly matches source identity")
+    if len(matches) != 1:
+        raise ProfileError("ambiguous_profile", f"{len(matches)} profiles match source identity")
+    return matches[0]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profiles", type=Path, required=True)
+    parser.add_argument("--schema", type=Path, required=True)
+    parser.add_argument("--vendor", default="BAZIS")
+    parser.add_argument("--product", required=True)
+    parser.add_argument("--build", required=True)
+    parser.add_argument("--path", required=True,
+                        choices=["native_b3d", "native_fr3d", "script_api", "production_xml"])
+    parser.add_argument("--format-revision")
+    parser.add_argument("--api-revision")
+    parser.add_argument("--exporter-revision")
+    args = parser.parse_args()
+    try:
+        profiles = load_registry(args.profiles, args.schema)
+        selected = resolve_profile(profiles, SourceIdentity(
+            args.vendor, args.product, args.build, args.path,
+            args.format_revision, args.api_revision, args.exporter_revision))
+    except ProfileError as exc:
+        print(json.dumps({"status": "rejected", "code": exc.code, "message": str(exc)},
+                         ensure_ascii=False))
+        return 2
+    print(json.dumps({
+        "status": "selected",
+        "profile_id": selected["profile_id"],
+        "profile_revision": selected["profile_revision"],
+        "profile_path": selected["_registry_path"],
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -424,3 +424,10 @@ The adapter MUST resolve source semantics through a versioned [BAZIS Mapping Pro
 The profile owns atomic, evidence-bearing field rules, coordinate/unit transforms, conflict and missing-value behavior, and provenance. A parser recognizing a field does not establish its semantic meaning. Exact profile matching is required for semantic promotion; an unknown or mismatched build may be inspected with raw/opaque preservation where possible, but must not silently fall back to a nearby profile. Explicitly accepted fallback is inspection-only and cannot unlock manufacturing eligibility.
 
 Evidence status (`verified`, `observed`, `inferred`, `opaque`, `unsupported`, `conflicting`, `invalid`) is separate from the import outcome. Face, edge, texture, hole and machining semantics remain unresolved until their exact profile rules pass the corresponding fixtures. Profile revisions and operator overrides are provenance-bearing revisions; changes invalidate dependent mapped values and downstream artifacts. See BZ-MP-01 through BZ-MP-13 in the verification matrix.
+
+
+## 21. BAZIS profile registry implementation boundary
+
+The BAZIS Mapping Profile schema, registry-selection contract and reference loader are defined in `BAZIS_MAPPING_PROFILE_SPECIFICATION.md` and implemented initially under `tools/bazis_profile_registry/`.
+
+The loader validates profile artifacts and exact source compatibility; it does not detect a BAZIS build from source bytes, decode B3D/FR3D, execute mapping rules or certify semantic fidelity. Those responsibilities remain separate adapter and verification stages. Until source probing and fixture-backed capability gates are implemented, the checked-in template cannot be selected and BAZIS semantic import remains unsupported/unverified as appropriate to the import result.

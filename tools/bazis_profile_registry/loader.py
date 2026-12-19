@@ -97,7 +97,7 @@ def validate_semantics(profile: dict[str, Any], source: str) -> None:
             verified_count += 1
             if not rule["evidence_refs"]:
                 raise ProfileError("verified_rule_without_evidence", f"{source}: {rid}")
-        if rule["evidence_status"] in {"opaque", "unsupported", "conflicting", "invalid"}:
+        if rule["evidence_status"] != "verified":
             if rule["transform"]["kind"] not in {"preserve_raw", "opaque_preserve"}:
                 raise ProfileError("unsafe_nonverified_transform",
                                    f"{source}: {rid} promotes {rule['evidence_status']} data")

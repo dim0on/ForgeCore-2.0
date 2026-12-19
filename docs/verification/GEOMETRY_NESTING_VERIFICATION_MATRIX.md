@@ -194,3 +194,25 @@ A nesting engine cannot be declared production-ready until:
 - Reference oracle and fixture-generation tooling.
 - Performance budgets for target job sizes.
 - Diagnostic code registry and severity mapping.
+
+## 13. CGM resource and provider conformance fixtures
+
+| ID | Case | Expected assertions |
+|---|---|---|
+| CGM-R01 | Exact analytic curve plus display tessellation | Both representations share semantic resource identity; quality/error metadata remain distinct. |
+| CGM-R02 | Bounded approximation near nesting clearance | Nesting eligibility accounts for approximation bound; uncertain threshold returns indeterminate. |
+| CGM-R03 | Opaque unsupported source curve | Source reference/payload and provenance survive; automatic nesting is blocked. |
+| CGM-R04 | Explicit unit conversion | Physical dimensions and area/perimeter scale correctly; conversion activity is recorded. |
+| CGM-R05 | Frame transform composition | Source/target frame identity, handedness and composition order are preserved. |
+| CGM-R06 | Singular transform | Operation returns invalid input; no output resource is published. |
+| CGM-R07 | Immutable resource revision | Edit/repair creates a new revision; prior revision remains byte/semantically unchanged. |
+| CGM-R08 | Topology split/merge correspondence | One-to-many/many-to-one or ambiguous mappings are explicit; no native index is persisted as identity. |
+| CGM-R09 | Provider lacks requested operation | Capability negotiation returns unsupported without silent provider substitution. |
+| CGM-R10 | Provider returns uncertain clearance | Service reports indeterminate/needs-review; it never converts uncertainty to valid. |
+| CGM-R11 | Provider exception/resource exhaustion | Structured provider_failure/resource_limit diagnostic; document state remains unchanged. |
+| CGM-R12 | Repair policy: endpoint snap/close | New derived geometry revision, applied change list, tolerance and source lineage are recorded. |
+| CGM-R13 | Provider upgrade | Full canonical fixture suite reruns; regression comparison ignores native handle/allocation order. |
+| CGM-R14 | Geometry revision changes after nesting | Nesting placement becomes stale; dependent CAM/NC release cannot remain current. |
+| CGM-R15 | Deterministic canonical fingerprint | Equivalent canonical resource content produces equivalent fingerprint under the specified canonicalization rules. |
+
+These cases supplement the primitive/topology/nesting fixtures. They are required before the provider adapter contract can be considered production-conformant.

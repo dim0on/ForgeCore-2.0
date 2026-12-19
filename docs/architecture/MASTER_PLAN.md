@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Master Plan
 
 **Status:** Draft  
-**Version:** 0.7  
+**Version:** 0.8  
 **Last updated:** 2026-12-20
 
 ## 1. Product direction
@@ -238,6 +238,8 @@ Deliverables:
 - native normalized project/package prototype;
 - first narrow BAZIS and Rhino intake paths based on confirmed source mechanisms;
 - source-to-normalized mapping and fidelity reports;
+- versioned BAZIS Mapping Profile registry with exact build/path matching, evidence-bearing rules and fail-closed behavior;
+- controlled native/API/XML differential fixtures for face, edge, machining and coordinate semantics;
 - synthetic/anonymized regression fixtures.
 
 **Exit criteria:** supported source projects can be inspected and normalized without overwriting originals; unsupported and ambiguous data is reported; imported entities are traceable.
@@ -461,3 +463,9 @@ The FDM now explicitly models stable physical face identities, face-specific fin
 The [Nesting Engine Specification](NESTING_ENGINE_SPECIFICATION.md) separates in-plane rotation from physical face orientation. It supports explicit face-up policies and a controlled manual flip after nesting. A flip creates a new placement revision, preserves history, and triggers revalidation of stock-face compatibility, face finish, grain/texture, face-bound operations and machine/setup constraints. Dependent CAM, simulation and NC artifacts become stale when their face/setup assumptions change.
 
 Physical flipping is not a synonym for 2D mirroring. The part's stable physical face identity and face-bound operations must survive every transform. Unknown face assignments block automatic face-sensitive manufacturing until resolved.
+
+## 19. Versioned BAZIS mapping profiles
+
+The [BAZIS Mapping Profile Specification](BAZIS_MAPPING_PROFILE_SPECIFICATION.md) defines a versioned semantic mapping layer between decoded BAZIS source vocabularies and FDM. It keeps native B3D/FR3D, Script API and production XML mappings independent until controlled fixtures prove their relationship, and requires exact source-build/path matching before semantic promotion.
+
+The profile records atomic rules, transforms, units/frames, evidence status, fixture provenance, conflict behavior and revision invalidation. Unknown or mismatched source versions may be preserved for inspection, but cannot silently inherit a nearby profile or unlock manufacturing-sensitive workflows. BAZIS semantic support remains capability- and fixture-scoped; this specification is a contract, not evidence that an adapter or mapping profile has been implemented.

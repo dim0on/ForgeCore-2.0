@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — FDM Specification
 
 **Status:** Draft  
-**Version:** 0.2  
+**Version:** 0.3  
 **Last updated:** 2026-12-19  
 **Document class:** Architecture specification  
 **Scope:** Logical domain model and data-contract semantics
@@ -390,6 +390,29 @@ An occurrence-level override MUST be explicit and MUST NOT silently mutate the s
 
 FDM defines the semantic distinction only. Transform representation, assembly constraints, kinematics, and persistent subshape mapping belong to their dedicated contracts.
 
+### 10.8 Manufacturing-first initial domain priority
+
+The first ForgeCore product workflow is processing externally authored projects for production: intake, inspection, normalization, validation, nesting, CAM planning, verification, and NC release. Accordingly, the initial FDM catalog SHOULD prioritize the following concepts before general-purpose CAD authoring types:
+
+- **Source Project / Source Document:** identifies the received external project and its source files, application/version when known, and provenance.
+- **Production Job:** groups the work to be prepared and released for a manufacturing order or batch, with explicit revision/state semantics.
+- **Imported Part / Part Definition:** represents a normalized manufacturing part while retaining links to its source entities and source documents.
+- **Part Occurrence:** represents a specific use of a part in an assembly, job, or manufacturing context without duplicating the part definition identity.
+- **Material and Stock Definition:** represents material identity and relevant production properties such as thickness, dimensions, grain/direction, and compatibility constraints.
+- **Manufacturing Feature:** represents a geometric or semantic characteristic relevant to production, including recognition status and provenance where inferred.
+- **Nesting Layout / Placement:** represents a layout result, stock assignment, part placement, orientation, and relevant constraints.
+- **Machine / Tool / Setup references:** identify the production resources and configuration used by a manufacturing plan.
+- **CAM Operation / Toolpath Result:** represents planned manufacturing actions and derived machining results, distinct from source geometry and recognized features.
+- **NC Program / Release Artifact:** identifies generated output together with source revisions, postprocessor/configuration identity, validation results, and release state.
+
+This list defines initial semantic priorities, not a final entity schema. Detailed properties, relationships, and lifecycle rules belong in reviewed FDM catalogs and the relevant Nesting/CAM specifications.
+
+A received project MUST remain distinguishable from its normalized ForgeCore representation. Normalization MUST NOT imply that the source document has been edited or converted losslessly.
+
+A part MUST be eligible for manufacturing workflows even when it has no parametric feature history. Imported geometry is a valid manufacturing input when it passes the relevant geometry and process validation gates.
+
+An NC Program or Release Artifact MUST be traceable to the exact job/part revisions, nesting result, CAM operations, machine and postprocessor configuration, and validation state from which it was produced. A later change to any declared dependency MUST make the release stale or require explicit revalidation.
+
 ## 11. Geometry references
 
 FDM refers to geometry; it does not define the geometry data structures.
@@ -727,6 +750,9 @@ The following decisions are intentionally not fixed by this draft. Each should b
 | FDM-OD-13 | Parametric/direct interaction | Define feature dependency representation, recompute states, direct-edit policies, freeze/detach behavior, and failure recovery. |
 | FDM-OD-14 | Assembly occurrence overrides | Define occurrence-level property overrides, uniqueness/detach operations, and shared-definition update semantics. |
 | FDM-OD-15 | Derived geometry lifecycle | Define geometry result revisioning, stale-state detection, cache invalidation, and last-known-valid result behavior. |
+| FDM-OD-16 | Production job and revision model | Define job identity, source revisions, normalized part revisions, dependencies, and release lifecycle. |
+| FDM-OD-17 | Manufacturing entity catalog | Define material/stock, manufacturing feature, nesting layout/placement, machine/tool/setup references, CAM operation, toolpath result, and NC release artifact schemas. |
+| FDM-OD-18 | Release traceability and invalidation | Define which input/configuration changes invalidate nesting, CAM, simulation, and released NC artifacts, including approval and re-release rules. |
 
 No programming language, database, serialization library, geometry kernel, or UI framework is selected by this document.
 
@@ -741,7 +767,8 @@ This specification is ready for architectural review when:
 - proposed invariants have corresponding test scenarios;
 - no implementation-specific type has leaked into the logical contract;
 - parametric/direct coexistence and assembly reuse have agreed semantic examples;
-- the FDM-to-Geometry boundary has no unresolved ownership or identity contradiction.
+- the FDM-to-Geometry boundary has no unresolved ownership or identity contradiction;
+- the initial manufacturing workflow has agreed source/job/part/material/nesting/CAM/release semantics.
 
 Implementation should begin only after the relevant contracts are sufficiently stable to produce interoperable fixtures and round-trip tests.
 

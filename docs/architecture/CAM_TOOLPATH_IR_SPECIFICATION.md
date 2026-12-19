@@ -169,7 +169,75 @@ The Toolpath IR design is acceptable only when tests demonstrate that:
 8. Changing a relevant input invalidates the dependent toolpath and any NC artifact derived from it.
 9. Unknown BAZIS trajectory payloads remain preserved and are not misrepresented as validated operations.
 
-## 12. Open design questions for the implementation phase
+## 13. Reference research: PowerMill and ArtCAM CLDATA
+
+### 13.1 PowerMill is a design reference, not a schema to copy blindly
+
+Public PowerMill documentation and Autodesk's published PowerShape/PowerMill API provide useful evidence for a mature toolpath model:
+
+- Toolpath connections distinguish safe areas, rapid clearances, leads, links, approach, retract, and point distribution.
+- Toolpath editing supports segment-level operations, including changing start/end points and editing selected regions.
+- The API exposes toolpath segment counts, point counts per segment, segment lengths, point positions and orientation vectors, as well as counts of leads and links.
+- Toolpath metadata includes strategy, tolerance, associated tool, tool number/type/diameter/length, calculated state, bounding box, and safety results for tool and holder across cutting moves, links, and leads.
+- Statistics distinguish rapid, plunge, ramp, other lead/link moves, linear cutting moves, and arc cutting moves.
+- Feeds and Speeds documentation describes tool/material cutting data, spindle speed, cutting feed, plunge feed, coolant modes, and a toolpath "Type" that can be emitted into the cut file for postprocessor-specific behavior such as smoothing tolerance.
+
+This supports a model in which a toolpath is composed of semantically meaningful segments and connections, with geometry, process state, tool context, and verification metadata. ForgeCore should adopt the underlying concepts while keeping its own stable, typed, machine-independent schema.
+
+### 13.2 CLDATA reference
+
+A publicly available technical description, "CLDATA as used by Autodesk PowerMill" (ICAM), states that PowerMill CLDATA broadly conforms to ISO 3592-1978 and ISO 4343-1978, and documents record families for:
+- process/control records (for example feedrate, spindle, coolant, tool load and comments);
+- geometry records for circles/arcs and B-splines;
+- motion records containing tool position points and, in MULTAX mode, orientation/tool-vector data;
+- tolerance and tool-information records;
+- workplane records;
+- descriptive records for lead-in/out, links, approach, retract, and rapid groups;
+- vendor-specific records carrying additional postprocessor data, including rapid/cutting/plunge feed values, toolpath identity/type, strategy information, and variable-feed indication.
+
+This is strong evidence that the desired separation of geometry, semantic motion context, process state, and postprocessor metadata is an established CAM practice. It does not mean ForgeCore should persist PowerMill's CLDATA as its native model. CLDATA should be treated as an interoperability/reference format and, if implemented, an adapter boundary.
+
+### 13.3 Analysis of the supplied ArtCAM samples
+
+Three user-provided `.cut` samples were inspected locally. Their headers identify them as **ArtCAM CL Data Post Processor (metric), V10.4**.
+
+Observed facts:
+- `CON-1234.cut` and `123.cut` are byte-for-byte identical.
+- `1234.cut` is a shorter variant with fewer records.
+- The samples contain explicit descriptive records for `Move_Rapid`, `Move_Plunge`, `Move_Linear`, `Move_Arc`, `Move_Retract`, and `JoinUp`.
+- Separate custom/postprocessor records visibly name `Rapid_feed`, `Plunge_feed`, and `Cutting_feed`, with numeric payloads.
+- Toolpath metadata includes a toolpath name/description and a 6 mm end-mill label.
+- The files contain typed integer/real/string record structures and coordinate payloads; they are not controller G-code.
+
+Interpretation limits:
+- The record labels and payloads are useful evidence of semantic segmentation and feed categories.
+- Exact field offsets, numeric scaling, coordinate units/frames, record code meanings, arc parameterization, and the relationship between descriptive records and subsequent coordinate records still require a formal parser and controlled test fixtures.
+- The presence of a `Move_Arc` label is not, by itself, proof that every arc is represented as an analytic circle rather than sampled points; inspect the associated geometry records before deciding.
+- The supplied files are user production samples and are not copied into the public repository. Only structural findings are recorded here.
+
+### 13.4 Architectural conclusions
+
+ForgeCore MUST preserve the following distinctions, which are visible in the PowerMill and ArtCAM approaches:
+
+1. **Path geometry** — canonical line/arc/helix or other supported curve representation.
+2. **Semantic move class** — rapid, approach, plunge, ramp, cutting, lead-in, lead-out, link, retract, reposition, join, and other explicit roles.
+3. **Process state** — effective feed, spindle, coolant/auxiliary states and their transitions.
+4. **Operation/tool context** — operation family, strategy, tool/holder, material and setup.
+5. **Verification context** — tool/holder collision and gouge status, tolerance, diagnostics, and calculation provenance.
+6. **Postprocessor directives/extensions** — typed, scoped, versioned data for output-specific behavior; these must not be mixed into geometric meaning.
+
+A segment should support multiple semantic dimensions rather than one overloaded enum. For example, "lead-in" describes the purpose of a move, while "arc" describes its geometry and "cutting feed" describes its process state.
+
+### 13.5 Public reference links
+
+- Autodesk PowerMill Help — [Toolpath Connections](https://help.autodesk.com/view/PWRM/2026/ENU/?guid=GUID-28887F6E-C072-41AB-BA7E-82153EF86E51)
+- Autodesk PowerMill Help — [Feeds and Speeds](https://help.autodesk.com/cloudhelp/2022/ENU/PWRM-ReferenceHelp/files/GUID-8499C426-8BD1-474C-BD33-11C964B8865F.htm)
+- Autodesk PowerMill Help — [Editing toolpaths](https://help.autodesk.com/view/PWRM/2025/ENU/?guid=GUID-39AF6A9D-FB76-440F-82B9-22BFA9834A3C)
+- Autodesk open-source API — [PMToolpath.cs](https://github.com/Autodesk/PowerShapeAndPowerMillAPI/blob/master/Delcam.ProductInterface.PowerMILL/Classes/PMToolpath.cs)
+- Autodesk PDF — [Toolpath Point Parameters](https://damassets.autodesk.net/content/dam/autodesk/external-assets/support-articles/powermill-2024-offline-help-and-macros-and-plugin-documentation/pm-toolpath-point-parameter-functions.pdf)
+- ICAM technical note — [CLDATA as used by PowerMill](https://help.icam.com/270/english/cam/kit/powermill/cldata)
+
+## 14. Open design questions for the implementation phase
 
 - Exact axis/pose model for the first 3-axis routers and later rotary machines.
 - Whether feed and spindle are represented as explicit state events, per-motion effective values, or both (the contract should support both views).

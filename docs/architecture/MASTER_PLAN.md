@@ -1,8 +1,8 @@
 # ForgeCore 2.0 — Master Plan
 
 **Status:** Draft  
-**Version:** 0.2  
-**Last updated:** 2026-12-19
+**Version:** 0.3  
+**Last updated:** 2026-12-20
 
 ## 1. Product direction
 

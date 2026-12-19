@@ -442,8 +442,9 @@ Every profile artifact must pass JSON Schema validation, registry semantic valid
 
 The initial reference implementation is located at `tools/bazis_profile_registry/`:
 
-- `loader.py` validates profile documents against the Draft 2020-12 schema;
-- semantic checks verify namespace/path isolation, evidence-reference integrity, exact build scope, non-promoting behavior for opaque/unsupported/conflicting/invalid rules, duplicate selectors, and the presence of at least one verified capability before an active profile can be selected;
+- `loader.py` validates profile documents against the Draft 2020-12 schema and validates fixture references against `verification/fixtures/bazis-fixtures.catalog.json`;
+- semantic checks verify namespace/path isolation, evidence-reference integrity, exact build scope, non-promoting behavior for every non-verified rule, duplicate selectors and active compatibility keys, and the presence of at least one verified capability before an active profile can be selected;
+- active/deprecated profiles must reference catalogued fixtures with `passed` status; verified rules in active profiles must cite fixture-run evidence that points to passed catalog entries;
 - the resolver compares the complete source identity tuple and returns a profile only when exactly one active profile matches;
 - `tests/test_loader.py` exercises the fail-closed behavior;
 - dependency bounds are recorded in `requirements.txt`.
@@ -452,4 +453,4 @@ The loader is deliberately a registry component, not a BAZIS decoder. It does no
 
 The current registry contains only a template. Therefore the expected runtime result is rejection with `no_exact_active_profile`. This is a successful safety outcome, not a loader failure.
 
-The current semantic validator checks internal profile consistency, but it does not yet resolve fixture IDs against an authoritative machine-readable fixture catalog or prove that a fixture run supports a claimed mapping. Only rules with `evidence_status=verified` may perform a semantic promotion transform; `observed`, `inferred`, `opaque`, `unsupported`, `conflicting` and `invalid` rules are restricted to raw/opaque preservation. Before any profile is marked active, registry publication must add fixture-catalog integrity, recorded fixture results, review provenance and capability-to-fixture coverage checks. Passing the loader is necessary, never sufficient, evidence for manufacturing release.
+The fixture catalog is now machine-readable and schema-validated. Its entries are currently all `unverified`; a fixture ID existing in the catalog is not proof of a PASS. The current loader checks catalog membership and recorded status, but it does not independently execute fixtures or prove that a fixture run supports a claimed mapping. Only rules with `evidence_status=verified` may perform a semantic promotion transform; `observed`, `inferred`, `opaque`, `unsupported`, `conflicting` and `invalid` rules are restricted to raw/opaque preservation. Before any profile is marked active, registry publication must add fixture-catalog integrity, recorded fixture results, review provenance and capability-to-fixture coverage checks. Passing the loader is necessary, never sufficient, evidence for manufacturing release.

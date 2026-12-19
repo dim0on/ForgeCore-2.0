@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Master Plan
 
 **Status:** Draft  
-**Version:** 0.4  
+**Version:** 0.5  
 **Last updated:** 2026-12-20
 
 ## 1. Product direction
@@ -430,3 +430,18 @@ The initial evaluation must distinguish planar manufacturing suitability from br
 ### 15.1 Preliminary candidate research
 
 [Geometry Kernel Candidate Research](../research/GEOMETRY_KERNEL_CANDIDATE_RESEARCH.md) records public-evidence findings for OCCT and CGAL. It is explicitly not a selection or benchmark result. OCCT is investigated as a general CAD/B-rep provider; CGAL is investigated as a possible specialized computational-geometry provider. Package-specific licensing, exact versions, fixture correctness and deployment must be verified before an ADR can approve either dependency.
+
+
+## 16. Canonical Geometry Model and service boundary
+
+The geometry architecture is now decomposed into three contracts:
+
+- [Canonical Geometry Model](CANONICAL_GEOMETRY_MODEL.md) defines provider-neutral geometric resources, representations, topology, units/frames, tolerance dimensions, quality/confidence, revisions and invalidation.
+- [Geometry Service Contract](GEOMETRY_SERVICE_CONTRACT.md) defines operation requests/results, capability negotiation, provider isolation, numerical uncertainty, diagnostics and conformance.
+- [Part Geometry Specification](PART_GEOMETRY_SPECIFICATION.md) defines manufacturing-specific interpretation of CGM resources into part profiles, openings and feature candidates.
+
+The ownership boundary is deliberate: FDM owns domain identity and manufacturing semantics; CGM owns geometric resource representation and topology; Part Geometry owns manufacturing-profile interpretation; Geometry Services execute operations through replaceable provider adapters.
+
+The first conformance target is CGM-Panel-2D. This does not imply that every listed geometry kind or operation is already implemented. Provider-native types, handles and topology indices remain prohibited in persisted CGM and application contracts.
+
+The geometry service is initially an in-process modular-monolith boundary. IPC and process isolation remain deferred until evidence from provider stability, licensing or deployment justifies them. No serialization format, programming language or geometry provider is selected by these specifications.

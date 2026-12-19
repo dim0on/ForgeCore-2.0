@@ -1,12 +1,12 @@
 # ForgeCore 2.0 — Master Plan
 
 **Status:** Draft  
-**Version:** 0.1  
+**Version:** 0.2  
 **Last updated:** 2026-12-19
 
 ## 1. Product direction
 
-ForgeCore 2.0 is a modular CAD/CAM platform intended to become an independent engineering and manufacturing environment.
+ForgeCore 2.0 is a manufacturing-first CAD/CAM platform intended to become an independent production engineering environment. Its first priority is processing projects authored in external CAD systems and turning them into verified nesting layouts, CAM operations, and CNC programs. General-purpose CAD authoring remains a supported long-term capability, but it is not the first product priority.
 
 The chosen strategy is **Hybrid → Independent**:
 
@@ -19,16 +19,19 @@ Independence is an architectural direction, not a requirement to recreate every 
 
 ## 2. Product vision and scope
 
-The platform is intended to support:
+The initial product workflow is:
 
-1. creation, import, inspection, and editing of engineering documents;
-2. parts, assemblies, geometry, design intent, and manufacturing information;
-3. both parametric and direct modeling;
-4. preparation of production data, including nesting and CAM;
-5. exchange with external CAD/CAM and manufacturing systems;
-6. preservation of source information, provenance, diagnostics, and document history.
+1. receive and inspect projects authored in external CAD systems;
+2. import and normalize parts, assemblies, materials, geometry, and available manufacturing metadata;
+3. validate and prepare geometry for production;
+4. nest compatible parts on sheet/stock material under shop constraints;
+5. plan CAM operations using machine, tool, setup, and process data;
+6. simulate/verify supported operations and postprocessor output;
+7. release traceable CNC programs and job artifacts.
 
-Early workflows may be informed by panel and furniture manufacturing, including BAZIS interoperability. The core model must remain vendor-neutral and extensible to other engineering domains.
+The first source ecosystems to investigate are BAZIS and Rhinoceros (Rhino), subject to confirmation of exact product versions, file paths, and representative projects. Initial workflows are expected to emphasize sheet/panel and furniture-related CNC production, but the core model must remain vendor-neutral.
+
+The first product success measures are production lead time, hands-on programming time, import/geometry error rates, nesting utilization, repeatability, and verified NC release. Native parametric/direct modeling remains in scope for the long term but is explicitly deferred behind the manufacturing workflow.
 
 ### 2.1 Relationship to earlier prototypes
 
@@ -97,15 +100,16 @@ Kernel-specific types must not leak into FDM or stable application contracts. Ca
 
 ### 4.4 Applications and workflows
 
-Initial conceptual application areas are:
+Initial conceptual application areas, in priority order, are:
 
-- **Hub:** optional launch, discovery, compatibility, and update coordination;
-- **Import:** source inspection, parsing, mapping, conversion, and diagnostics;
-- **Geometry:** 2D/3D creation, inspection, and editing;
-- **Nesting:** sheet and material layout;
-- **CAM:** operation planning, simulation, and post-processing;
-- **Drawing:** technical documentation and annotation;
-- **Data:** project, catalog, and manufacturing-data workflows.
+- **Import / Job Intake:** source inspection, parsing, mapping, conversion, and diagnostics;
+- **Data / Job Management:** production jobs, revisions, materials, catalogs, and manufacturing data;
+- **Nesting:** sheet and material layout, constraints, utilization, and remnants;
+- **CAM:** operation planning, templates, simulation, and post-processing;
+- **Machine / Postprocessor Configuration:** machine capabilities, tooling, setups, and NC release configuration;
+- **Geometry Services:** inspection, validation, repair, and conversion primitives required by production workflows;
+- **Geometry Authoring and Drawing:** broader modeling and documentation capabilities, deferred behind the first manufacturing workflow;
+- **Hub:** optional launch, discovery, compatibility, and update coordination.
 
 These are product boundaries, not a mandate to ship a separate executable for every area in the first release.
 
@@ -210,104 +214,105 @@ Rust is a candidate for core domain logic and services. C++ may be justified for
 
 ## 9. Development roadmap
 
-The sequence below follows architectural dependencies and technical risk. Calendar dates are intentionally deferred until scope and capacity are estimated.
+The roadmap is ordered around the first manufacturing workflow and the technical risks needed to support it. Calendar dates are deferred until the representative workflow, source coverage, and machine scope are confirmed.
 
-### Phase 0 — Architecture and feasibility
+### Phase 0 — Product workflow and architecture
 
 Deliverables:
 
-- approved Master Plan;
-- FDM specification;
-- Canonical Geometry Model specification;
+- approved manufacturing-first product direction;
+- FDM specification focused on import and production data contracts;
+- Canonical Geometry Model scope driven by nesting and CAM requirements;
 - technology evaluation and ADR register;
-- module and API boundary map;
-- experiments for high-risk technical questions.
+- representative source/job workflow and acceptance criteria;
+- high-risk import, geometry, nesting, and postprocessing experiments.
 
-**Exit criteria:** core concepts and boundaries are reviewable; major risks have evidence or explicit investigation plans; no critical technology is selected by assumption.
+**Exit criteria:** one representative job is documented end-to-end; key source, geometry, machine, and NC risks have evidence or explicit investigation plans.
 
-### Phase 1 — Foundation
-
-Deliverables:
-
-- identity and typed entity model;
-- document model and native-package prototype;
-- schema versioning and migration framework;
-- provenance and unknown-data preservation;
-- validation and diagnostic conventions;
-- serialization and round-trip tests.
-
-**Exit criteria:** documents can be created, saved, reopened, validated, and migrated without silent data loss.
-
-### Phase 2 — Canonical geometry and kernel evaluation
+### Phase 1 — Foundation and source intake
 
 Deliverables:
 
-- geometry type catalog and invariants;
-- Geometry Kernel Interface;
-- evaluation of at least two viable implementation candidates, or a documented justification for narrowing the field;
-- representative curve, surface, B-rep, transform, and topology tests;
-- kernel-independent geometry fixtures.
+- identity, typed entities, document/job model;
+- provenance, source preservation, schema versioning, and diagnostics;
+- native normalized project/package prototype;
+- first narrow BAZIS and Rhino intake paths based on confirmed source mechanisms;
+- source-to-normalized mapping and fidelity reports;
+- synthetic/anonymized regression fixtures.
 
-**Exit criteria:** the canonical model is not coupled to one kernel; operation coverage and limitations are measurable.
+**Exit criteria:** supported source projects can be inspected and normalized without overwriting originals; unsupported and ambiguous data is reported; imported entities are traceable.
 
-### Phase 3 — Modeling foundations
-
-Deliverables:
-
-- initial sketch and curve workflows;
-- direct geometry editing foundation;
-- parametric dependency and recompute prototype;
-- persistent topology identity strategy;
-- undo/redo and change-tracking design.
-
-**Exit criteria:** representative edits are deterministic, validated, and recoverable; parametric/direct interaction is specified.
-
-### Phase 4 — First integrated application workflow
+### Phase 2 — Geometry normalization and validation
 
 Deliverables:
 
-- one usable desktop workflow;
-- native document open/save;
-- geometry inspection and editing;
-- diagnostics and recovery UX;
-- minimal document handoff between modules.
+- canonical geometry types required by initial jobs;
+- geometry service contract and kernel/algorithm evaluation;
+- contour and region processing for sheet workflows;
+- validation and repair/preparation primitives;
+- representative curve, surface, solid, transform, and topology tests as required by target workflows.
 
-**Exit criteria:** an end-to-end workflow operates without an external CAD application acting as project owner.
+**Exit criteria:** representative imported parts can be validated and prepared with measurable fidelity, tolerance, and failure diagnostics.
 
-### Phase 5 — Interoperability
+### Phase 3 — Nesting vertical slice
 
 Deliverables:
 
-- BAZIS importer built against the new contracts;
-- STEP, 3DM, and DXF adapters where justified by validated use cases;
-- source preservation and conversion reports;
-- paired input/output regression corpus.
+- material, stock, and compatibility model;
+- part grouping and nesting constraints;
+- placement, orientation, grain, spacing, edge, clamping, and tool restrictions as applicable;
+- utilization and remnant calculation;
+- repeatability and geometry-integrity verification.
 
-**Exit criteria:** supported data mappings have verified fidelity; unsupported and ambiguous information is reported and preserved where possible.
+**Exit criteria:** one representative production job can be nested and independently checked against shop expectations.
 
-### Phase 6 — Manufacturing applications
+### Phase 4 — CAM and NC release vertical slice
 
-Stage the following capabilities independently:
+Deliverables:
 
-- manufacturing feature model;
-- nesting and optimization;
-- CAM planning, simulation, and post-processing;
-- machine and postprocessor capability model;
-- production-system integrations.
+- machine, tool, setup, operation, and postprocessor contracts;
+- a limited set of high-value CAM operations;
+- process templates and controlled automation;
+- simulation/verification for supported workflows;
+- NC generation and machine/postprocessor-specific validation;
+- traceable release records and regression fixtures.
 
-**Exit criteria:** production output is enabled only after geometry, operation semantics, machine constraints, and generated output pass domain-specific validation.
+**Exit criteria:** a representative job can progress from imported source through nesting and CAM to a reviewed NC release on a target machine.
 
-### Phase 7 — Independence and product hardening
+### Phase 5 — Automation and production scale
+
+Deliverables:
+
+- batch intake and processing;
+- rule-based classification and operation assignment;
+- reusable shop/customer templates;
+- selective recomputation after source changes;
+- remnant management, reports, and job packaging;
+- additional source formats and machine profiles based on demand.
+
+**Exit criteria:** measured reduction in manual programming time and repeatable processing across a representative job set.
+
+### Phase 6 — Broader CAD independence
+
+Deliverables:
+
+- broader direct and parametric modeling;
+- advanced geometry editing and authoring;
+- drawing and advanced assembly workflows;
+- selective replacement of external dependencies where justified.
+
+**Exit criteria:** expanded authoring capabilities build on proven production contracts and do not compromise existing manufacturing workflows.
+
+### Phase 7 — Product hardening and independence
 
 Deliverables:
 
 - standalone installation and update strategy;
 - optional Hub;
-- selective dependency replacement where justified;
-- compatibility and support policy;
+- compatibility/support policy;
 - security, crash recovery, performance, and release validation.
 
-**Exit criteria:** core workflows operate without requiring a third-party CAD product. Optional libraries may remain, provided ForgeCore owns its data and can replace them through documented boundaries.
+**Exit criteria:** the core manufacturing workflow operates without requiring a third-party CAD product to own or operate production data. Optional libraries may remain behind documented replaceable boundaries.
 
 ## 10. Legacy transition policy
 
@@ -363,11 +368,12 @@ The following topics require dedicated specifications, prototypes, or ADRs:
 
 ## 14. Immediate execution sequence
 
-1. Review and approve this Master Plan.
-2. Specify FDM entities, relations, identity, and preservation rules.
-3. Specify the Canonical Geometry Model and its boundary with geometry kernels.
-4. Establish the technology evaluation matrix and ADR register.
-5. Prototype the highest-risk architectural boundaries before selecting the production stack.
+1. Confirm the first real production workflow, source versions, machine, and postprocessor.
+2. Review and approve the manufacturing-first product scope.
+3. Stabilize the minimum FDM contracts for source intake, jobs, parts, materials, manufacturing data, provenance, and diagnostics.
+4. Specify the Canonical Geometry Model against representative import, validation, nesting, and CAM requirements.
+5. Evaluate technology candidates using real source files, machine constraints, and measurable operations.
+6. Build one narrow end-to-end demonstrator: import → normalize → validate → nest → CAM → verify → NC release.
 
 ---
 

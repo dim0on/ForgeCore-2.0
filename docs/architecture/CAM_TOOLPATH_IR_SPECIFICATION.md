@@ -249,3 +249,77 @@ A segment should support multiple semantic dimensions rather than one overloaded
 - Arc plane conventions and support for full circles, helical arcs and controller-specific radius limitations.
 - Which source CAM engines expose semantic move types and which require conservative inference/diagnostics.
 - Exact NCStudio 5.5.60 and PathMaster capabilities, established from working programs and machine documentation.
+
+
+## 15. Minimum logical object model (draft contract)
+
+This section defines the minimum logical entities that the implementation must be able to persist. It is intentionally technology-neutral and does not prescribe JSON, database tables, class names, or a binary encoding.
+
+### 15.1 CAM artifact and toolpath collection
+
+A calculated CAM artifact MUST be able to contain an ordered collection of independently identified toolpaths. Each toolpath has its own:
+- stable ID and human-readable name;
+- source operation and setup references;
+- tool/holder assembly reference;
+- strategy and calculation parameters;
+- stock/material and coordinate-frame context;
+- tolerance and safe-area/connection definitions;
+- ordered motion/event sequence;
+- calculation status, diagnostics and summary statistics.
+
+A single artifact must not assume a single toolpath, one tool, or one safe-area definition. This follows directly from the supplied PowerMill sample, which contains three named toolpath blocks with their own metadata.
+
+### 15.2 Motion segment
+
+A motion segment MUST expose these independent properties:
+- identity/order: `segment_id`, `sequence_index`;
+- geometry: `primitive_kind`, start/end pose, and primitive-specific parameters;
+- intent: `motion_role` and `cutting_classification`;
+- process: commanded/effective feed, feed mode, spindle state/speed and applicable auxiliary states;
+- context: operation, tool assembly, setup and source-feature references;
+- quality: tolerance, validity, collision/gouge status and diagnostics;
+- provenance: generating engine/provider/version and parameter snapshot reference.
+
+The model must preserve both the raw source classification and ForgeCore's normalized classification. If a source label cannot be mapped confidently, retain it as an opaque source value and set the normalized role to `unknown`; do not silently map it to `cutting` or `rapid`.
+
+### 15.3 Process values and scope
+
+Feed and spindle values MUST support explicit scope:
+- operation default;
+- toolpath default;
+- segment-local override;
+- event/state transition;
+- unknown/inherited-from-source.
+
+For every segment, the implementation must be able to resolve the effective value while preserving where it came from. A value inherited from an operation default must remain distinguishable from a value explicitly assigned to that segment. Feed categories such as skim, plunge, cutting, rapid and link-rapid are semantic source categories; they must not automatically be collapsed into one generic feed field or equated with controller G-code modes.
+
+### 15.4 Safe areas and connections
+
+Safe-area definitions MUST be typed geometric objects, not a single scalar height. The initial logical types must include:
+- plane: frame/normal/distance or equivalent plane definition;
+- cylinder: frame/axis/radius and any source-defined plunge radius;
+- opaque/unsupported: original source payload plus diagnostics, when the importer cannot safely interpret a source definition.
+
+Approach, retract, lead-in, lead-out and link definitions must reference the relevant safe-area/connection context. A machine-independent toolpath may retain source safe-area intent, while machine-specific verification determines whether that intent is feasible on a selected machine/setup.
+
+### 15.5 Import fidelity and confidence
+
+Every imported semantic item MUST carry an interpretation status:
+- `verified`: mapping established by documentation and/or controlled fixtures;
+- `observed`: label/field observed in a sample, exact semantics not fully verified;
+- `inferred`: mapping inferred from context and explicitly marked as such;
+- `opaque`: preserved but not interpreted;
+- `invalid`: malformed or contradictory source data.
+
+The importer must preserve original source records or a lossless reference to them wherever practical. It must not upgrade `observed` or `inferred` data to `verified` merely because the file parses successfully.
+
+### 15.6 Summary statistics
+
+Toolpath summary metrics (cut length, total path length, estimated cutting time, total time, lift count, and any source-specific statistics) MUST be stored with:
+- source/provider;
+- source field name;
+- unit or `unknown`;
+- interpretation status;
+- whether the value is source-reported or ForgeCore-recomputed.
+
+Do not assume undocumented fields such as `CUTLEN`, `CUTTIM`, `LENGTH`, or `TIME` have universal units or identical semantics across CAM systems.

@@ -341,10 +341,11 @@ The following are proposed assumptions to validate, not decisions silently impos
 3. Revise FDM's initial domain priorities around production jobs and manufacturing data while retaining CAD concepts as supported, deferred capabilities.
 4. Rewrite the Geometry Model specification scope around import, validation, nesting, and CAM requirements.
 5. Create a technology evaluation matrix driven by real source files, target machines, and measurable operations.
-6. Define a narrow end-to-end demonstrator before broad implementation.
+6. Define a narrow end-to-end demonstrator before broad implementation.\n7. Define the machine-independent CAM Toolpath IR and semantic motion metadata before designing concrete postprocessors.
 
 ---
 
 ## Decision summary
 
 ForgeCore 2.0 should first replace the receiving shop's fragmented workflow for processing externally authored CAD projects. Its first valuable outcome is a reliable path from BAZIS/Rhino intake to normalized manufacturing data, nesting, CAM, verification, and NC release. General-purpose CAD authoring remains a supported long-term direction but is not the first delivery priority.
+\n\n## 15. Related architecture specifications\n\n- [FDM Specification](../architecture/FDM_SPECIFICATION.md) — shared domain identity, provenance, revisions, and manufacturing entities.\n- [CAM Toolpath IR Specification](../architecture/CAM_TOOLPATH_IR_SPECIFICATION.md) — semantic motion roles, process-state metadata, per-segment feed/spindle control, and canonical arc geometry.\n

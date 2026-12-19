@@ -92,3 +92,9 @@ Private repository paths reviewed (paths only; no source customer data copied):
 - `src/bazis_geometry.rs`
 
 The private research itself notes that B3D/FR3D raw binary structure is not a complete vendor specification, that the Script API findings include static analysis of scripts not executed in BAZIS, and that DEV-script assumptions require live validation. Those limitations apply to this note.
+
+## 7. Importer implementation gap observed in ForgeCore 1.0
+
+Inspection of the private repository's `src/bazis.rs` and `src/bazis_geometry.rs` at the cited commit found that the current `PanelSolid` model contains contours, edge bandings and cuts, but no face-covering collection. The B3D sample research detects `Plastics`, yet the inspected panel extraction model does not expose it as a normalized panel field. The inspected geometry adapter also transfers `Cuts/Cut/Front` into an opaque parameter rather than resolving it to a physical face.
+
+This is an implementation coverage gap, not evidence that the source format lacks face data. ForgeCore 2.0 must not assume that the existing importer already preserves face coverings. A future adapter must add a lossless source record representation and a separately verified face-mapping stage before it can claim face-semantic preservation.

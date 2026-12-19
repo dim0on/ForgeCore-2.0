@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from loader import ProfileError, SourceIdentity, resolve_profile, validate_semantics
+from loader import ProfileError, SourceIdentity, load_registry, resolve_profile, validate_semantics
 
 
 def make_profile(status="active", build="2026.1"):
@@ -42,6 +42,17 @@ class RegistryTests(unittest.TestCase):
         self.identity = SourceIdentity(
             "BAZIS", "Furniture", "2026.1", "native_b3d", "B3D-1"
         )
+
+    def test_checked_in_template_is_valid_but_not_selectable(self):
+        root = Path(__file__).resolve().parents[3]
+        profiles = load_registry(
+            root / "profiles" / "bazis",
+            root / "schemas" / "bazis-mapping-profile.schema.json",
+        )
+        self.assertEqual(len(profiles), 1)
+        with self.assertRaises(ProfileError) as ctx:
+            resolve_profile(profiles, self.identity)
+        self.assertEqual(ctx.exception.code, "no_exact_active_profile")
 
     def test_exact_identity_selects_profile(self):
         profile = make_profile()

@@ -794,6 +794,11 @@ The model MUST support:
 
 A part with asymmetric faces MUST NOT be treated as reversible merely because its planar outline is symmetric. Missing face information is `unknown`, not `same_on_both_sides`.
 
+Each physical face MUST be able to carry an ordered stack of face-covering layers rather than a single material slot. A layer records its material/catalog reference, thickness, quantity or coverage scope where applicable, texture/grain orientation, source identity and mapping confidence. The model MUST preserve the order of layers independently for FaceA and FaceB. A source may provide a designated/visible face, numbered sides, or top/bottom layer lists; these are source-specific descriptors and MUST remain distinct until a versioned mapping rule resolves them to physical faces.
+
+Texture orientation values such as horizontal/vertical are not sufficient as a complete grain vector. Preserve the source enum and its reference frame, and normalize to a direction vector only when the source convention and transform are verified.
+
+
 ### 18.1 Face-bound manufacturing semantics
 
 A drilling, pocket, engraving, counterbore, recess or other operation MUST declare its access/target face where applicable. Through-holes may declare entry face, exit face and whether the operation is genuinely through. A face-specific operation is not automatically transferred to the opposite face when the part is flipped.

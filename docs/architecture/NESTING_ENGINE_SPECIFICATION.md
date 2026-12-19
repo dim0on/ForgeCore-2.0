@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Nesting Engine Specification
 
 **Status:** Draft  
-**Version:** 0.1  
+**Version:** 0.2  
 **Last updated:** 2026-12-20  
 **Document class:** Architecture specification  
 **Scope:** Machine-independent sheet nesting, geometric feasibility, orientation, constraints and result semantics
@@ -261,3 +261,24 @@ The nesting contract is ready for implementation only when fixtures demonstrate:
 - Remnant geometry and reuse policy.
 - Multi-sheet objective weighting.
 - Whether machine/setup planning may propose automatic re-nesting.
+
+## 17. Import and geometry eligibility gate
+
+Nesting accepts only a Part Definition and a specific manufacturing-profile revision whose source/import lineage is available. The [CAD Import Contract](CAD_IMPORT_CONTRACT.md) defines source mapping and import fidelity; the [Canonical Geometry Model](CANONICAL_GEOMETRY_MODEL.md) defines representation quality and geometry validity.
+
+Before a part instance is admitted to an automatic nesting run, the input validation stage MUST verify:
+- source units and all transforms affecting the manufacturing profile are resolved;
+- material identity and nominal thickness are known or explicitly assigned through an approved job override;
+- the outer boundary and internal void hierarchy are validated for the declared planar manufacturing frame;
+- the profile geometry revision is immutable and all source/derivation references resolve;
+- geometry representation quality and semantic confidence satisfy the configured nesting policy;
+- approximation error is bounded and sufficiently smaller than the applicable clearance/decision margin;
+- no unresolved blocking import or geometry diagnostic affects the profile.
+
+The default policy MUST reject or quarantine profiles with unknown units, opaque manufacturing boundaries, invalid/self-intersecting loops, ambiguous outer/inner loop classification, unbounded approximation error, or unresolved source-to-profile mapping.
+
+An explicitly approved manual override may admit a profile for a restricted workflow, but the override must record actor, reason, scope, timestamp and the exact geometry revision. It cannot convert an opaque/inferred/approximate representation into verified source geometry.
+
+Nesting results MUST carry the import revision, source artifact fingerprint, profile revision and CGM geometry revision for every placed/unplaced part instance. If any dependency changes, the result becomes stale and cannot be reused for CAM release without revalidation.
+
+The import eligibility gate is independent of the geometry provider. It evaluates ForgeCore quality/confidence/diagnostic contracts, not provider-specific success flags.

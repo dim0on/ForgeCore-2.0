@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Part Geometry and Manufacturing Geometry Contract
 
 **Status:** Draft  
-**Version:** 0.1  
+**Version:** 0.2  
 **Last updated:** 2026-12-20  
 **Document class:** Architecture specification  
 **Scope:** Canonical part geometry, contours, openings, features, coordinate frames and manufacturing validity
@@ -310,3 +310,21 @@ The geometry contract is ready for implementation only when fixtures demonstrate
 - Edge identity and edge-banding mapping across source formats.
 - Representation of curved/non-planar panel parts.
 - Which feature classes are trusted from each BAZIS/Rhino import adapter.
+
+
+## 16. Relationship to the Canonical Geometry Model
+
+This specification defines the manufacturing interpretation of part geometry. The [Canonical Geometry Model](CANONICAL_GEOMETRY_MODEL.md) defines the underlying kernel-independent geometric resources, representations, topology, coordinate frames, tolerance contexts and quality states.
+
+The boundary is:
+- CGM owns geometric primitives, curves, topology, planar regions, surfaces, meshes, resource identity/revisions and representation fidelity.
+- FDM owns Part Definition, feature identity, material assignment, thickness semantics, manufacturing intent, provenance relations and lifecycle.
+- This Part Geometry contract owns the manufacturing profile envelope: designated outer boundary, internal voids, nesting eligibility, manufacturing feature interpretation and operation-specific validity.
+
+A manufacturing profile MUST reference CGM resource IDs and immutable revisions. It MUST NOT duplicate provider-native geometry objects or treat display tessellation as exact manufacturing geometry.
+
+A manufacturing profile's eligibility is derived from CGM representation quality plus profile-specific validation. A CGM resource may be structurally valid but still fail nesting validity (for example, ambiguous loop hierarchy or excessive approximation error relative to required clearance).
+
+Projection, healing, loop closure and profile derivation create new CGM resource revisions and provenance activities. They never rewrite source geometry or mutate the referenced input revision.
+
+The first implementation profile should align with CGM-Panel-2D. Broader B-rep, surface and solid semantics remain future-facing unless required by a confirmed source-import workflow.

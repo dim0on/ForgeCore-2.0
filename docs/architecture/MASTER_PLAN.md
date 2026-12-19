@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Master Plan
 
 **Status:** Draft  
-**Version:** 0.6  
+**Version:** 0.7  
 **Last updated:** 2026-12-20
 
 ## 1. Product direction
@@ -453,3 +453,11 @@ The geometry service is initially an in-process modular-monolith boundary. IPC a
 [CAD Import Verification Matrix](../verification/CAD_IMPORT_VERIFICATION_MATRIX.md) defines shared invariants and format-specific fixture families. It is a test plan, not evidence that any adapter/version currently passes. Compatibility claims must be scoped to exact source version, adapter path/build and verified entity/metadata capability.
 
 The initial adapter priorities remain BAZIS 2021/2022, Rhino 8/9, and DXF/DWG. Native project semantics and neutral geometry exchange are separate capability paths. DWG is not considered supported by virtue of DXF support. Unknown source units, ambiguous manufacturing semantics and incomplete geometry block automatic manufacturing use. The [Nesting Engine Specification](NESTING_ENGINE_SPECIFICATION.md) now defines an explicit import/geometry eligibility gate and carries source/import/geometry revisions into nesting results.
+
+## 18. Face-aware part semantics and nesting orientation
+
+The FDM now explicitly models stable physical face identities, face-specific finish/material/texture attributes, grain direction and face-bound manufacturing features. The [CAD Import Contract](CAD_IMPORT_CONTRACT.md) requires source-side mapping evidence and reports geometry-only exports that lose face semantics.
+
+The [Nesting Engine Specification](NESTING_ENGINE_SPECIFICATION.md) separates in-plane rotation from physical face orientation. It supports explicit face-up policies and a controlled manual flip after nesting. A flip creates a new placement revision, preserves history, and triggers revalidation of stock-face compatibility, face finish, grain/texture, face-bound operations and machine/setup constraints. Dependent CAM, simulation and NC artifacts become stale when their face/setup assumptions change.
+
+Physical flipping is not a synonym for 2D mirroring. The part's stable physical face identity and face-bound operations must survive every transform. Unknown face assignments block automatic face-sensitive manufacturing until resolved.

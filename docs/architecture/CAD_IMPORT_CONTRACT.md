@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — CAD Import Contract
 
 **Status:** Draft  
-**Version:** 0.1  
+**Version:** 0.2  
 **Last updated:** 2026-12-20  
 **Document class:** Architecture specification  
 **Scope:** Import boundary, source fidelity, normalization, diagnostics, adapter responsibilities
@@ -416,3 +416,11 @@ The official BAZIS XML specification (dated 2023-12-04) exposes the following pr
 When both native BAZIS data and production XML are available, the adapter SHOULD use XML as a differential semantic cross-check for the same project revision. XML values MUST retain their original vocabulary and scope. The importer MUST NOT assume that numbered sides, top/bottom layer lists, native API boolean side selectors, or `FaceA/FaceB` share one orientation convention until controlled fixtures establish the mapping.
 
 XML is a production-oriented projection, not a guaranteed lossless native-project representation. XML omissions MUST be reported as unavailable in that export path, not as proof that the native project contains no corresponding data.
+
+### 20.3 Versioned BAZIS Mapping Profile
+
+The adapter MUST resolve source semantics through a versioned [BAZIS Mapping Profile Specification](BAZIS_MAPPING_PROFILE_SPECIFICATION.md). The profile compatibility key includes the exact BAZIS build, source path (native B3D/FR3D, Script API or production XML), relevant format/API/export revision and adapter identity. Native, API and XML vocabularies remain independent unless controlled fixtures establish a relationship.
+
+The profile owns atomic, evidence-bearing field rules, coordinate/unit transforms, conflict and missing-value behavior, and provenance. A parser recognizing a field does not establish its semantic meaning. Exact profile matching is required for semantic promotion; an unknown or mismatched build may be inspected with raw/opaque preservation where possible, but must not silently fall back to a nearby profile. Explicitly accepted fallback is inspection-only and cannot unlock manufacturing eligibility.
+
+Evidence status (`verified`, `observed`, `inferred`, `opaque`, `unsupported`, `conflicting`, `invalid`) is separate from the import outcome. Face, edge, texture, hole and machining semantics remain unresolved until their exact profile rules pass the corresponding fixtures. Profile revisions and operator overrides are provenance-bearing revisions; changes invalidate dependent mapped values and downstream artifacts. See BZ-MP-01 through BZ-MP-13 in the verification matrix.

@@ -177,3 +177,19 @@ These fixtures are specifically intended to establish side mappings from evidenc
 | BZ-F11 | Missing/ambiguous side | Missing or conflicting source-side evidence produces `unknown` plus diagnostics and blocks face-sensitive manufacturing eligibility. |
 | BZ-F12 | Version/profile regression | Boolean polarity, `Front` semantics and XML mapping are revalidated per exact BAZIS version and mapping-profile revision. |
 
+## 13. BAZIS XML differential fixtures
+
+The official BAZIS XML specification exposes production vocabulary for numbered panel sides, face coverings, layer order, texture orientation, edge lists and drilling direction. These fixtures use XML as a semantic cross-check against the same controlled native project; they do not treat XML as a lossless replacement for B3D/FR3D.
+
+| ID | Scenario | Required assertions |
+|---|---|---|
+| BZ-XML-01 | Designated face flag | `ЛицеваяСторона` values `Задана/Не задана` are preserved independently from the numbered side value. |
+| BZ-XML-02 | Numbered face side | `Сторона 1/Сторона 2/Не задана` are retained as source vocabulary; no assumed mapping to FaceA/FaceB or API boolean. |
+| BZ-XML-03 | Two face coverings | `ОблицовкаПласти1/2` material, thickness and quantity compare against native/API evidence. |
+| BZ-XML-04 | Layer order | `ПорядокОблицовкиПласти.Сверху/Снизу` preserves ordered material layers and does not collapse them to one finish. |
+| BZ-XML-05 | Texture orientation | `ОриентацияТекстуры` horizontal/vertical/undefined is retained with the correct material/face scope. |
+| BZ-XML-06 | Edge lists | `СписокКромок1..4` are compared with native contour-indexed edge-band assignments; unresolved index convention remains diagnostic. |
+| BZ-XML-07 | Hole direction | XML position, direction vector, diameter and depth are compared with native/API hole records in the same part coordinate frame. |
+| BZ-XML-08 | XML projection loss | Fields absent from XML remain sourced from native data or explicitly unavailable; XML omission is not interpreted as source absence. |
+| BZ-XML-09 | Cross-export consistency | Native project, Script API export and XML agree for all verified face/material assignments; conflicts block semantic promotion. |
+

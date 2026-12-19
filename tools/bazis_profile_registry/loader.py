@@ -119,13 +119,49 @@ def validate_semantics(profile: dict[str, Any], source: str) -> None:
         raise ProfileError("no_verified_capability", f"{source}: no verified rules")
 
 
-def load_registry(profile_dir: Path, schema_path: Path) -> list[dict[str, Any]]:
+def load_registry(profile_dir: Path, schema_path: Path, fixture_catalog_path: Path) -> list[dict[str, Any]]:
     schema = read_json(schema_path)
+    fixture_schema_path = schema_path.with_name("bazis-fixture-catalog.schema.json")
+    fixture_schema = read_json(fixture_schema_path)
+    catalog = read_json(fixture_catalog_path)
+    validate_schema(catalog, fixture_schema, str(fixture_catalog_path))
+    fixture_entries = catalog["fixtures"]
+    fixture_map = {item["id"]: item for item in fixture_entries}
+    if len(fixture_map) != len(fixture_entries):
+        raise ProfileError("duplicate_fixture_id", "Fixture catalog IDs must be unique")
     profiles = []
     for path in sorted(profile_dir.glob("*.profile.json")):
         profile = read_json(path)
         validate_schema(profile, schema, str(path))
         validate_semantics(profile, str(path))
+        unknown_fixtures = set(profile["fixture_set"]["fixture_ids"]) - set(fixture_map)
+        if unknown_fixtures:
+            raise ProfileError("unknown_fixture_reference",
+                               f"{path}: unknown fixture IDs {sorted(unknown_fixtures)}")
+        if profile["profile_status"] in {"active", "deprecated"}:
+            not_passed = [
+                fid for fid in profile["fixture_set"]["fixture_ids"]
+                if fixture_map[fid]["status"] != "passed"
+            ]
+            if not_passed:
+                raise ProfileError("fixture_not_passed",
+                                   f"{path}: fixtures are not passed: {sorted(not_passed)}")
+        evidence_by_id = {e["evidence_id"]: e for e in profile["evidence_manifest"]}
+        for rule in profile["rules"]:
+            if rule["evidence_status"] != "verified":
+                continue
+            fixture_evidence = [
+                evidence_by_id[eid] for eid in rule["evidence_refs"]
+                if evidence_by_id[eid]["kind"] == "fixture_run"
+            ]
+            if profile["profile_status"] == "active" and not fixture_evidence:
+                raise ProfileError("verified_rule_without_fixture_evidence",
+                                   f"{path}: verified rule {rule['rule_id']} lacks fixture-run evidence")
+            for evidence in fixture_evidence:
+                fixture = fixture_map.get(evidence["reference"])
+                if fixture is None or fixture["status"] != "passed":
+                    raise ProfileError("fixture_evidence_not_passed",
+                                       f"{path}: evidence {evidence['evidence_id']} does not reference a passed fixture")
         profile["_registry_path"] = str(path)
         profiles.append(profile)
 
@@ -179,6 +215,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profiles", type=Path, required=True)
     parser.add_argument("--schema", type=Path, required=True)
+    parser.add_argument("--fixture-catalog", type=Path, required=True)
     parser.add_argument("--vendor", default="BAZIS")
     parser.add_argument("--product", required=True)
     parser.add_argument("--build", required=True)
@@ -189,7 +226,7 @@ def main() -> int:
     parser.add_argument("--exporter-revision")
     args = parser.parse_args()
     try:
-        profiles = load_registry(args.profiles, args.schema)
+        profiles = load_registry(args.profiles, args.schema, args.fixture_catalog)
         selected = resolve_profile(profiles, SourceIdentity(
             args.vendor, args.product, args.build, args.path,
             args.format_revision, args.api_revision, args.exporter_revision))

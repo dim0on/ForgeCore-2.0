@@ -250,3 +250,6 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 
 | BZ-MP-28 | Duplicate active compatibility key | Registry loading rejects two active profiles declaring the same exact source identity. |
 | BZ-MP-29 | Inferred rule promotion | An inferred mapping is retained as raw/opaque evidence and cannot populate a manufacturing semantic field. |
+
+| BZ-MP-30 | Fixture catalog integrity | Every profile fixture reference resolves to exactly one catalog entry; unknown and duplicate IDs are rejected. |
+| BZ-MP-31 | Fixture result gate | Active/deprecated profiles require passed fixture results; verified rules require fixture-run evidence referencing passed catalog entries. |

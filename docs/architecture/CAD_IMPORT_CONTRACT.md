@@ -395,3 +395,16 @@ Face-specific source data may be distributed across panel records, material cata
 A source export that preserves outline geometry but drops face assignments or side-bound machining metadata is a lossy import path. It may still be offered for geometry-only workflows, but the fidelity report MUST explicitly mark face semantics unavailable; it cannot claim manufacturing-semantic preservation.
 
 A part with unknown face orientation may be imported for inspection, but automatic face-sensitive nesting/CAM eligibility is blocked until the operator or a verified mapping resolves the ambiguity. User-confirmed mappings are stored as explicit, revision-scoped decisions and must not mutate the source artifact.
+
+### 20.1 BAZIS-specific evidence constraints
+
+Current BAZIS research identifies the following source concepts for panel records (not a complete binary-format specification):
+
+- `Type=4002` is the observed panel family.
+- `Plastics/Plastic` is a face-covering collection; observed records include material and thickness fields.
+- The Script API exposes `TFurnPanel.Plastics` and `AddPlastic(material, sideBoolean)`. The existence of the boolean side argument does not establish its polarity or its mapping to ForgeCore `FaceA` / `FaceB`.
+- The production XML vocabulary distinguishes `ОблицовкаПласти1/2` and `ПорядокОблицовкиПласти`; mapping these fields to raw B3D records requires controlled cross-export fixtures.
+- `Butts/Butt` represents edge-band metadata and must remain distinct from face coverings. Preserve its contour-element reference independently.
+- `Cuts/Cut` exposes a `Front` field in observed records, but the field's semantics and polarity are not yet verified. Preserve it as source evidence; do not treat it as a resolved physical-face assignment.
+
+Until the corresponding version-specific fixtures pass, BAZIS side mapping MUST remain unresolved where the evidence does not establish a physical face. The adapter MUST preserve raw source values and locators, and MUST NOT infer side from boolean polarity, field name, child order, UI color, or display orientation. See `docs/research/BAZIS_FACE_SEMANTICS_RESEARCH.md` and fixtures BZ-F01 through BZ-F12 in the CAD Import Verification Matrix.

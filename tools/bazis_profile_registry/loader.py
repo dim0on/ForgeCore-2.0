@@ -90,6 +90,9 @@ def validate_semantics(profile: dict[str, Any], source: str) -> None:
         if dangling:
             raise ProfileError("dangling_evidence_reference",
                                f"{source}: rule {rid} references {sorted(dangling)}")
+        supported_builds = rule["supported_builds"]
+        if src.get("build") not in supported_builds:
+            raise ProfileError("rule_build_scope_mismatch", f"{source}: rule {rid} does not declare the profile build")
         if rule["evidence_status"] == "verified":
             verified_count += 1
             if not rule["evidence_refs"]:

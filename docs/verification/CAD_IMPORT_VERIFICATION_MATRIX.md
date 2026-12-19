@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — CAD Import Verification Matrix
 
 **Status:** Draft  
-**Version:** 0.2  
+**Version:** 0.3  
 **Last updated:** 2026-12-20  
 **Document class:** Verification plan  
 **Scope:** Shared import invariants and source-specific fixture coverage for BAZIS, Rhino 3DM, DXF and DWG
@@ -214,3 +214,21 @@ These tests verify profile selection, rule governance and provenance independent
 | BZ-MP-13 | Version regression | Every declared supported build reruns mandatory mapping fixtures before compatibility is retained. |
 
 A PASS for profile selection does not imply a PASS for face, edge, hole or machining semantics. Each semantic capability remains gated by its own fixtures and evidence status.
+
+## 15. BAZIS profile schema and registry validation
+
+These fixtures validate the machine-readable profile contract and registry gates. They do not prove the semantic correctness of source mappings.
+
+| ID | Scenario | Required assertions |
+|---|---|---|
+| BZ-MP-14 | Schema-valid template | The non-loadable template validates structurally but is rejected by runtime profile selection. |
+| BZ-MP-15 | Active profile missing exact build | Schema validation fails; no active profile can use a null/placeholder source build. |
+| BZ-MP-16 | Active profile without fixtures/rules | Activation is rejected when required fixture coverage or rule set is empty. |
+| BZ-MP-17 | Verified rule without evidence | Schema/registry validation rejects a verified rule with no evidence references. |
+| BZ-MP-18 | Coordinate transform without frames | A coordinate-transform rule without source and target frames is rejected. |
+| BZ-MP-19 | Duplicate active compatibility key | Registry publication fails rather than selecting one profile by order. |
+| BZ-MP-20 | Dangling fixture reference | Registry validation rejects fixture IDs absent from the declared fixture catalog. |
+| BZ-MP-21 | Unsupported format/API revision | Profile selection returns a typed mismatch; no approximate revision fallback occurs. |
+| BZ-MP-22 | Schema-valid but evidence-invalid | Registry semantic validation rejects a profile whose referenced fixtures fail or do not establish the claimed capability. |
+
+CI must validate all committed profile JSON files against the normative Draft 2020-12 schema. A template is explicitly exempt from runtime activation, not from structural schema validation.

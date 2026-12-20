@@ -154,6 +154,48 @@ def hash_span(path: str, offset: int, length: int) -> str:
     return digest.hexdigest()
 
 
+def build_structural_index(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize repeated source-node shapes without assigning domain semantics.
+
+    Grouping uses only the decoded node name and typed-value kind. It does not
+    interpret record_type, field names, values, or parentage as BAZIS objects.
+    """
+    groups: dict[tuple[str | None, str | None], list[str]] = {}
+    for record in records:
+        raw_fields = record.get("raw_fields", {})
+        node_name = raw_fields.get("node_name")
+        typed_value = raw_fields.get("typed_value")
+        value_kind = typed_value.get("kind") if isinstance(typed_value, dict) else None
+        if node_name is not None and not isinstance(node_name, str):
+            node_name = str(node_name)
+        if value_kind is not None and not isinstance(value_kind, str):
+            value_kind = str(value_kind)
+        groups.setdefault((node_name, value_kind), []).append(record["locator"])
+
+    entries = []
+    for (node_name, value_kind), locators in sorted(
+        groups.items(), key=lambda item: (item[0][0] or "", item[0][1] or "")
+    ):
+        entries.append({
+            "node_name": node_name,
+            "typed_value_kind": value_kind,
+            "occurrence_count": len(locators),
+            "source_locators": locators,
+            "classification_status": "unclassified_source_structure",
+            "semantic_mapping_status": "not_attempted",
+        })
+    return {
+        "index_version": "1.0",
+        "grouping_basis": ["raw_fields.node_name", "raw_fields.typed_value.kind"],
+        "groups": entries,
+        "limitations": [
+            "Groups describe repeated decoded source-node shapes only.",
+            "A node name or typed-value pattern is not proof of a BAZIS object class or manufacturing meaning.",
+            "No FDM entities, physical faces, materials, edges, holes or machining operations are inferred.",
+        ],
+    }
+
+
 def build_snapshot(source: Path, observations: dict[str, Any], snapshot_schema: dict[str, Any],
                    observation_schema: dict[str, Any] | None = None,
                    structure_schema: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -187,6 +229,7 @@ def build_snapshot(source: Path, observations: dict[str, Any], snapshot_schema: 
         }),
         "profile_resolution": {"status": "not_attempted", "profile_id": None, "profile_revision": None},
         "records": data["records"],
+        "structural_index": build_structural_index(data["records"]),
         "opaque_payloads": payloads,
         "diagnostics": data.get("diagnostics", []),
         **({"container_report": data["container_report"]} if "container_report" in data else {}),

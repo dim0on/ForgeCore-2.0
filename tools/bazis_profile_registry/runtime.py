@@ -47,19 +47,20 @@ def _relation_transform(rule: dict[str, Any], record: dict[str, Any],
                 or "raw_value" not in item):
             raise ProfileError("runtime_relationship_record_invalid",
                                f"{rule['rule_id']}: malformed relationship observation at index {index}")
-    selected = [item for item in raw_relations if item["relation_type"] == relation_type]
+    selected = [(index, item) for index, item in enumerate(raw_relations)
+                if item["relation_type"] == relation_type]
     targets = []
-    for item in selected:
+    for source_index, item in selected:
         target = item["target_locator"]
         if target not in record_locators:
             raise ProfileError("runtime_relation_target_missing",
                                f"{rule['rule_id']}: target {target!r} is absent from observations")
-        targets.append({"relation_type": relation_type, "target_locator": target, "raw_value": item.get("raw_value")})
+        targets.append({"relation_type": relation_type, "target_locator": target,
+                        "raw_value": item.get("raw_value"), "source_observation_index": source_index})
     if cardinality == "one" and len(targets) > 1:
         raise ProfileError("runtime_relation_cardinality_conflict",
                            f"{rule['rule_id']}: expected at most one {relation_type!r} target")
-    # Keep every distinct source edge; duplicate identical edges are not silently collapsed.
-    targets.sort(key=lambda item: (item["target_locator"], _canonical(item["raw_value"])))
+    # Preserve the source observation order; it is provenance, not inferred domain ordering.
     return targets
 
 

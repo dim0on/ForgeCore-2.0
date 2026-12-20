@@ -52,7 +52,7 @@ jobs:
         run: python -m unittest discover -s tools/bazis_source_probe/tests -v
       - name: Run fixture runner tests
         run: python -m unittest discover -s tools/bazis_fixture_runner/tests -v
-      - name: Run intake snapshot tests
+      - name: Run intake snapshot and orchestration tests
         run: python -m unittest discover -s tools/bazis_intake_snapshot/tests -v
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable

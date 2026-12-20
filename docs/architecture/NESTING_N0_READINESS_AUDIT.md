@@ -101,13 +101,13 @@ The canonical production entity vocabulary is now proposed in [PRODUCTION_PART_M
 - Manufacturing Operations as a separate layer from features and CAM Toolpath IR;
 - provenance, confidence, unknown/opaque preservation and dependency invalidation.
 
-The next P1 implementation task is to review this catalog, assign stable type/property/relation IDs, and define the minimal runtime conformance profile needed by Nesting. The first Nesting consumer remains planar; it must not become a second, reduced Part model.
+The initial P1 machine-readable baseline now includes the Part Definition profile, revision-pinned Production Job input snapshot, Part Occurrence quantities, Material Definitions and physical Stock Definitions. A reference validator checks occurrence-to-part revision links, material references, duplicate identities and material/stock/part thickness compatibility. This remains a contract-level model; no persistent FDM document store/runtime is implemented. The first Nesting consumer remains planar; it must not become a second, reduced Part model.
 
-**N0-P1 progress (draft baseline created):** the governed entity/relation vocabulary now exists in `schemas/fdm-production-part-catalog.json`; the initial panel-oriented profile is described by `schemas/fdm-production-part.schema.json`. A representative asymmetric carved-front fixture and contract tests are present under `verification/fixtures/fdm-production-part/` and `tools/fdm_contract/`. This is a draft schema/fixture baseline, not yet a production FDM runtime or validated importer output. Remaining P1 work includes stable-ID review, fuller occurrence/job and material/stock resource contracts, cross-reference validation, and migration/version policy.
+**N0-P1 progress (draft baseline created):** the governed entity/relation vocabulary now exists in `schemas/fdm-production-part-catalog.json`; the initial panel-oriented profile is described by `schemas/fdm-production-part.schema.json`. A representative asymmetric carved-front fixture and contract tests are present under `verification/fixtures/fdm-production-part/` and `tools/fdm_contract/`. This is a draft schema/fixture baseline, not yet a production FDM runtime or validated importer output. Remaining P1 work includes full runtime document/entity access, shared revision-resolution semantics, material override policy, and migration/version policy.
 
 ### N0-P2 — CGM-Panel-2D executable descriptor contract
 
-Define a provider-neutral descriptor for a resolved planar manufacturing region:
+**Draft descriptor baseline created:** `schemas/cgm-panel-2d-resource.schema.json`, with a synthetic region-with-hole fixture and structural contract tests. It captures the following for a resolved planar manufacturing region:
 - geometry resource ID and immutable revision;
 - representation kind and quality;
 - semantic confidence;
@@ -118,6 +118,8 @@ Define a provider-neutral descriptor for a resolved planar manufacturing region:
 - provenance and diagnostics.
 
 The descriptor must reference actual canonical region data; it must not reduce the region to a bounding box or an unverified polyline.
+
+The descriptor validator checks identity uniqueness, loop declarations, containment references and approximation metadata only. It does not prove geometric closure, planarity, self-intersection or clearance. Those remain geometry-provider responsibilities.
 
 ### N0-P3 — Geometry service interface and test double
 
@@ -163,7 +165,7 @@ N0 is ready to code when all of the following are true:
 
 ## 8. Recommended next action
 
-Proceed with **N0-P1: the minimal FDM manufacturing input profile**, followed by the CGM-Panel-2D descriptor and geometry-service interface. Keep these as shared ForgeCore contracts, not Nesting-private types. Once those foundations exist, N0 can be implemented as a small, testable validation module without duplicating domain semantics.
+Proceed with **N0-P3: the provider-neutral geometry service interface and deterministic test double**, then close the diagnostic contract and implement N0 as a consumer of the versioned FDM job snapshot and CGM planar-region descriptor. Keep these as shared ForgeCore contracts, not Nesting-private types.
 
 ---
 

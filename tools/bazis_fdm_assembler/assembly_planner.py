@@ -75,6 +75,23 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
         if identity.get(key) != expected_identity[key]:
             raise AssemblyError(f"snapshot source identity mismatch for {key}")
 
+    snapshot_records = snapshot.get("records")
+    if not isinstance(snapshot_records, list):
+        raise AssemblyError("snapshot records must be an array")
+    snapshot_locators: set[str] = set()
+    source_relationship_count = 0
+    for record in snapshot_records:
+        if not isinstance(record, dict) or not isinstance(record.get("locator"), str) or not record["locator"]:
+            raise AssemblyError("snapshot contains a record with invalid locator")
+        locator = record["locator"]
+        if locator in snapshot_locators:
+            raise AssemblyError("snapshot contains duplicate record locators")
+        snapshot_locators.add(locator)
+        relationships = record.get("relationships")
+        if not isinstance(relationships, list):
+            raise AssemblyError(f"snapshot record {locator!r} has invalid relationships")
+        source_relationship_count += len(relationships)
+
     runtime_records = runtime.get("records")
     if not isinstance(runtime_records, list):
         raise AssemblyError("runtime records must be an array")
@@ -87,6 +104,8 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
             raise AssemblyError("runtime records contain an empty or duplicate source_locator")
         if not isinstance(record.get("fields"), dict) or not isinstance(record.get("relationships"), dict):
             raise AssemblyError(f"runtime record {locator!r} has invalid fields/relationships")
+        if locator not in snapshot_locators:
+            raise AssemblyError(f"runtime record {locator!r} is absent from source snapshot")
         records_by_locator[locator] = record
 
     bindings = plan["entity_bindings"]
@@ -186,6 +205,21 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
                     "source_observation_index": edge.get("source_observation_index"),
                 })
 
+    unmapped_relationship_fields = []
+    runtime_relationship_edge_count = 0
+    for locator, record in sorted(records_by_locator.items()):
+        mapped_keys = set(binding_by_locator.get(locator, {}).get("relation_map", {}))
+        for field_name, edges in sorted(record["relationships"].items()):
+            if not isinstance(edges, list):
+                raise AssemblyError(f"{locator}: runtime relationship field {field_name!r} is not an array")
+            runtime_relationship_edge_count += len(edges)
+            if field_name not in mapped_keys:
+                unmapped_relationship_fields.append({
+                    "source_locator": locator,
+                    "runtime_field": field_name,
+                    "edge_count": len(edges),
+                })
+
     return {
         "result_schema_version": "1.0",
         "result_status": "validated_candidate_plan",
@@ -196,6 +230,17 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
         "source_identity": runtime_identity,
         "adapter": runtime["adapter"],
         "entity_candidates": candidates,
+        "coverage": {
+            "snapshot_source_record_count": len(snapshot_locators),
+            "runtime_mapped_record_count": len(records_by_locator),
+            "candidate_entity_count": len(candidates),
+            "snapshot_records_without_runtime_mapping": sorted(snapshot_locators - set(records_by_locator)),
+            "runtime_records_without_entity_binding": sorted(set(records_by_locator) - set(binding_by_locator)),
+            "source_relationship_observation_count": source_relationship_count,
+            "runtime_relationship_edge_count": runtime_relationship_edge_count,
+            "unmapped_runtime_relationship_fields": unmapped_relationship_fields,
+            "raw_source_relationships_remain_in_snapshot": True,
+        },
         "diagnostics": [],
         "limitations": [
             "Candidate IDs are planning identifiers, not persistent FDM entity IDs.",

@@ -283,3 +283,7 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 
 | BZ-FR-10 | Catalog schema validation | Runner rejects a fixture catalog that does not conform to the declared catalog schema. |
 | BZ-FR-11 | Run-record schema validation | Every emitted run record conforms to the run-record schema, including UUID and timestamp formats. |
+
+| BZ-FR-12 | Observation envelope schema | Adapter observations must conform to the declared envelope schema. |
+| BZ-FR-13 | Adapter identity binding | Observation adapter ID/version must exactly match the fixture manifest. |
+| BZ-FR-14 | Source fingerprint binding | Observation source SHA-256 must match the source independently fingerprinted by the runner. |

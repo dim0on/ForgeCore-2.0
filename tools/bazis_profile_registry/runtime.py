@@ -41,14 +41,16 @@ def _relation_transform(rule: dict[str, Any], record: dict[str, Any],
     if not isinstance(raw_relations, list):
         raise ProfileError("runtime_relationships_invalid",
                            f"{rule['rule_id']}: relationships must be an array")
-    selected = [item for item in raw_relations
-                if isinstance(item, dict) and item.get("relation_type") == relation_type]
+    for index, item in enumerate(raw_relations):
+        if (not isinstance(item, dict) or not isinstance(item.get("relation_type"), str)
+                or not isinstance(item.get("target_locator"), str) or not item.get("target_locator")
+                or "raw_value" not in item):
+            raise ProfileError("runtime_relationship_record_invalid",
+                               f"{rule['rule_id']}: malformed relationship observation at index {index}")
+    selected = [item for item in raw_relations if item["relation_type"] == relation_type]
     targets = []
     for item in selected:
-        target = item.get("target_locator")
-        if not isinstance(target, str) or not target:
-            raise ProfileError("runtime_relation_target_invalid",
-                               f"{rule['rule_id']}: relation target locator is invalid")
+        target = item["target_locator"]
         if target not in record_locators:
             raise ProfileError("runtime_relation_target_missing",
                                f"{rule['rule_id']}: target {target!r} is absent from observations")

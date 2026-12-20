@@ -1,0 +1,463 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/fdm-production-job-input.schema.json",
+  "title": "ForgeCore FDM Production Job Input Snapshot",
+  "description": "Versioned immutable job input manifest for manufacturing preparation. Part profiles and CGM payloads remain separately revisioned resources.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_version",
+    "snapshot_id",
+    "snapshot_revision",
+    "source_fingerprint",
+    "job",
+    "materials",
+    "part_definitions",
+    "occurrences",
+    "stocks",
+    "diagnostics"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "catalog_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snapshot_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_fingerprint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "job": {
+      "$ref": "#/$defs/job"
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/material"
+      }
+    },
+    "part_definitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/partDefinitionRef"
+      }
+    },
+    "occurrences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/occurrence"
+      },
+      "minItems": 1
+    },
+    "stocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stock"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "dimension"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "const": "length"
+        }
+      }
+    },
+    "vector2": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "resourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_id",
+        "revision",
+        "content_fingerprint"
+      ],
+      "properties": {
+        "resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/id"
+        },
+        "content_fingerprint": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "revision",
+        "state",
+        "orientation_policy",
+        "grain_policy"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/id"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "external_order_id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "prepared",
+            "released",
+            "closed",
+            "cancelled"
+          ]
+        },
+        "orientation_policy": {
+          "enum": [
+            "fixed",
+            "orthogonal-90",
+            "free-angle"
+          ]
+        },
+        "grain_policy": {
+          "enum": [
+            "preserve",
+            "quarter-turn-allowed",
+            "unrestricted",
+            "unknown"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material_id",
+        "revision",
+        "identity_state",
+        "material_class"
+      ],
+      "properties": {
+        "material_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/id"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "source_identity": {
+          "type": "string"
+        },
+        "identity_state": {
+          "enum": [
+            "resolved",
+            "provisional",
+            "unknown"
+          ]
+        },
+        "material_class": {
+          "enum": [
+            "sheet-good",
+            "solid-wood",
+            "plastic",
+            "metal",
+            "composite",
+            "other",
+            "unknown"
+          ]
+        },
+        "nominal_thickness": {
+          "$ref": "#/$defs/quantity"
+        },
+        "grain_direction": {
+          "$ref": "#/$defs/vector2"
+        },
+        "texture_direction": {
+          "enum": [
+            "none",
+            "fixed",
+            "along-length",
+            "along-width",
+            "unknown"
+          ]
+        },
+        "properties": {
+          "type": "object"
+        }
+      }
+    },
+    "partDefinitionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part_definition_id",
+        "part_revision",
+        "profile_resource",
+        "nesting_profile_resource",
+        "material_id",
+        "nominal_thickness",
+        "face_mapping_state",
+        "grain_state"
+      ],
+      "properties": {
+        "part_definition_id": {
+          "$ref": "#/$defs/id"
+        },
+        "part_revision": {
+          "$ref": "#/$defs/id"
+        },
+        "profile_resource": {
+          "$ref": "#/$defs/resourceRef"
+        },
+        "nesting_profile_resource": {
+          "$ref": "#/$defs/resourceRef"
+        },
+        "material_id": {
+          "$ref": "#/$defs/id"
+        },
+        "nominal_thickness": {
+          "$ref": "#/$defs/quantity"
+        },
+        "grain_direction": {
+          "$ref": "#/$defs/vector2"
+        },
+        "face_mapping_state": {
+          "enum": [
+            "verified",
+            "observed",
+            "unknown",
+            "ambiguous"
+          ]
+        },
+        "grain_state": {
+          "enum": [
+            "known",
+            "unknown",
+            "not-applicable"
+          ]
+        },
+        "source_fingerprint": {
+          "type": "string"
+        }
+      }
+    },
+    "occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurrence_id",
+        "part_definition_id",
+        "part_revision",
+        "quantity",
+        "material_id",
+        "orientation_policy",
+        "grain_policy"
+      ],
+      "properties": {
+        "occurrence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "part_definition_id": {
+          "$ref": "#/$defs/id"
+        },
+        "part_revision": {
+          "$ref": "#/$defs/id"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "material_id": {
+          "$ref": "#/$defs/id"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "orientation_policy": {
+          "enum": [
+            "inherit",
+            "fixed",
+            "orthogonal-90",
+            "free-angle"
+          ]
+        },
+        "grain_policy": {
+          "enum": [
+            "inherit",
+            "preserve",
+            "quarter-turn-allowed",
+            "unrestricted",
+            "unknown"
+          ]
+        },
+        "face_up_policy": {
+          "enum": [
+            "face-a",
+            "face-b",
+            "either",
+            "unknown"
+          ]
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "stock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stock_id",
+        "revision",
+        "material_id",
+        "thickness",
+        "length",
+        "width",
+        "available_quantity",
+        "identity_state"
+      ],
+      "properties": {
+        "stock_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/id"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "material_id": {
+          "$ref": "#/$defs/id"
+        },
+        "thickness": {
+          "$ref": "#/$defs/quantity"
+        },
+        "length": {
+          "$ref": "#/$defs/quantity"
+        },
+        "width": {
+          "$ref": "#/$defs/quantity"
+        },
+        "available_quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "usable_boundary_resource": {
+          "$ref": "#/$defs/resourceRef"
+        },
+        "grain_direction": {
+          "$ref": "#/$defs/vector2"
+        },
+        "face_state": {
+          "enum": [
+            "known",
+            "unknown",
+            "equivalent",
+            "asymmetric"
+          ]
+        },
+        "identity_state": {
+          "enum": [
+            "resolved",
+            "provisional",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error",
+            "blocking"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_id": {
+          "type": "string"
+        },
+        "details": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

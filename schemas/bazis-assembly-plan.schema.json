@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/bazis-assembly-plan.schema.json",
+  "title": "ForgeCore BAZIS FDM Assembly Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plan_id", "plan_revision", "compatibility", "entity_bindings"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "plan_id": {"type": "string", "minLength": 1},
+    "plan_revision": {"type": "string", "minLength": 1},
+    "compatibility": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_format", "product", "build", "format_revision", "adapter_id", "adapter_version", "profile_id", "profile_revision"],
+      "properties": {
+        "source_format": {"type": "string", "minLength": 1},
+        "product": {"type": "string", "minLength": 1},
+        "build": {"type": "string", "minLength": 1},
+        "format_revision": {"type": "string", "minLength": 1},
+        "adapter_id": {"type": "string", "minLength": 1},
+        "adapter_version": {"type": "string", "minLength": 1},
+        "profile_id": {"type": "string", "minLength": 1},
+        "profile_revision": {"type": "string", "minLength": 1}
+      }
+    },
+    "entity_bindings": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["rule_id", "source_locator", "entity_type_id", "required_runtime_fields", "property_map", "relation_map"],
+        "properties": {
+          "rule_id": {"type": "string", "minLength": 1},
+          "source_locator": {"type": "string", "minLength": 1},
+          "entity_type_id": {"type": "string", "minLength": 1},
+          "required_runtime_fields": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "property_map": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "minLength": 1}},
+          "relation_map": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object", "additionalProperties": false,
+              "required": ["relation_type", "cardinality", "allowed_target_entity_types"],
+              "properties": {
+                "relation_type": {"type": "string", "minLength": 1},
+                "cardinality": {"enum": ["one", "many"]},
+                "allowed_target_entity_types": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

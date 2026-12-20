@@ -488,10 +488,13 @@ The native BZ85 reader MUST verify that the compressed Document section is consu
 
 The native intake pipeline may emit a derived structural index to make large decoded node trees navigable before a version-specific Mapping Profile exists.
 
-The index is deliberately limited to:
+The version 1.1 index groups observations by:
+- the immediate parent's decoded raw node name, when available;
 - the decoded raw node name, when present;
 - the typed-value kind, when present;
 - occurrence count and the exact source locators represented by the group.
+
+Parent-name context helps distinguish repeated field-like names in different structural regions. It is not a stable parent identity, ownership relation or semantic object class. The exact source locators remain the only record-level references in each group.
 
 Every group is labelled `unclassified_source_structure`; semantic mapping remains `not_attempted`. Missing names or typed-value kinds are retained as explicit null grouping values. The index is not allowed to infer a BAZIS object class from a node name, numeric record value, parent/child position, field vocabulary, or repetition frequency.
 

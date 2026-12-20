@@ -11,11 +11,13 @@ JOB=ROOT/"verification"/"fixtures"/"fdm-production-job-input"/"synthetic-job-001
 REGION=ROOT/"verification"/"fixtures"/"cgm-panel-2d"/"valid-region-with-hole.json"
 PROFILE=ROOT/"verification"/"fixtures"/"fdm-production-job-input"/"part-profile-door-01.json"
 REPORT_SCHEMA=ROOT/"schemas"/"nesting-eligibility-report.schema.json"
+PART_SCHEMA=ROOT/"schemas"/"fdm-production-part.schema.json"
 class NestingN0Tests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   cls.job=json.loads(JOB.read_text(encoding="utf-8")); cls.region=json.loads(REGION.read_text(encoding="utf-8")); cls.profile=json.loads(PROFILE.read_text(encoding="utf-8"))
   cls.report_validator=Draft202012Validator(json.loads(REPORT_SCHEMA.read_text(encoding="utf-8")))
+  cls.part_validator=Draft202012Validator(json.loads(PART_SCHEMA.read_text(encoding="utf-8")))
  def service(self,validation_state="valid"):
   key=(self.region["geometry_id"],self.region["revision_id"])
   tolerance=self.region["plane"]["planarity_tolerance"]
@@ -28,6 +30,8 @@ class NestingN0Tests(unittest.TestCase):
   return ScriptedPartProfileResolver({("fdm:part-door-01","partrev:4"):(fingerprint,profile)})
  def evaluate(self,job=None,service=None,profile_resolver=None):
   return evaluate_nesting_eligibility(job or self.job,service or self.service(),profile_resolver or self.profile_resolver())
+ def test_resolved_part_profile_fixture_conforms_to_fdm_schema(self):
+  self.assertEqual([],list(self.part_validator.iter_errors(self.profile)))
  def test_valid_fixture_is_eligible_and_report_conforms(self):
   report=self.evaluate()
   self.assertEqual("eligible",report["overall_state"])

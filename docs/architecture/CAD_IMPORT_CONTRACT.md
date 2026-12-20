@@ -482,3 +482,19 @@ The one-command intake orchestrator MUST publish a completed structural snapshot
 ### 26.2 Compressed section boundary validation
 
 The native BZ85 reader MUST verify that the compressed Document section is consumed exactly by one valid ZLIB stream. Trailing bytes after the completed stream are rejected; they MUST NOT be silently ignored or folded into an apparently valid structural snapshot. This check is separate from decompressed-size and node-tree validation.
+
+
+### 26.3 Structural index over decoded observations
+
+The native intake pipeline may emit a derived structural index to make large decoded node trees navigable before a version-specific Mapping Profile exists.
+
+The index is deliberately limited to:
+- the decoded raw node name, when present;
+- the typed-value kind, when present;
+- occurrence count and the exact source locators represented by the group.
+
+Every group is labelled `unclassified_source_structure`; semantic mapping remains `not_attempted`. Missing names or typed-value kinds are retained as explicit null grouping values. The index is not allowed to infer a BAZIS object class from a node name, numeric record value, parent/child position, field vocabulary, or repetition frequency.
+
+The index is a derived view only. Original records, raw fields, typed values, hierarchy and source locators remain authoritative. It does not replace the observation envelope or the structural snapshot and does not change profile eligibility. A future Mapping Profile may cite specific locators as evidence, but must independently establish the exact source identity, field interpretation and manufacturing semantics through controlled fixtures.
+
+The structural index is not a semantic classifier, not an object graph, and not proof of panel, edge banding, face covering, hole, groove or machining-operation identity.

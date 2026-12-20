@@ -35,5 +35,5 @@ jobs:
           python-version: "3.11"
       - name: Install contract validator
         run: python -m pip install -r tools/fdm_contract/requirements.txt
-      - name: Validate FDM, CGM and production job contracts
+      - name: Validate FDM, CGM, geometry service and N0 contracts
         run: python -m unittest discover -s tools/fdm_contract/tests -v

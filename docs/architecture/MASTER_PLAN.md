@@ -471,14 +471,14 @@ The [BAZIS Mapping Profile Specification](BAZIS_MAPPING_PROFILE_SPECIFICATION.md
 The profile records atomic rules, transforms, units/frames, evidence status, fixture provenance, conflict behavior and revision invalidation. Unknown or mismatched source versions may be preserved for inspection, but cannot silently inherit a nearby profile or unlock manufacturing-sensitive workflows. BAZIS semantic support remains capability- and fixture-scoped; this specification is a contract, not evidence that an adapter or mapping profile has been implemented.
 
 
-The profile contract now has a Draft 2020-12 [JSON Schema](../../schemas/bazis-mapping-profile.schema.json) and a deliberately non-loadable [BAZIS profile template](../../profiles/bazis/template.native-b3d.profile.json). The next source-intake implementation step is a deterministic registry resolver and schema/semantic validation pipeline; the template is not a compatibility claim.
+The profile contract has a Draft 2020-12 [JSON Schema](../../schemas/bazis-mapping-profile.schema.json) and a deliberately non-loadable [BAZIS profile template](../../profiles/bazis/template.native-b3d.profile.json). The deterministic reference resolver and schema/semantic validation pipeline are implemented; the template is not a compatibility claim.
 
 
 ## 10. BAZIS profile registry implementation status
 
 The repository now contains the first reference loader under `tools/bazis_profile_registry/`. It validates the profile schema, checks key cross-field invariants and resolves only an exact active source identity. The checked-in BAZIS profile remains a non-loadable template; no BAZIS build is yet declared production-supported.
 
-This is an implementation milestone within Phase 1, not completion of BAZIS intake. Remaining gates include source build/format probing, an authoritative fixture-result catalog, capability-to-fixture evidence checks, source decoding, raw payload preservation, and controlled native/API/XML differential validation.
+This is an implementation milestone within Phase 1, not completion of BAZIS intake. Registry validation now enforces exact product/build/path-revision identity, source-path-specific fixture membership and fixture-run evidence membership for verified rules. Remaining gates include authoritative reviewed fixture-run records, capability-to-fixture coverage, reliable source build/format identification, semantic rule execution, raw payload-to-source offset provenance, and controlled native/API/XML differential validation.
 
 The BAZIS fixture catalog is defined by `schemas/bazis-fixture-catalog.schema.json` and `verification/fixtures/bazis-fixtures.catalog.json`. Its current entries are unverified planning records; they do not represent executed or passed tests.
 

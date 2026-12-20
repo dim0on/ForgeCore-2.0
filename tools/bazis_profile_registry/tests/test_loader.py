@@ -7,7 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from loader import (ProfileError, SourceIdentity, load_registry, resolve_profile,\n                    validate_fixture_evidence, validate_semantics)
+from loader import (ProfileError, SourceIdentity, load_registry, resolve_profile,
+                    validate_fixture_evidence, validate_semantics)
 
 
 def make_profile(status="active", build="2026.1"):

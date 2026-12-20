@@ -18,7 +18,14 @@ BAZIS B3D/FR3D files:
     cargo build --manifest-path crates/bazis-native-reader/Cargo.toml
 
 The library API is `parse_bytes`, `parse_file`, `parse_section` and
-`decode_embedded_section`.
+`decode_embedded_section`. The `bazis-observe` binary converts a decoded
+Header/Document node tree into the versioned adapter observation envelope:
+
+    cargo run --manifest-path crates/bazis-native-reader/Cargo.toml --bin bazis-observe -- path/to/source.b3d > observations.json
+
+The CLI emits source-bound raw records. Binary and invalid UTF-16 values are
+encoded as base64 with content hashes; no source build or FDM semantics are
+assigned.
 
 ## Important boundaries
 

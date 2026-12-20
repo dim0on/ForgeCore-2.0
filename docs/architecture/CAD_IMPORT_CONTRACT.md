@@ -440,3 +440,10 @@ The profile loader also validates the machine-readable BAZIS fixture catalog at 
 The read-only reference probe is implemented under `tools/bazis_source_probe/`. It records a SHA-256 fingerprint, byte size, extension, bounded header sample and (for XML candidates) a lexical root-name candidate. It rejects non-regular/symlink paths and reports if basic file identity changes during hashing.
 
 The probe does not decode B3D/FR3D, establish a BAZIS build, identify a native format revision, or authorize Mapping Profile selection. Extension and XML-root observations are candidate hints only. Source identity fields remain explicitly unresolved until a version detector is backed by controlled fixtures or the operator supplies auditable source metadata. A completed fingerprint is not a successful semantic import.
+
+
+## 23. BAZIS fixture runner boundary
+
+A parser-agnostic reference runner is implemented under `tools/bazis_fixture_runner/`. It validates fixture manifests against Draft 2020-12 JSON Schema, checks fixture IDs against the catalog, compares adapter-produced JSON observations using JSON Pointer assertions, and records the source SHA-256/size, fixture manifest revision, adapter identity/version, runner version, timestamp and per-assertion expected/actual values.
+
+A runner PASS means only that supplied observations match the declared assertions for the fingerprinted source. It does not prove that the adapter decoded BAZIS correctly or that expected values are authoritative. The runner never updates catalog status. Catalog promotion remains a separately reviewed action, and only reviewed evidence may make a fixture eligible for active profile selection.

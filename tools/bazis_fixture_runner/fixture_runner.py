@@ -168,6 +168,7 @@ def main() -> int:
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--catalog", type=Path, required=True)
     parser.add_argument("--manifest-schema", type=Path, required=True)
+    parser.add_argument("--run-record-schema", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
@@ -175,7 +176,15 @@ def main() -> int:
         observations = read_json(args.observations)
         catalog = read_json(args.catalog)
         manifest_schema = read_json(args.manifest_schema)
+        run_record_schema = read_json(args.run_record_schema)
         record = execute(manifest, observations, args.source, catalog, manifest_schema=manifest_schema)
+        errors = sorted(Draft202012Validator(
+            run_record_schema, format_checker=FormatChecker()
+        ).iter_errors(record), key=lambda error: list(error.absolute_path))
+        if errors:
+            first = errors[0]
+            location = "/" + "/".join(str(part) for part in first.absolute_path)
+            raise FixtureError("run_record_schema_invalid", f"{location}: {first.message}")
         args.output.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n",
                                encoding="utf-8")
     except FixtureError as exc:

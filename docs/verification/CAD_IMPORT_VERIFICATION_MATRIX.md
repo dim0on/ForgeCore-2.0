@@ -280,3 +280,6 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-FR-07 | Invalid manifest | Missing fields or invalid assertion structure reject the run. |
 | BZ-FR-08 | Catalog status isolation | A successful assertion run does not mutate the fixture catalog or mark the fixture passed. |
 | BZ-FR-09 | Evidence provenance | Run record includes fixture revision, adapter identity/version, source fingerprint and runner version. |
+
+| BZ-FR-10 | Catalog schema validation | Runner rejects a fixture catalog that does not conform to the declared catalog schema. |
+| BZ-FR-11 | Run-record schema validation | Every emitted run record conforms to the run-record schema, including UUID and timestamp formats. |

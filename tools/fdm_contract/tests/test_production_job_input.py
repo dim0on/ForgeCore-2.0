@@ -35,4 +35,9 @@ class ProductionJobInputTests(unittest.TestCase):
   p=sample(); p["stocks"][0]["thickness"]["value"]=18; self.assertTrue(any("thickness" in e for e in validate_job_snapshot(p)))
  def test_missing_resource_fingerprint_is_rejected_by_schema(self):
   p=sample(); del p["part_definitions"][0]["nesting_profile_resource"]["content_fingerprint"]; self.assertTrue(list(self.validator.iter_errors(p)))
+
+ def test_unsupported_length_unit_is_rejected(self):
+  p=sample(); p["stocks"][0]["thickness"]["unit"]="furlong"; self.assertTrue(any("unsupported thickness unit" in e for e in validate_job_snapshot(p)))
+ def test_duplicate_part_revision_is_rejected(self):
+  p=sample(); p["part_definitions"].append(dict(p["part_definitions"][0])); self.assertTrue(any("duplicate Part Definition revision" in e for e in validate_job_snapshot(p)))
 if __name__=="__main__": unittest.main()

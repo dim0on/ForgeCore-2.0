@@ -307,3 +307,21 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-IN-13 | Symlink/non-regular source | Reject unsafe source path. |
 
 | BZ-IN-14 | Decoded structure schema | Record and opaque-payload observations conform to the dedicated structural observation schema before snapshot publication. |
+
+## 20. BAZIS native BZ85 reader
+
+| ID | Scenario | Required result |
+|---|---|---|
+| BZ-NR-01 | Valid observed BZ85 container | Decode Header and compressed Document into typed source-node trees. |
+| BZ-NR-02 | Invalid signature | Reject as non-BZ85 input. |
+| BZ-NR-03 | Unsupported fixed header bytes | Reject unsupported container variant. |
+| BZ-NR-04 | Missing Header/Document marker | Reject malformed section layout. |
+| BZ-NR-05 | Truncated node | Reject without out-of-bounds read. |
+| BZ-NR-06 | Unknown value tag | Reject unknown structural encoding rather than guess. |
+| BZ-NR-07 | Binary blob | Preserve exact blob bytes. |
+| BZ-NR-08 | Invalid UTF-16 | Preserve raw UTF-16 bytes and diagnostic text separately. |
+| BZ-NR-09 | Invalid string-table index | Reject invalid reference. |
+| BZ-NR-10 | Non-zero trailing section bytes | Reject unexplained trailing data. |
+| BZ-NR-11 | Embedded BZ85 section | Decode only when marker and ZLIB payload validate. |
+| BZ-NR-12 | Resource limits | Enforce file, section, string, blob, node-count and recursion-depth limits. |
+| BZ-NR-13 | Node offsets | Label offsets as decoded-section-relative; never expose them as original-file offsets. |

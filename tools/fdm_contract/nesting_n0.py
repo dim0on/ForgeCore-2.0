@@ -84,6 +84,9 @@ def evaluate_nesting_eligibility(snapshot, geometry_service, validator_version="
 
         for error in global_errors:
             block("NESTING_JOB_SNAPSHOT_INVALID", error)
+        for source_diagnostic in snapshot.get("diagnostics", []):
+            if "nesting" in source_diagnostic.get("blocking_actions", []):
+                block("NESTING_SOURCE_DIAGNOSTIC_BLOCKS", source_diagnostic.get("message", source_diagnostic.get("code", "Blocking source diagnostic")))
 
         part_key = (occurrence.get("part_definition_id"), occurrence.get("part_revision"))
         part = parts.get(part_key)
@@ -103,6 +106,7 @@ def evaluate_nesting_eligibility(snapshot, geometry_service, validator_version="
                 block("NESTING_MATERIAL_THICKNESS_MISMATCH", "Part nominal thickness does not match the referenced material.")
 
         matching_stocks = []
+        face_compatible_stocks = []
         if part is not None and material is not None:
             target_thickness = _length_mm(part.get("nominal_thickness"))
             for stock in stocks:
@@ -111,8 +115,17 @@ def evaluate_nesting_eligibility(snapshot, geometry_service, validator_version="
                     and stock.get("identity_state") == "resolved"
                     and target_thickness is not None and stock_thickness is not None
                     and abs(target_thickness - stock_thickness) <= 1e-6):
+                    face_compatible_stocks.append(stock)
+                    face_state = stock.get("face_state", "unknown")
+                    face_mapping = stock.get("face_mapping_state", "unknown")
+                    if face_state == "unknown" or face_mapping not in {"verified", "not-applicable"}:
+                        continue
+                    if face_state == "asymmetric" and face_mapping != "verified":
+                        continue
                     matching_stocks.append(stock)
-        if not matching_stocks:
+        if face_compatible_stocks and not matching_stocks:
+            block("NESTING_STOCK_FACE_MAPPING_UNRESOLVED", "Compatible stock exists, but its physical face state/mapping is unresolved.")
+        elif not matching_stocks:
             block("NESTING_NO_COMPATIBLE_STOCK", "No resolved stock definition matches the occurrence material and nominal thickness.")
 
         orientation = occurrence.get("orientation_policy", "inherit")

@@ -25,11 +25,50 @@ def _matches(rule: dict[str, Any], record: dict[str, Any]) -> bool:
         return "value" not in typed
     return _canonical(typed) == _canonical(expected)
 
+def _relation_transform(rule: dict[str, Any], record: dict[str, Any],
+                        record_locators: set[str]) -> list[dict[str, Any]]:
+    """Resolve only an explicitly declared relation type on an exact source record."""
+    params = rule["transform"].get("parameters", {})
+    relation_type = params.get("relation_type")
+    cardinality = params.get("cardinality", "many")
+    if not isinstance(relation_type, str) or not relation_type:
+        raise ProfileError("runtime_relation_type_missing",
+                           f"{rule['rule_id']}: relation_type is required")
+    if cardinality not in {"one", "many"}:
+        raise ProfileError("runtime_relation_cardinality_unsupported",
+                           f"{rule['rule_id']}: cardinality must be one or many")
+    raw_relations = record.get("relationships")
+    if not isinstance(raw_relations, list):
+        raise ProfileError("runtime_relationships_invalid",
+                           f"{rule['rule_id']}: relationships must be an array")
+    selected = [item for item in raw_relations
+                if isinstance(item, dict) and item.get("relation_type") == relation_type]
+    targets = []
+    for item in selected:
+        target = item.get("target_locator")
+        if not isinstance(target, str) or not target:
+            raise ProfileError("runtime_relation_target_invalid",
+                               f"{rule['rule_id']}: relation target locator is invalid")
+        if target not in record_locators:
+            raise ProfileError("runtime_relation_target_missing",
+                               f"{rule['rule_id']}: target {target!r} is absent from observations")
+        targets.append({"target_locator": target, "raw_value": item.get("raw_value")})
+    if cardinality == "one" and len(targets) > 1:
+        raise ProfileError("runtime_relation_cardinality_conflict",
+                           f"{rule['rule_id']}: expected at most one {relation_type!r} target")
+    # Keep every distinct source edge; duplicate identical edges are not silently collapsed.
+    targets.sort(key=lambda item: (item["target_locator"], _canonical(item["raw_value"])))
+    return targets
+
+
 def _transform(rule: dict[str, Any], typed: dict[str, Any]) -> tuple[bool, Any]:
     kind = rule["transform"]["kind"]
     params = rule["transform"].get("parameters", {})
     if kind in {"preserve_raw", "opaque_preserve"}:
         return False, typed
+    if kind == "relation":
+        raise ProfileError("runtime_relation_requires_record",
+                           f"{rule['rule_id']}: relation transform requires record context")
     if "value" not in typed:
         raise ProfileError("runtime_value_missing", f"{rule['rule_id']}: typed value has no scalar value")
     value = typed["value"]
@@ -94,6 +133,11 @@ def execute_profile(profile: dict[str, Any], identity: SourceIdentity,
         raise ProfileError("runtime_records_invalid", "observation data.records must be an array of objects")
     mapped: dict[str, dict[str, Any]] = {}
     diagnostics, applied = [], []
+    record_locators = {record.get("locator") for record in records
+                       if isinstance(record.get("locator"), str)}
+    if len(record_locators) != len(records):
+        raise ProfileError("runtime_duplicate_or_invalid_locator",
+                           "Every observation record must have a unique non-empty locator")
     for rule in profile["rules"]:
         rid, status = rule["rule_id"], rule["evidence_status"]
         if status != "verified":
@@ -107,13 +151,26 @@ def execute_profile(profile: dict[str, Any], identity: SourceIdentity,
             continue
         for record in matches:
             locator, typed = record["locator"], _typed_value(record)
+            if rule["transform"]["kind"] == "relation":
+                resolved = _relation_transform(rule, record, record_locators)
+                target = rule["target_field"]
+                entity = mapped.setdefault(locator, {"source_locator": locator, "fields": {}, "relationships": {}})
+                bucket = entity["relationships"].setdefault(target, [])
+                for edge in resolved:
+                    edge_record = {**edge, "rule_id": rid, "profile_id": profile["profile_id"],
+                        "profile_revision": profile["profile_revision"],
+                        "evidence_refs": list(rule["evidence_refs"])}
+                    bucket.append(edge_record)
+                applied.append({"rule_id": rid, "source_locator": locator,
+                                "target_field": target, "relationship_count": len(resolved)})
+                continue
             promote, value = _transform(rule, typed)
             if not promote:
                 diagnostics.append({"code": "raw_value_preserved", "severity": "info",
                                     "rule_id": rid, "message": "Raw data retained without semantic promotion."})
                 continue
             target = rule["target_field"]
-            entity = mapped.setdefault(locator, {"source_locator": locator, "fields": {}})
+            entity = mapped.setdefault(locator, {"source_locator": locator, "fields": {}, "relationships": {}})
             if target in entity["fields"] and _canonical(entity["fields"][target]["value"]) != _canonical(value):
                 raise ProfileError("runtime_target_conflict", f"{locator}: conflicting rules target {target!r}")
             entity["fields"][target] = {"value": value, "rule_id": rid,
@@ -127,7 +184,8 @@ def execute_profile(profile: dict[str, Any], identity: SourceIdentity,
         "records": [mapped[key] for key in sorted(mapped)], "applied_rules": applied,
         "diagnostics": diagnostics,
         "runtime_capabilities": ["identity", "enum_map", "scalar_cast", "unit_conversion",
-                                 "raw_preservation", "exact_locator_type_value_match"],
+                                 "raw_preservation", "exact_locator_type_value_match",
+                                 "explicit_relation_type_resolution"],
         "runtime_limitations": ["no heuristic locator matching", "no implicit defaults",
-            "no relationship inference", "no coordinate/geometry transform execution",
+            "no relationship inference", "no relation type discovery", "no coordinate/geometry transform execution",
             "no automatic semantic promotion for non-verified rules"]}

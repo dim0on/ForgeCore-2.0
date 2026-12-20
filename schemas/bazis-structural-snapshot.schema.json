@@ -328,10 +328,11 @@
       ],
       "properties": {
         "index_version": {
-          "const": "1.0"
+          "const": "1.1"
         },
         "grouping_basis": {
           "const": [
+            "parent.raw_fields.node_name",
             "raw_fields.node_name",
             "raw_fields.typed_value.kind"
           ]
@@ -342,6 +343,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
+              "parent_node_name",
               "node_name",
               "typed_value_kind",
               "occurrence_count",
@@ -380,6 +382,12 @@
               },
               "semantic_mapping_status": {
                 "const": "not_attempted"
+              },
+              "parent_node_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             }
           }

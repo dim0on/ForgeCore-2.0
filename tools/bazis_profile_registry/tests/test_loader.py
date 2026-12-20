@@ -175,5 +175,38 @@ class RegistryTests(unittest.TestCase):
                 load_registry(profile_dir, schema_path, catalog_path)
             self.assertEqual(ctx.exception.code, "fixture_source_path_mismatch")
 
+
+    def test_passed_fixture_must_cite_the_profile_evidence_id(self):
+        root = Path(__file__).resolve().parents[3]
+        with tempfile.TemporaryDirectory() as temporary:
+            temp = Path(temporary)
+            profile_dir = temp / "profiles"
+            profile_dir.mkdir()
+            schema_path = temp / "bazis-mapping-profile.schema.json"
+            fixture_schema_path = temp / "bazis-fixture-catalog.schema.json"
+            catalog_path = temp / "bazis-fixtures.catalog.json"
+            shutil.copyfile(root / "schemas" / schema_path.name, schema_path)
+            shutil.copyfile(root / "schemas" / fixture_schema_path.name, fixture_schema_path)
+            catalog = json.loads((root / "verification" / "fixtures" / catalog_path.name).read_text())
+            fixture = next(item for item in catalog["fixtures"] if item["id"] == "BZ-F01")
+            fixture["status"] = "passed"
+            fixture["evidence_refs"] = []
+            catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
+
+            profile = make_profile()
+            profile.update({
+                "schema_version": "1.0",
+                "profile_id": "bazis.test.native",
+                "profile_revision": "1.0.0",
+                "adapter": {"id": "test.adapter", "version": "1.0.0"},
+            })
+            (profile_dir / "test.profile.json").write_text(
+                json.dumps(profile), encoding="utf-8"
+            )
+
+            with self.assertRaises(ProfileError) as ctx:
+                load_registry(profile_dir, schema_path, catalog_path)
+            self.assertEqual(ctx.exception.code, "fixture_catalog_evidence_mismatch")
+
 if __name__ == "__main__":
     unittest.main()

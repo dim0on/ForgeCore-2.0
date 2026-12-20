@@ -149,7 +149,8 @@
         "revision",
         "state",
         "orientation_policy",
-        "grain_policy"
+        "grain_policy",
+        "geometry_error_budget"
       ],
       "properties": {
         "job_id": {
@@ -190,6 +191,9 @@
         },
         "notes": {
           "type": "string"
+        },
+        "geometry_error_budget": {
+          "$ref": "#/$defs/quantity"
         }
       }
     },
@@ -264,7 +268,8 @@
         "material_id",
         "nominal_thickness",
         "face_mapping_state",
-        "grain_state"
+        "grain_state",
+        "face_state"
       ],
       "properties": {
         "part_definition_id": {
@@ -305,6 +310,14 @@
         },
         "source_fingerprint": {
           "type": "string"
+        },
+        "face_state": {
+          "enum": [
+            "known",
+            "unknown",
+            "equivalent",
+            "asymmetric"
+          ]
         }
       }
     },

@@ -6,6 +6,10 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from validator import validate_semantics
+
 ROOT = Path(__file__).resolve().parents[3]
 SCHEMA_PATH = ROOT / "schemas" / "fdm-production-part.schema.json"
 CATALOG_PATH = ROOT / "schemas" / "fdm-production-part-catalog.json"
@@ -32,6 +36,28 @@ class ProductionPartProfileTests(unittest.TestCase):
         self.assertEqual(len(type_ids), len(set(type_ids)))
         self.assertEqual(len(relation_ids), len(set(relation_ids)))
         self.assertTrue(all(value.startswith("forgecore.fdm.") for value in type_ids))
+
+    def test_semantic_validator_accepts_reference_fixture(self):
+        self.assertEqual([], validate_semantics(self.fixture))
+
+    def test_semantic_validator_rejects_missing_face_assignment(self):
+        profile = json.loads(json.dumps(self.fixture))
+        profile["physical_faces"] = [x for x in profile["physical_faces"] if x["side"] != "face-b"]
+        self.assertTrue(any("exactly one Face A and one Face B" in e for e in validate_semantics(profile)))
+
+    def test_semantic_validator_rejects_missing_feature_reference(self):
+        profile = json.loads(json.dumps(self.fixture))
+        profile["manufacturing_operations"][0]["target_feature_ids"] = ["feature:missing"]
+        self.assertTrue(any("references missing features" in e for e in validate_semantics(profile)))
+
+    def test_semantic_validator_blocks_untrusted_feature_in_validated_operation(self):
+        profile = json.loads(json.dumps(self.fixture))
+        profile["manufacturing_operations"][0]["status"] = "validated"
+        profile["manufacturing_features"][0]["status"] = "opaque"
+        profile["manufacturing_features"][0]["source_confidence"] = "opaque"
+        errors = validate_semantics(profile)
+        self.assertTrue(any("targets untrusted feature" in e for e in errors))
+        self.assertTrue(any("without verified source confidence" in e for e in errors))
 
     def test_reference_fixture_conforms_to_schema(self):
         errors = sorted(self.validator.iter_errors(self.fixture), key=lambda e: list(e.path))

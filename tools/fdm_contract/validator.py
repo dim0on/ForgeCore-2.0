@@ -94,6 +94,9 @@ def validate_job_snapshot(snapshot):
     if duplicates:
         errors.append(f"duplicate persistent IDs: {', '.join(duplicates)}")
     material_by_id = {x.get("material_id"): x for x in materials}
+    part_keys = [(x.get("part_definition_id"), x.get("part_revision")) for x in parts]
+    if len(part_keys) != len(set(part_keys)):
+        errors.append("duplicate Part Definition revision references in snapshot")
     part_by_key = {(x.get("part_definition_id"), x.get("part_revision")): x for x in parts}
     for part in parts:
         if part.get("material_id") not in material_by_id:
@@ -112,6 +115,8 @@ def validate_job_snapshot(snapshot):
             errors.append(f"stock {stock.get('stock_id')} references unknown material {stock.get('material_id')}")
             continue
         st, mt = _length_mm(stock.get("thickness")), _length_mm(material.get("nominal_thickness"))
+        if st is None:
+            errors.append(f"stock {stock.get('stock_id')} has unsupported thickness unit or dimension")
         if st is not None and mt is not None and abs(st-mt) > 1e-6:
             errors.append(f"stock {stock.get('stock_id')} thickness does not match material {material.get('material_id')}")
     for part in parts:
@@ -119,6 +124,8 @@ def validate_job_snapshot(snapshot):
         if material is None:
             continue
         pt, mt = _length_mm(part.get("nominal_thickness")), _length_mm(material.get("nominal_thickness"))
+        if pt is None:
+            errors.append(f"part {part.get('part_definition_id')} has unsupported nominal thickness unit or dimension")
         if pt is not None and mt is not None and abs(pt-mt) > 1e-6:
             errors.append(f"part {part.get('part_definition_id')} thickness does not match material {material.get('material_id')}")
     return errors

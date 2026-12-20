@@ -1,0 +1,126 @@
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from snapshot_builder import IntakeError, build_snapshot
+
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+class SnapshotBuilderTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.source = Path(self.temp.name) / "fixture.b3d"
+        self.source.write_bytes(b"BAZIS-SYNTHETIC-RAW-RECORDS")
+        self.schema = json.loads((ROOT / "schemas" / "bazis-structural-snapshot.schema.json").read_text())
+        self.observations = {
+            "observation_schema_version": "1.0",
+            "adapter_id": "test.bazis.decoder",
+            "adapter_version": "0.1.0",
+            "source_sha256": hashlib.sha256(self.source.read_bytes()).hexdigest(),
+            "data": {
+                "records": [
+                    {"locator": "/objects/0", "record_type": 4002,
+                     "raw_fields": {"Name": "Panel-A", "ThicknessRaw": 18},
+                     "relationships": [], "parent_locator": None},
+                    {"locator": "/objects/1", "record_type": "Butt",
+                     "raw_fields": {"Elem": 2}, "relationships": [
+                         {"relation_type": "source_parent", "target_locator": "/objects/0", "raw_value": 0}
+                     ], "parent_locator": "/objects/0"}
+                ],
+                "opaque_payloads": [],
+                "source_identity": {
+                    "vendor": "unknown", "product": None, "build": None,
+                    "format_revision": None, "identity_status": "unresolved"
+                },
+                "diagnostics": []
+            }
+        }
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_builds_source_only_snapshot(self):
+        result = build_snapshot(self.source, self.observations, self.schema)
+        self.assertEqual(len(result["records"]), 2)
+        self.assertEqual(result["profile_resolution"]["status"], "not_attempted")
+        self.assertEqual(result["source_identity"]["identity_status"], "unresolved")
+        self.assertEqual(result["records"][0]["raw_fields"]["ThicknessRaw"], 18)
+
+    def test_rejects_source_fingerprint_mismatch(self):
+        self.observations["source_sha256"] = "0" * 64
+        with self.assertRaises(IntakeError) as ctx:
+            build_snapshot(self.source, self.observations, self.schema)
+        self.assertEqual(ctx.exception.code, "source_fingerprint_mismatch")
+
+    def test_rejects_duplicate_locators(self):
+        self.observations["data"]["records"].append(dict(self.observations["data"]["records"][0]))
+        with self.assertRaises(IntakeError) as ctx:
+            build_snapshot(self.source, self.observations, self.schema)
+        self.assertEqual(ctx.exception.code, "duplicate_record_locator")
+
+    def test_rejects_dangling_parent(self):
+        self.observations["data"]["records"][1]["parent_locator"] = "/missing"
+        with self.assertRaises(IntakeError) as ctx:
+            build_snapshot(self.source, self.observations, self.schema)
+        self.assertEqual(ctx.exception.code, "dangling_parent_reference")
+
+    def test_rejects_dangling_relationship(self):
+        self.observations["data"]["records"][1]["relationships"][0]["target_locator"] = "/missing"
+        with self.assertRaises(IntakeError) as ctx:
+            build_snapshot(self.source, self.observations, self.schema)
+        self.assertEqual(ctx.exception.code, "dangling_relationship")
+
+    def test_rejects_parent_cycle(self):
+        self.observations["data"]["records"][0]["parent_locator"] = "/objects/1"
+        with self.assertRaises(IntakeError) as ctx:
+            build_snapshot(self.source, self.observations, self.schema)
+        self.assertEqual(ctx.exception.code, "parent_cycle")
+
+    def test_validates_opaque_payload_hash(self):
+        raw = self.source.read_bytes()
+        payload = raw[0:5]
+        self.observations["data"]["opaque_payloads"] = [{
+            "locator": "/opaque/0", "offset_bytes": 0, "length_bytes": 5,
+            "sha256": hashlib.sha256(payload).hexdigest()
+        }]
+        result = build_snapshot(self.source, self.observations, self.schema)
+        self.assertEqual(result["opaque_payloads"][0]["length_bytes"], 5)
+
+    def test_rejects_opaque_payload_hash_mismatch(self):
+        self.observations["data"]["opaque_payloads"] = [{
+            "locator": "/opaque/0", "offset_bytes": 0, "length_bytes": 5,
+            "sha256": "0" * 64
+        }]
+        with self.assertRaises(IntakeError) as ctx:
+            build_snapshot(self.source, self.observations, self.schema)
+        self.assertEqual(ctx.exception.code, "opaque_payload_hash_mismatch")
+
+    def test_rejects_opaque_payload_out_of_bounds(self):
+        self.observations["data"]["opaque_payloads"] = [{
+            "locator": "/opaque/0", "offset_bytes": 1000, "length_bytes": 5,
+            "sha256": "0" * 64
+        }]
+        with self.assertRaises(IntakeError) as ctx:
+            build_snapshot(self.source, self.observations, self.schema)
+        self.assertEqual(ctx.exception.code, "opaque_payload_out_of_bounds")
+
+    def test_rejects_symlink_source(self):
+        link = Path(self.temp.name) / "link.b3d"
+        try:
+            link.symlink_to(self.source)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink creation unavailable")
+        with self.assertRaises(IntakeError) as ctx:
+            build_snapshot(link, self.observations, self.schema)
+        self.assertEqual(ctx.exception.code, "symlink_not_allowed")
+
+
+if __name__ == "__main__":
+    unittest.main()

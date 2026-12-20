@@ -216,12 +216,16 @@ pub fn parse_section(bytes: &[u8], section_name: &str) -> Result<Section, String
 }
 
 fn decompress_document(compressed: &[u8]) -> Result<Vec<u8>, String> {
-    let decoder = ZlibDecoder::new(compressed);
-    let mut limited = decoder.take((MAX_DOCUMENT_BYTES + 1) as u64);
+    let mut decoder = ZlibDecoder::new(compressed);
+    let mut limited = (&mut decoder).take((MAX_DOCUMENT_BYTES + 1) as u64);
     let mut output = Vec::new();
     limited.read_to_end(&mut output).map_err(|error| format!("ZLIB decompression failed: {error}"))?;
+    drop(limited);
     if output.len() > MAX_DOCUMENT_BYTES {
         return Err("Decompressed Document exceeds configured size limit".into());
+    }
+    if decoder.total_in() as usize != compressed.len() {
+        return Err("Trailing bytes after ZLIB Document stream".into());
     }
     Ok(output)
 }
@@ -414,6 +418,13 @@ mod tests {
         let mut raw = section(&["Root"], node(0, 0, 0, &[]));
         raw.push(1);
         assert!(parse_section(&raw, "test").unwrap_err().contains("trailing bytes"));
+    }
+
+    #[test]
+    fn rejects_trailing_bytes_after_zlib_stream() {
+        let mut bytes = sample_file();
+        bytes.push(0x7f);
+        assert!(parse_bytes(&bytes, "trailing.b3d").unwrap_err().contains("Trailing bytes after ZLIB"));
     }
 
     #[test]

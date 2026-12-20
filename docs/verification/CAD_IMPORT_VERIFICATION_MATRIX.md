@@ -425,3 +425,16 @@ Relationship runtime tests use synthetic observations only. They validate determ
 | BZ-FDM-18 | Definition versus occurrence | Reusable definitions and component occurrences remain distinct; no merge by matching display names. |
 
 These are contract-level verification scenarios. They do not assert that a BAZIS-to-FDM assembler or production mapping is implemented.
+
+
+### Additional assembly runtime gates
+
+| ID | Scenario | Required result |
+|---|---|---|
+| BZ-FDM-19 | Snapshot source identity is declared or unresolved | Assembly rejects it; runtime identity alone cannot upgrade the snapshot's identity status. |
+| BZ-FDM-20 | Snapshot vendor/product/build/format revision differs | Assembly rejects the source identity mismatch. |
+| BZ-FDM-21 | Runtime relation type differs from assembly declaration | Assembly rejects the edge; it cannot relabel a relation by plan-side naming. |
+| BZ-FDM-22 | Relationship provenance contains empty or malformed evidence references | Assembly rejects the edge. |
+| BZ-FDM-23 | Relationship endpoint entity type is not allowed | Assembly rejects the relation even when the target locator exists. |
+
+These cases validate planner integrity only. They do not establish any real BAZIS relation type or source identity.

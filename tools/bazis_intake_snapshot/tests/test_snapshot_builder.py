@@ -58,6 +58,16 @@ class SnapshotBuilderTests(unittest.TestCase):
         result = build_snapshot(self.source, self.observations, self.schema, observation_schema, structure_schema)
         self.assertEqual(result["profile_resolution"]["status"], "not_attempted")
 
+    def test_preserves_native_container_report(self):
+        self.observations["data"]["container_report"] = {
+            "format_candidate": "bazis_bz85_container", "file_bytes": self.source.stat().st_size,
+            "marker_offset": 100, "compressed_document_bytes": 50,
+            "decompressed_document_bytes": 100, "header_node_count": 2,
+            "document_node_count": 4, "limitations": ["synthetic"]
+        }
+        result = build_snapshot(self.source, self.observations, self.schema)
+        self.assertEqual(result["container_report"]["format_candidate"], "bazis_bz85_container")
+
     def test_builds_source_only_snapshot(self):
         result = build_snapshot(self.source, self.observations, self.schema)
         self.assertEqual(len(result["records"]), 2)

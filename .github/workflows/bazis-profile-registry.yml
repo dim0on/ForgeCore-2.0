@@ -6,6 +6,7 @@ on:
       - "schemas/bazis-mapping-profile.schema.json"
       - "schemas/bazis-fixture-catalog.schema.json"
       - "schemas/bazis-fixture-manifest.schema.json"
+      - "schemas/bazis-fixture-run-record.schema.json"
       - "verification/fixtures/bazis-fixtures.catalog.json"
       - "profiles/bazis/**"
       - "tools/bazis_profile_registry/**"

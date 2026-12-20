@@ -87,6 +87,12 @@ class AssemblyPlannerTests(unittest.TestCase):
         with self.assertRaisesRegex(AssemblyError, "fingerprint mismatch"):
             build_candidates(self.plan, self.snapshot, runtime)
 
+    def test_source_path_mismatch_rejected(self):
+        runtime = copy.deepcopy(self.runtime)
+        runtime["source_identity"]["path"] = "production_xml"
+        with self.assertRaisesRegex(AssemblyError, "source identity mismatch for path"):
+            build_candidates(self.plan, self.snapshot, runtime)
+
     def test_adapter_mismatch_rejected(self):
         runtime = copy.deepcopy(self.runtime)
         runtime["adapter"]["adapter_version"] = "other"

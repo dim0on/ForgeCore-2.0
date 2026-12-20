@@ -135,7 +135,9 @@ Use a deterministic test double for contract tests. A test double is not a produ
 
 ### N0-P4 — Versioned Nesting input snapshot and diagnostic envelope
 
-Define immutable job input types and the diagnostic output vocabulary. Keep material overrides, thickness tolerance, orientation/face/grain policy and source revision references explicit.
+**Draft P4 contracts created:** `schemas/fdm-production-job-input.schema.json` defines the immutable, revision-pinned input snapshot; `schemas/forgecore-diagnostic.schema.json` defines the shared diagnostic vocabulary; `schemas/nesting-eligibility-report.schema.json` defines N0's per-occurrence eligibility output. Synthetic fixtures and schema tests are included. The report is explicitly not a placement/layout result.
+
+Material overrides remain deferred; thickness, orientation, face/grain policy and source resource revisions are explicit.
 
 ### N0-P5 — Implement N0 validator
 
@@ -167,7 +169,7 @@ N0 is ready to code when all of the following are true:
 
 ## 8. Recommended next action
 
-Proceed with **N0-P4: the shared diagnostic envelope and Nesting input/output boundary**, then implement N0 against the versioned FDM job snapshot, CGM planar-region descriptor and geometry-service interface. The scripted provider remains test-only; production geometry-provider selection still requires an ADR and evidence. Keep these as shared ForgeCore contracts, not Nesting-private types.
+Proceed with **N0-P5: implement the eligibility validator** as a pure consumer of the versioned FDM job snapshot, CGM planar-region descriptor and geometry-service interface. It must remain fail-closed and must not perform packing, placement or geometry repair. The scripted provider remains test-only; production geometry-provider selection still requires an ADR and evidence. Keep these as shared ForgeCore contracts, not Nesting-private types.
 
 ---
 

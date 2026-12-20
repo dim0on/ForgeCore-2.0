@@ -493,7 +493,7 @@ The runtime does not identify the BAZIS build from a native BZ85 container. Sour
 
 Runtime v1 may execute only identity, enum_map with an explicit value table, scalar_cast with a supported loss-checked target type, unit_conversion with an explicit numeric factor and optional offset, and raw/opaque preservation without semantic promotion.
 
-Coordinate transforms, ordered collection semantics, relation resolution, geometry decoding and transforms requiring external context are unsupported and fail closed until separately reviewed and tested. They must not be approximated.
+Coordinate transforms, ordered collection semantics, geometry decoding and transforms requiring external context are unsupported and fail closed until separately reviewed and tested. The narrowly scoped relation transform described below is the only relationship operation in Runtime v1.
 
 The source_type must match the adapter typed-value kind exactly. A missing source_value_match matches only an explicit typed none; it is not a wildcard. Locator matching is exact; runtime v1 does not interpret path expressions or search descendants.
 
@@ -507,4 +507,20 @@ The runtime result is a mapping artifact, not a complete FDM document and not a 
 
 ### 21.4 Implementation boundary
 
-tools/bazis_profile_registry/runtime.py is the reference implementation. It does not parse BAZIS files, infer source identity, resolve relationships, transform geometry or authorize production use. Its supported transform set and limitations are emitted with every result.
+tools/bazis_profile_registry/runtime.py is the reference implementation. It does not parse BAZIS files, infer source identity, discover relationship types, infer ownership, transform geometry or authorize production use. Its supported transform set and limitations are emitted with every result.
+
+## 22. Explicit relationship resolution
+
+Runtime v1 supports one deliberately narrow relationship operation. A verified rule with transform kind `relation` MUST declare an exact `parameters.relation_type` and cardinality `one` or `many`. The runtime:
+
+1. first matches the source record by the rule's exact locator, typed-value kind and source-value selector;
+2. selects only relationship observations whose raw `relation_type` exactly equals the declared value;
+3. verifies that every selected `target_locator` resolves to exactly one record in the same source-bound observation;
+4. enforces cardinality; `one` rejects more than one target, while `many` preserves every edge;
+5. emits target locators and raw edge values with rule/profile/evidence provenance.
+
+No relationship type is discovered, renamed, inferred from parent/child position, or guessed from node names. Unmatched relationship types remain raw observations and do not produce semantic edges. Dangling targets, malformed edge records, duplicate/invalid record locators and cardinality violations reject the mapping result. The runtime does not deduplicate repeated source edges because multiplicity may carry source meaning.
+
+The output relationship is a reference between source records, not proof of domain ownership. A resolved edge does not establish that a target is a panel, hole, fitting, edge band or machining feature. Those classifications require independent verified rules and fixtures.
+
+Synthetic tests validate resolver mechanics only. Production BAZIS relationship semantics remain unverified until controlled native projects and independent exports establish each relation type for the exact source build.

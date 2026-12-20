@@ -338,3 +338,5 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 
 | BZ-IN-21 | Atomic snapshot publication | Output is fully serialized and flushed to a same-directory temporary file before atomic replacement; no partial JSON is published. |
 | BZ-IN-22 | Temporary-file cleanup | Failed publication removes the temporary artifact and leaves the previous snapshot intact. |
+
+| BZ-NR-17 | Compressed stream boundary | Native reader rejects bytes remaining after the completed ZLIB Document stream instead of silently ignoring trailing data. |

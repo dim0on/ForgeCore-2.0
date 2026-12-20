@@ -15,7 +15,8 @@
     "records",
     "opaque_payloads",
     "diagnostics",
-    "limitations"
+    "limitations",
+    "structural_index"
   ],
   "properties": {
     "snapshot_schema_version": {
@@ -307,6 +308,81 @@
         "document_node_count": {
           "type": "integer",
           "minimum": 0
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "structural_index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index_version",
+        "grouping_basis",
+        "groups",
+        "limitations"
+      ],
+      "properties": {
+        "index_version": {
+          "const": "1.0"
+        },
+        "grouping_basis": {
+          "const": [
+            "raw_fields.node_name",
+            "raw_fields.typed_value.kind"
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "node_name",
+              "typed_value_kind",
+              "occurrence_count",
+              "source_locators",
+              "classification_status",
+              "semantic_mapping_status"
+            ],
+            "properties": {
+              "node_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "typed_value_kind": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "occurrence_count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "source_locators": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "classification_status": {
+                "const": "unclassified_source_structure"
+              },
+              "semantic_mapping_status": {
+                "const": "not_attempted"
+              }
+            }
+          }
         },
         "limitations": {
           "type": "array",

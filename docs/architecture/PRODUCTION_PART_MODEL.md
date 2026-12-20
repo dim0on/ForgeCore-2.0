@@ -164,7 +164,7 @@ For imported formats that expose only four edge slots, retain those source slots
 
 The Part Definition references a Material Definition for its substrate/core where known. Material identity is not a display string; use a stable catalog identity or explicit unresolved source identity. The model should support material grade, density, physical properties, nominal thickness, dimensional tolerances, grain/texture direction, machinability and compatibility constraints as these become required.
 
-Stock Definition describes the physical stock resource from which one or more parts may be produced. It includes stock material, thickness, dimensions/shape, usable boundary, stock-face semantics, grain direction and provenance. Part nominal dimensions and stock dimensions are different concepts.
+Stock Definition describes the physical stock resource from which one or more parts may be produced. It includes stock material, thickness, dimensions/shape, usable boundary, stock-face state and mapping confidence, grain direction, quantity/availability and provenance. Material Definition identity is separate from the identity/revision of each physical stock resource. Part nominal dimensions and stock dimensions are different concepts.
 
 ### 7.2 Face covering and layered finishes
 
@@ -172,7 +172,11 @@ Each physical face may have an ordered finish stack of zero or more layers, for 
 
 The stack order MUST be explicit and MUST NOT be inferred from display order or collection order unless the source contract guarantees it. Face A and Face B stacks are independent and may be asymmetric. Missing data means unknown, not uncoated.
 
-### 7.3 Edge material and treatment
+### 7.3 Stock face mapping
+
+A sheet stock resource may itself be asymmetric (for example, one-sided decor, veneer, coating or a directional surface). Stock face state and mapping are therefore separate from the part's Face A/Face B mapping. If stock face semantics are unknown or ambiguous, the N0 gate must not silently assume that a requested part face-up policy is compatible. Equivalent stock faces may explicitly declare that physical-side mapping is not applicable; asymmetric stock requires a verified mapping.
+
+### 7.4 Edge material and treatment
 
 Edge banding, veneer, paint or other edge treatment is assigned to explicit boundary segments/ranges. It may have material, thickness, width, overhang, trimming allowance and layer order. Unknown units or unresolved segment mapping remain diagnostic states.
 

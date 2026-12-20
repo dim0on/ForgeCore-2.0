@@ -102,3 +102,25 @@ The first-fit baseline and every later strategy must run the same fixture corpus
 - algorithm/provider versions and configuration.
 
 Benchmark fixtures must include rectangles, rotated rectangles, concave profiles, profiles with holes, mixed sizes, narrow clearances, grain restrictions and asymmetric face policies. Benchmark scores never override a failed geometric validator.
+
+## 8. Production Part Model input semantics
+
+These scenarios verify that Nesting consumes the canonical Production Part Model rather than a Nesting-private reduced part DTO. They are contract fixtures for upstream FDM/CGM readiness; they do not imply that Nesting executes 2.5D/3D features.
+
+| ID | Scenario | Required assertion |
+|---|---|---|
+| NS-PM-01 | Nominal dimensions differ from actual bounds | Both values remain distinct; discrepancy is diagnosed; no silent overwrite. |
+| NS-PM-02 | Bounding container only | Bounding box without a validated manufacturing region is not admitted as an exact nesting profile. |
+| NS-PM-03 | Curved perimeter segments | Boundary-loop segment identity and curve geometry survive import and profile resolution. |
+| NS-PM-04 | More than four boundary segments | Model has no four-edge assumption; each assigned segment resolves independently. |
+| NS-PM-05 | Internal loop / edge-open notch | Hole, void and notch topology remain distinct and are validated using actual geometry. |
+| NS-PM-06 | Edge treatment mapped to a segment | Edge material/finish assignment follows explicit boundary correspondence, not list order or nearest-edge guessing. |
+| NS-PM-07 | Asymmetric face finish stacks | Face A/B stack order and identity constrain allowed face-up placement. |
+| NS-PM-08 | Unknown physical-side mapping | Unknown remains unknown and blocks face-sensitive placement; no source-boolean polarity guess. |
+| NS-PM-09 | Multiple face profiles | All profiles remain distinct and associated with the correct physical face; Nesting uses only its declared planar boundary. |
+| NS-PM-10 | Reverse-side blind hole/pocket | Feature retains Face B, depth and direction semantics; it is not misclassified as a through feature. |
+| NS-PM-11 | Curved cutout | Supported curve representation and error bounds are preserved; unsupported conversion is diagnosed. |
+| NS-PM-12 | 2.5D/3D carved relief | Full feature/geometry references remain in FDM/CGM even when initial Nesting profile cannot consume them. |
+| NS-PM-13 | Physical flip after nesting | Flip creates a new placement revision and rechecks face finish, grain, feature accessibility and dependent CAM state. |
+| NS-PM-14 | Topology split/merge | Face/edge/feature associations become explicitly mapped, ambiguous or stale; no rebinding by ordinal. |
+| NS-PM-15 | Opaque imported manufacturing data | Original payload, source locator and provenance remain available; opaque data cannot authorize an operation. |

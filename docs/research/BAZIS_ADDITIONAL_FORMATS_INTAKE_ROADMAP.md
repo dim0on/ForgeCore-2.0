@@ -1,0 +1,114 @@
+# BAZIS Additional Format Families — Intake Roadmap
+
+**Status:** Research-derived architecture roadmap; no additional adapter is approved for production use  
+**Date:** 2026-12-20  
+**Priority:** P0 remains native B3D/FR3D intake and verified normalization
+
+## 1. Purpose and boundary
+
+The 2026-12-20 ForgeCore 1.0 research archive records several BAZIS artifact families beyond B3D/FR3D. This note translates those observations into ForgeCore 2.0 architecture boundaries and promotion gates. It does not claim complete format specifications, verified semantic compatibility, or production-ready parsers.
+
+The current P0 remains unchanged: read-only B3D/FR3D structural intake, exact source identity, evidence-gated Mapping Profiles, conservative FDM assembly, and geometry/DXF preparation. Additional formats are staged extensions and must not destabilize this path.
+
+## 2. Candidate format matrix
+
+| Format | Observed structure / potential value | Proposed boundary | Priority |
+|---|---|---|---|
+| `.f3d` | Research samples passed low-level BZ85 Header/Document parsing; decoded nodes included names such as FurnList, Model, ModelParams, Contour, Edges and TriData, plus transforms/material/thickness observations. | Dedicated native adapter and semantic model; conditional reuse of low-level BZ85 transport only. Geometry payload decoding is a prerequisite. | P1 research, after P0 intake gates |
+| Cutting-result XML | Cutting/CutResult tree with order/statistic/detail/board/pattern structures, part quantities/dimensions, orientation, edge data, sheet placements and remnant observations. | Independent versioned XML exchange adapter and result-domain model; differential validation input only. | P1 research when nesting comparison workflow is ready |
+| `Fasteners.config` | Separate outer container; research observed groups/records with dimensions, mounting planes, holes, orientation and resource references. | Independent fastener-library reader and domain model. Not a BZ85 document unless proven otherwise. | P2, scenario-driven |
+| BRX label templates | Wrapper and Base64 FastReport XML; text/line/image/QR objects and embedded OnBeforePrint scripts. | Restricted declarative template importer into ForgeCore-owned label model. Never execute embedded scripts. | P1/P2 after label data contract |
+| `.cutparams` | Cutting-parameter artifact. | Separate settings adapter if required by a concrete workflow. | Deferred |
+| `.cutres` | Opaque ZCrypt payload in current research. | No parser commitment until format access and use case are established. | Deferred |
+| `.fr3`, `.bzfr`, `.frw`, `.ldw`, `.xbir` | Reporting/template/document families with incomplete workflow evidence. | Independent adapters only when needed; no shared semantic assumptions. | Deferred |
+
+## 3. Shared low-level BZ85 transport is not shared semantics
+
+The existing BAZIS native reader is a structural BZ85 container and typed-node decoder for the observed B3D/FR3D path. The `.f3d` research samples suggest a possible shared low-level envelope, but this must be re-established by controlled byte-level fixtures across exact source versions.
+
+If confirmed, reuse is limited to transport concerns: signature/header validation, bounded decompression, string-table decoding, typed primitive decoding and structural node traversal. The `.f3d` path must retain its own:
+
+- adapter ID and version;
+- source format identity and revision detection;
+- observation/snapshot contract or an explicitly versioned compatible extension;
+- semantic decoder and mapping profile namespace;
+- fixture catalog and exact compatibility matrix;
+- geometry payload interpretation and validation rules.
+
+A common container does not establish common record types, object identity, coordinate conventions, topology, or manufacturing meaning. Node names and observed numeric values remain raw evidence until independently mapped.
+
+## 4. Cutting-result XML as a separate exchange model
+
+The cutting-result XML is a production result/exchange artifact, not a native part-design source and not ForgeCore's nesting algorithm. Its importer should preserve source order and identity, declared schema/exporter version, quantities, board/pattern structure, part orientation, edge-side data, placements, statistics and remnant records when present.
+
+The result model should be distinct from both:
+
+1. normalized source parts and stock definitions used as nesting input; and
+2. ForgeCore-generated nesting plans and placements.
+
+A controlled same-job comparison may use the XML as an external reference for part counts, material/thickness grouping, board usage, placement transforms/orientation, edge data and summary statistics. Differences must be classified (input mismatch, convention mismatch, unsupported feature, algorithm difference or exporter omission), not treated automatically as ForgeCore defects or XML truth. Preserve exporter omissions and unknown fields explicitly.
+
+## 5. Fasteners.config as a hardware library
+
+The observed `Fasteners.config` family has a distinct outer container and should not be routed through the BZ85 reader without evidence. If a hardware-intake scenario is prioritized, define a dedicated reader and a domain boundary such as:
+
+- `FastenerLibrary`;
+- `FastenerGroup`;
+- `FastenerDefinition`;
+- dimensional parameters and units;
+- mounting-plane/orientation definitions;
+- hole and placement requirements;
+- resource references with preserved source identity.
+
+Do not infer that a fastener definition is a placed assembly instance. Library definitions, placement instances, drilling features and CNC operations remain separate FDM concepts. Resource paths must be treated as untrusted references; do not copy private resources or resolve arbitrary paths during parsing. The adapter should remain read-only and preserve unknown record content.
+
+## 6. BRX template import and script safety
+
+BRX evidence supports a restricted import path for label templates. The importer should recognize known wrapper versions, decode Base64 payloads, parse supported FastReport XML elements and map only known declarative constructs (page geometry, text, lines, images, QR/barcode elements and supported bindings) into ForgeCore's own label model.
+
+Embedded PascalScript, event handlers such as `OnBeforePrint`, expressions and unknown functions MUST NOT be executed. Unknown script-dependent behavior must be retained as opaque text where safe and reported as unsupported. The importer must defend against oversized payloads, XML entity expansion, malformed XML, unsafe resource references and script injection. No imported template may trigger file, network, process or printer actions.
+
+ForgeCore's product direction remains an independent visual label editor and PDF-only output. Importing a BRX template does not imply direct printing, printer-driver support, or PNG/JPEG export.
+
+## 7. Fixture and verification requirements
+
+Before any adapter is marked supported, its fixture set must include:
+
+- exact source product/build/exporter revision and source SHA-256;
+- minimal valid and representative multi-object samples;
+- missing, unknown and conflicting identity metadata;
+- malformed/truncated container or XML input;
+- oversized lengths, decompression limits and trailing-data cases where applicable;
+- duplicate IDs, broken references and invalid relationships;
+- units, coordinate frames, transforms and orientation edge cases;
+- unsupported fields and round-trip preservation checks where applicable;
+- expected observations with source locators and evidence references;
+- negative tests proving that unresolved semantics cannot enter manufacturing-ready FDM.
+
+For the cutting-result XML, add differential fixtures generated from the same controlled source job and retain exporter omissions. For BRX, add fixtures for each wrapper version, payload decoding, page dimensions/units, conditional expressions, script-bearing events, resource references and QR/barcode representation. For `.f3d`, separately validate geometry payload decoding, topology integrity, transforms and material/thickness associations. For Fasteners.config, validate mounting frames, hole vectors, dimensions/units and resource-reference safety.
+
+Public fixtures must be synthetic or explicitly cleared. Never commit private production files, customer geometry, personal/contact data, private resource paths or proprietary libraries.
+
+## 8. Implementation sequencing
+
+1. Complete and maintain the existing B3D/FR3D P0 reader, structural snapshot, mapping registry, fixture evidence and FDM assembly gates.
+2. Add `.f3d` format research fixtures and prove or reject shared BZ85 transport before implementing semantic decoding.
+3. Define cutting-result XML schema/version detection and a read-only result model when external nesting comparison becomes useful.
+4. Define the ForgeCore label data contract and PDF output first; then implement a restricted BRX importer against that contract.
+5. Defer Fasteners.config until a concrete hardware library workflow is selected; keep the format boundary documented.
+6. Revisit deferred formats only when an acceptance scenario and safe validation corpus exist.
+
+## 9. Promotion checklist
+
+An adapter may move from research to implementation only when the project can answer all of the following:
+
+- What exact product/build/exporter versions are supported?
+- What is the authoritative source identity and revision signal?
+- Which bytes/fields are decoded, preserved opaque, transformed, inferred or unsupported?
+- Which semantics have controlled fixtures and independent evidence?
+- What are the unit, coordinate-frame and orientation conventions?
+- How are malformed, ambiguous and conflicting records blocked or diagnosed?
+- How is source provenance carried into FDM and downstream artifacts?
+- What is the concrete production value relative to its maintenance and verification cost?
+
+**Decision rule:** parsing success is not semantic compatibility. Shared low-level code is not shared format support. No unverified format may authorize nesting, CAM or NC release.

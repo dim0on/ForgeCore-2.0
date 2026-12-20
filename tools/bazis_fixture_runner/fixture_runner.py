@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from jsonschema import Draft202012Validator, FormatChecker
+
 
 RUNNER_VERSION = "0.1.0"
 
@@ -79,7 +81,14 @@ def pointer_get(document: Any, pointer: str) -> Any:
     return value
 
 
-def validate_manifest(manifest: Any, catalog: dict[str, Any]) -> None:
+def validate_manifest(manifest: Any, catalog: dict[str, Any], schema: dict[str, Any] | None = None) -> None:
+    if schema is not None:
+        errors = sorted(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(manifest),
+                        key=lambda error: list(error.absolute_path))
+        if errors:
+            first = errors[0]
+            location = "/" + "/".join(str(part) for part in first.absolute_path)
+            raise FixtureError("manifest_schema_invalid", f"{location}: {first.message}")
     if not isinstance(manifest, dict):
         raise FixtureError("invalid_manifest", "Fixture manifest must be a JSON object")
     required = {"fixture_id", "manifest_revision", "adapter_id", "adapter_version", "assertions"}
@@ -106,8 +115,9 @@ def validate_manifest(manifest: Any, catalog: dict[str, Any]) -> None:
 
 
 def execute(manifest: dict[str, Any], observations: Any, source: Path,
-            catalog: dict[str, Any], source_identity: dict[str, Any] | None = None) -> dict[str, Any]:
-    validate_manifest(manifest, catalog)
+            catalog: dict[str, Any], source_identity: dict[str, Any] | None = None,
+            manifest_schema: dict[str, Any] | None = None) -> dict[str, Any]:
+    validate_manifest(manifest, catalog, manifest_schema)
     digest, size = sha256_file(source)
     expected_digest = manifest.get("expected_source_sha256")
     if expected_digest is not None and digest != expected_digest:
@@ -157,13 +167,15 @@ def main() -> int:
                         help="JSON emitted by the adapter under test")
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--catalog", type=Path, required=True)
+    parser.add_argument("--manifest-schema", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         manifest = read_json(args.manifest)
         observations = read_json(args.observations)
         catalog = read_json(args.catalog)
-        record = execute(manifest, observations, args.source, catalog)
+        manifest_schema = read_json(args.manifest_schema)
+        record = execute(manifest, observations, args.source, catalog, manifest_schema=manifest_schema)
         args.output.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n",
                                encoding="utf-8")
     except FixtureError as exc:

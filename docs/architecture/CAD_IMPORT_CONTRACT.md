@@ -477,3 +477,8 @@ The orchestrator preserves the caller's source path for the builder's symlink ch
 ### 26.1 Atomic snapshot publication
 
 The one-command intake orchestrator MUST publish a completed structural snapshot atomically. It serializes and flushes the full JSON document to a temporary file in the destination directory, then replaces the destination with an atomic filesystem rename. A failed serialization or flush MUST leave the previously published snapshot untouched and clean up the temporary file. The temporary file is created on the same filesystem as the destination so the replacement operation does not cross filesystem boundaries.
+
+
+### 26.2 Compressed section boundary validation
+
+The native BZ85 reader MUST verify that the compressed Document section is consumed exactly by one valid ZLIB stream. Trailing bytes after the completed stream are rejected; they MUST NOT be silently ignored or folded into an apparently valid structural snapshot. This check is separate from decompressed-size and node-tree validation.

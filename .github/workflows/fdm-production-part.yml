@@ -3,6 +3,8 @@ name: FDM production part contract
 on:
   push:
     paths:
+      - "schemas/fdm-production-job-input.schema.json"
+      - "verification/fixtures/fdm-production-job-input/**"
       - "schemas/fdm-production-part.schema.json"
       - "schemas/fdm-production-part-catalog.json"
       - "verification/fixtures/fdm-production-part/**"

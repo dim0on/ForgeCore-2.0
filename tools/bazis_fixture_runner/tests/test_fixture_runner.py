@@ -1,11 +1,12 @@
 import sys
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from fixture_runner import FixtureError, execute, pointer_get
+from fixture_runner import FixtureError, execute, pointer_get, validate_manifest
 
 
 class FixtureRunnerTests(unittest.TestCase):
@@ -60,6 +61,25 @@ class FixtureRunnerTests(unittest.TestCase):
 
     def test_json_pointer_escapes(self):
         self.assertEqual(pointer_get({"a/b": {"~key": 7}}, "/a~1b/~0key"), 7)
+
+    def test_manifest_schema_rejects_unknown_fields(self):
+        root = Path(__file__).resolve().parents[3]
+        schema = json.loads((root / "schemas" / "bazis-fixture-manifest.schema.json").read_text())
+        invalid = dict(self.manifest)
+        invalid["unexpected"] = True
+        with self.assertRaises(FixtureError) as ctx:
+            validate_manifest(invalid, self.catalog, schema)
+        self.assertEqual(ctx.exception.code, "manifest_schema_invalid")
+
+    def test_symlink_source_rejected(self):
+        link = Path(self.temp.name) / "alias.b3d"
+        try:
+            link.symlink_to(self.source)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink creation unavailable")
+        with self.assertRaises(FixtureError) as ctx:
+            execute(self.manifest, self.observations, link, self.catalog)
+        self.assertEqual(ctx.exception.code, "symlink_not_allowed")
 
     def test_non_object_manifest_rejected(self):
         with self.assertRaises(FixtureError) as ctx:

@@ -1,4 +1,5 @@
 name: BAZIS intake validation
+# Assembly planner validates exact source path and profile identity before candidate generation.
 
 on:
   push:

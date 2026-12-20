@@ -71,7 +71,8 @@ class NestingN0Tests(unittest.TestCase):
   self.assertEqual("indeterminate",report["evaluations"][0]["state"])
  def test_not_applicable_grain_does_not_require_direction_vectors(self):
   job=json.loads(json.dumps(self.job)); job["part_definitions"][0]["grain_state"]="not-applicable"; job["part_definitions"][0].pop("grain_direction",None); job["stocks"][0].pop("grain_direction",None)
-  report=self.evaluate(job); self.assertEqual("eligible",report["overall_state"])
+  profile=json.loads(json.dumps(self.profile)); profile["part_definition"].pop("grain_direction",None)
+  report=self.evaluate(job,profile_resolver=self.profile_resolver(profile)); self.assertEqual("eligible",report["overall_state"])
  def test_unknown_stock_face_mapping_blocks_nesting(self):
   job=json.loads(json.dumps(self.job)); job["stocks"][0]["face_mapping_state"]="unknown"
   report=self.evaluate(job); self.assertEqual("blocked",report["evaluations"][0]["state"])

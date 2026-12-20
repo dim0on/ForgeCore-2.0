@@ -1,0 +1,467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/cgm-panel-2d-resource.schema.json",
+  "title": "ForgeCore CGM Panel 2D Planar Region Resource",
+  "description": "Provider-neutral immutable descriptor for a panel nesting region. Geometry payload remains an external canonical resource; this schema does not validate geometric predicates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "geometry_id",
+    "revision_id",
+    "geometry_kind",
+    "representation",
+    "unit_context",
+    "coordinate_frame",
+    "plane",
+    "topology",
+    "quality",
+    "provenance",
+    "diagnostics"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "geometry_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "geometry_kind": {
+      "const": "planar-region"
+    },
+    "representation": {
+      "$ref": "#/$defs/representation"
+    },
+    "unit_context": {
+      "$ref": "#/$defs/unitContext"
+    },
+    "coordinate_frame": {
+      "$ref": "#/$defs/frame"
+    },
+    "plane": {
+      "$ref": "#/$defs/plane"
+    },
+    "topology": {
+      "$ref": "#/$defs/topology"
+    },
+    "quality": {
+      "$ref": "#/$defs/quality"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "length": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "dimension"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "enum": [
+            "mm",
+            "cm",
+            "m",
+            "in"
+          ]
+        },
+        "dimension": {
+          "const": "length"
+        }
+      }
+    },
+    "vector3": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "resourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_id",
+        "revision",
+        "content_fingerprint"
+      ],
+      "properties": {
+        "resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/id"
+        },
+        "content_fingerprint": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "exact-analytic",
+            "bounded-approximation",
+            "tessellated",
+            "opaque"
+          ]
+        },
+        "payload": {
+          "$ref": "#/$defs/resourceRef"
+        },
+        "encoding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maximum_deviation": {
+          "$ref": "#/$defs/length"
+        }
+      }
+    },
+    "unitContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "length_unit"
+      ],
+      "properties": {
+        "length_unit": {
+          "enum": [
+            "mm",
+            "cm",
+            "m",
+            "in"
+          ]
+        },
+        "angle_unit": {
+          "enum": [
+            "rad",
+            "deg"
+          ]
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame_id",
+        "revision",
+        "handedness",
+        "origin",
+        "u_axis",
+        "v_axis",
+        "normal"
+      ],
+      "properties": {
+        "frame_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/id"
+        },
+        "handedness": {
+          "const": "right"
+        },
+        "origin": {
+          "$ref": "#/$defs/vector3"
+        },
+        "u_axis": {
+          "$ref": "#/$defs/vector3"
+        },
+        "v_axis": {
+          "$ref": "#/$defs/vector3"
+        },
+        "normal": {
+          "$ref": "#/$defs/vector3"
+        }
+      }
+    },
+    "plane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "normal",
+        "planarity_tolerance"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/vector3"
+        },
+        "normal": {
+          "$ref": "#/$defs/vector3"
+        },
+        "planarity_tolerance": {
+          "$ref": "#/$defs/length"
+        },
+        "maximum_observed_deviation": {
+          "$ref": "#/$defs/length"
+        }
+      }
+    },
+    "topology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "validation_state",
+        "fill_rule",
+        "loops"
+      ],
+      "properties": {
+        "validation_state": {
+          "enum": [
+            "valid",
+            "invalid",
+            "needs-review",
+            "unknown"
+          ]
+        },
+        "fill_rule": {
+          "enum": [
+            "even-odd",
+            "non-zero"
+          ]
+        },
+        "loops": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/loop"
+          }
+        }
+      }
+    },
+    "loop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loop_id",
+        "role",
+        "orientation",
+        "closure_state",
+        "segments"
+      ],
+      "properties": {
+        "loop_id": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "enum": [
+            "outer",
+            "inner"
+          ]
+        },
+        "orientation": {
+          "enum": [
+            "clockwise",
+            "counter-clockwise",
+            "unknown"
+          ]
+        },
+        "closure_state": {
+          "enum": [
+            "closed",
+            "open",
+            "unknown"
+          ]
+        },
+        "containment_parent_loop_id": {
+          "$ref": "#/$defs/id"
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/segment"
+          }
+        }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segment_id",
+        "geometry",
+        "curve_kind",
+        "direction",
+        "confidence"
+      ],
+      "properties": {
+        "segment_id": {
+          "$ref": "#/$defs/id"
+        },
+        "geometry": {
+          "$ref": "#/$defs/resourceRef"
+        },
+        "curve_kind": {
+          "enum": [
+            "line",
+            "circular-arc",
+            "ellipse-arc",
+            "polyline",
+            "nurbs",
+            "composite",
+            "opaque"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "reversed"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "verified",
+            "observed",
+            "inferred",
+            "opaque",
+            "invalid"
+          ]
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "semantic_confidence"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "exact",
+            "bounded-approximation",
+            "unbounded-approximation",
+            "tessellated",
+            "opaque",
+            "invalid"
+          ]
+        },
+        "maximum_deviation": {
+          "$ref": "#/$defs/length"
+        },
+        "semantic_confidence": {
+          "enum": [
+            "verified",
+            "observed",
+            "inferred",
+            "opaque",
+            "invalid"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "source_fingerprint"
+      ],
+      "properties": {
+        "origin": {
+          "enum": [
+            "imported",
+            "user-authored",
+            "generated",
+            "derived",
+            "transformed"
+          ]
+        },
+        "source_format": {
+          "type": "string"
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "activity_id": {
+          "type": "string"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "provider_version": {
+          "type": "string"
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error",
+            "blocking"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject_id": {
+          "type": "string"
+        },
+        "details": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

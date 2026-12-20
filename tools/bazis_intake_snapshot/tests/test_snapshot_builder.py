@@ -46,6 +46,18 @@ class SnapshotBuilderTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_decoded_structure_schema_is_valid(self):
+        structure_schema = json.loads((ROOT / "schemas" / "bazis-decoded-structure-observations.schema.json").read_text())
+        from jsonschema import Draft202012Validator
+        errors = list(Draft202012Validator(structure_schema).iter_errors(self.observations["data"]))
+        self.assertEqual(errors, [])
+
+    def test_builds_with_all_three_schemas(self):
+        observation_schema = json.loads((ROOT / "schemas" / "bazis-adapter-observations.schema.json").read_text())
+        structure_schema = json.loads((ROOT / "schemas" / "bazis-decoded-structure-observations.schema.json").read_text())
+        result = build_snapshot(self.source, self.observations, self.schema, observation_schema, structure_schema)
+        self.assertEqual(result["profile_resolution"]["status"], "not_attempted")
+
     def test_builds_source_only_snapshot(self):
         result = build_snapshot(self.source, self.observations, self.schema)
         self.assertEqual(len(result["records"]), 2)

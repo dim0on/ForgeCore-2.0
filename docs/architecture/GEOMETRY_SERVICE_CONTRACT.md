@@ -178,3 +178,9 @@ The same provider may be accepted for display tessellation but rejected for offs
 ## Decision summary
 
 Geometry Service is the only supported route for applications to execute geometry algorithms. CGM remains the provider-neutral data contract. Provider selection and capability are explicit, results are immutable and traceable, and numerical uncertainty cannot be silently converted into manufacturing approval.
+
+## 14. N0 minimal planar-region service profile
+
+The first N0 consumer requires only three provider-neutral calls: resolve an exact planar-region resource revision by ID/revision/content fingerprint; validate closure/topology/planarity under an explicit tolerance; and assess a declared approximation bound against an explicit decision margin. Each result uses the CGM outcome vocabulary and includes provider identity/version and diagnostics.
+
+The reference Python interface and scripted test double are under `tools/fdm_contract/geometry_service.py`. The test double is explicitly non-production: it returns fixture-scripted evidence, does not inspect geometry payload bytes and cannot establish actual closure, self-intersection, containment, planarity or distance. It exists to test N0 orchestration and fail-closed handling before a production provider is selected.

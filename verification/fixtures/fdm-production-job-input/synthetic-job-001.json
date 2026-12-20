@@ -100,7 +100,8 @@
       "grain_direction": [
         1,
         0
-      ]
+      ],
+      "face_mapping_state": "verified"
     }
   ],
   "diagnostics": []

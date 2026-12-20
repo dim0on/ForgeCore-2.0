@@ -1,27 +1,32 @@
-name: FDM production part contract
+name: FDM production and Nesting contracts
 
 on:
   push:
     paths:
-      - "schemas/fdm-production-job-input.schema.json"
-      - "verification/fixtures/fdm-production-job-input/**"
-      - "schemas/forgecore-diagnostic.schema.json"
-      - "schemas/nesting-eligibility-report.schema.json"
-      - "verification/fixtures/nesting-n0/**"
-      - "schemas/cgm-panel-2d-resource.schema.json"
-      - "verification/fixtures/cgm-panel-2d/**"
-      - "schemas/fdm-production-job-input.schema.json"
-      - "verification/fixtures/fdm-production-job-input/**"
       - "schemas/fdm-production-part.schema.json"
       - "schemas/fdm-production-part-catalog.json"
+      - "schemas/fdm-production-job-input.schema.json"
+      - "schemas/cgm-panel-2d-resource.schema.json"
+      - "schemas/forgecore-diagnostic.schema.json"
+      - "schemas/nesting-eligibility-report.schema.json"
       - "verification/fixtures/fdm-production-part/**"
+      - "verification/fixtures/fdm-production-job-input/**"
+      - "verification/fixtures/cgm-panel-2d/**"
+      - "verification/fixtures/nesting-n0/**"
       - "tools/fdm_contract/**"
       - ".github/workflows/fdm-production-part.yml"
   pull_request:
     paths:
       - "schemas/fdm-production-part.schema.json"
       - "schemas/fdm-production-part-catalog.json"
+      - "schemas/fdm-production-job-input.schema.json"
+      - "schemas/cgm-panel-2d-resource.schema.json"
+      - "schemas/forgecore-diagnostic.schema.json"
+      - "schemas/nesting-eligibility-report.schema.json"
       - "verification/fixtures/fdm-production-part/**"
+      - "verification/fixtures/fdm-production-job-input/**"
+      - "verification/fixtures/cgm-panel-2d/**"
+      - "verification/fixtures/nesting-n0/**"
       - "tools/fdm_contract/**"
       - ".github/workflows/fdm-production-part.yml"
 

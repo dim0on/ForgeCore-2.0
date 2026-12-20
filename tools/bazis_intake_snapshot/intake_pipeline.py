@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +51,30 @@ def validate_output_target(source: Path, output: Path) -> None:
                 raise IntakeError("output_is_source", "Output path resolves to the source artifact")
         except OSError as exc:
             raise IntakeError("output_identity_check_failed", str(exc)) from exc
+
+
+def publish_snapshot(output: Path, snapshot: dict[str, Any]) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\\n",
+            dir=output.parent, prefix=f".{output.name}.", suffix=".tmp",
+            delete=False
+        ) as stream:
+            temporary_path = Path(stream.name)
+            json.dump(snapshot, stream, ensure_ascii=False, indent=2)
+            stream.write("\\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_path, output)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            try:
+                temporary_path.unlink()
+            except FileNotFoundError:
+                pass
 
 
 def main() -> int:

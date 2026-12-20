@@ -417,7 +417,9 @@ An NC Program or Release Artifact MUST be traceable to the exact job/part revisi
 
 The manufacturing-oriented Part Definition and its production entity vocabulary are governed by [PRODUCTION_PART_MODEL.md](PRODUCTION_PART_MODEL.md). That catalog defines the separation among CGM geometry/topology, physical-face and edge semantics, materials/finish stacks, Manufacturing Features, Manufacturing Operations and CAM execution artifacts.
 
-The catalog is intentionally broader than the first Nesting input profile. It covers planar panel geometry and provides a representation path for 2.5D/3D features such as variable-depth pockets, curved cutouts, multiple face profiles and reverse-side machining. Nesting may consume only a validated planar subset; that consumer limitation MUST NOT narrow the canonical Part Definition or CGM.
+The machine-readable draft catalog is [fdm-production-part-catalog.json](../../schemas/fdm-production-part-catalog.json). The initial panel-oriented profile is validated by [fdm-production-part.schema.json](../../schemas/fdm-production-part.schema.json). It is deliberately a panel/board manufacturing profile with Face A and Face B; it is not yet a universal schema for arbitrary 3D parts.
+
+The catalog is broader than the first Nesting input profile. It covers planar panel geometry and provides a representation path for 2.5D/3D features such as variable-depth pockets, curved cutouts, multiple face profiles and reverse-side machining. Nesting may consume only a validated planar subset; that consumer limitation MUST NOT narrow the canonical Part Definition or CGM.
 
 ## 11. Geometry references
 

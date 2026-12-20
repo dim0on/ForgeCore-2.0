@@ -137,11 +137,12 @@ def evaluate_nesting_eligibility(snapshot, geometry_service, validator_version="
             elif face_up == "either" and part.get("face_state") != "equivalent":
                 block("NESTING_FACE_UP_POLICY_INCOMPATIBLE", "Either-face-up is permitted only when the part's physical faces are explicitly equivalent.")
             if part.get("grain_state") == "unknown":
-                block("NESTING_GRAIN_DIRECTION_UNRESOLVED", "The part grain direction is unknown.")
-            elif grain_policy in {"preserve", "quarter-turn-allowed"} and not _vector_is_direction(part.get("grain_direction")):
+                block("NESTING_GRAIN_DIRECTION_UNRESOLVED", "The part grain state is unknown.")
+            elif part.get("grain_state") == "known" and grain_policy in {"preserve", "quarter-turn-allowed"} and not _vector_is_direction(part.get("grain_direction")):
                 block("NESTING_PART_GRAIN_VECTOR_INVALID", "The selected grain policy requires a non-zero part grain direction.")
 
-        if grain_policy in {"preserve", "quarter-turn-allowed"}:
+        part_has_grain = part is not None and part.get("grain_state") == "known"
+        if part_has_grain and grain_policy in {"preserve", "quarter-turn-allowed"}:
             if not any(_vector_is_direction(stock.get("grain_direction")) for stock in matching_stocks):
                 block("NESTING_STOCK_GRAIN_VECTOR_UNRESOLVED", "The selected grain policy requires a non-zero grain direction on compatible stock.")
 

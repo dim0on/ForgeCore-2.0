@@ -50,6 +50,13 @@ class RuntimeTests(unittest.TestCase):
     def test_nonverified_rule_never_promotes(self):
         p = profile()
         p["rules"][0]["evidence_status"] = "observed"
+        p["rules"][0]["transform"] = {"kind": "preserve_raw"}
+        verified = dict(p["rules"][0])
+        verified.update({"rule_id": "OTHER.VERIFIED", "source_locator": {"kind": "record_path", "path": "not-present"},
+                         "source_value_match": {"kind": "i32", "value": 9}, "target_field": "part.other",
+                         "transform": {"kind": "enum_map", "parameters": {"9": "other"}},
+                         "evidence_status": "verified"})
+        p["rules"].append(verified)
         result = execute_profile(p, self.identity, observation())
         self.assertEqual(result["mapping_status"], "no_semantics_promoted")
         self.assertEqual(result["diagnostics"][0]["code"], "rule_not_verified")

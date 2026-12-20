@@ -155,11 +155,14 @@ def hash_span(path: str, offset: int, length: int) -> str:
 
 
 def build_snapshot(source: Path, observations: dict[str, Any], snapshot_schema: dict[str, Any],
-                   observation_schema: dict[str, Any] | None = None) -> dict[str, Any]:
+                   observation_schema: dict[str, Any] | None = None,
+                   structure_schema: dict[str, Any] | None = None) -> dict[str, Any]:
     digest, size = fingerprint(source)
     if observation_schema is not None:
         validate_schema(observations, observation_schema, "observation_schema_validation_failed")
     validate_observations(observations, digest, size)
+    if structure_schema is not None:
+        validate_schema(observations["data"], structure_schema, "structure_schema_validation_failed")
     data = observations["data"]
     payloads = []
     for item in data.get("opaque_payloads", []):
@@ -209,10 +212,11 @@ def main() -> int:
     parser.add_argument("--observations", type=Path, required=True)
     parser.add_argument("--schema", type=Path, required=True)
     parser.add_argument("--observation-schema", type=Path, required=True)
+    parser.add_argument("--structure-schema", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        snapshot = build_snapshot(args.source, read_json(args.observations), read_json(args.schema), read_json(args.observation_schema))
+        snapshot = build_snapshot(args.source, read_json(args.observations), read_json(args.schema), read_json(args.observation_schema), read_json(args.structure_schema))
         args.output.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except (IntakeError, OSError) as exc:
         code = exc.code if isinstance(exc, IntakeError) else "output_write_failed"

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/bazis-adapter-observations.schema.json",
+  "title": "ForgeCore BAZIS Adapter Observation Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "observation_schema_version",
+    "adapter_id",
+    "adapter_version",
+    "source_sha256",
+    "data"
+  ],
+  "properties": {
+    "observation_schema_version": {
+      "const": "1.0"
+    },
+    "adapter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapter_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}

@@ -190,7 +190,7 @@ The plan MUST define whether a failure rejects:
 - one source entity and its dependent relations;
 - one independent assembly partition.
 
-Partial assembly is permitted only when omitted, opaque, conflicted and invalid source records are explicitly enumerated in diagnostics and coverage. A partial result MUST NOT be labeled complete.
+Partial assembly is permitted only when omitted, opaque, conflicted and invalid source records are explicitly enumerated in diagnostics and coverage. The planner MUST report snapshot record count, runtime-mapped record count, candidate count, snapshot records without runtime mapping, runtime records without entity bindings, source relationship count, mapped relationship count and unbound runtime relationship fields. A partial result MUST NOT be labeled complete.
 
 The assembler MUST preserve unknown source observations even when no FDM entity is created for them. Unknown does not mean disposable.
 

@@ -329,3 +329,9 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-NR-14 | Observation envelope bridge | `bazis-observe` emits schema-conforming raw records bound to the exact source SHA-256 and adapter version. |
 | BZ-NR-15 | Container diagnostics preservation | Structural snapshot retains section sizes, marker offset and decoded node counts without treating section offsets as source-file offsets. |
 | BZ-NR-16 | Raw binary value encoding | Blob and raw UTF-16 values are emitted as base64 with length/content hashes; no byte content is silently discarded. |
+
+| BZ-IN-16 | One-command intake | Pipeline invokes native reader, validates observations and emits a structural snapshot in one controlled run. |
+| BZ-IN-17 | Native reader non-zero exit | Pipeline rejects and retains bounded reader diagnostics; no snapshot is published. |
+| BZ-IN-18 | Native reader timeout/invalid JSON | Pipeline rejects timeout or malformed reader output. |
+| BZ-IN-19 | Source symlink path | Orchestrator must not resolve away the symlink before the snapshot builder's source-path safety check. |
+| BZ-IN-20 | Output/source collision | Pipeline rejects an output path that would overwrite the source artifact. |

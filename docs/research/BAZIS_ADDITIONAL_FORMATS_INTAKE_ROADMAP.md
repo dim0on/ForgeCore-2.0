@@ -59,20 +59,25 @@ The result model should be distinct from both:
 
 A controlled same-job comparison may use the XML as an external reference for part counts, material/thickness grouping, board usage, placement transforms/orientation, edge data and summary statistics. Differences must be classified (input mismatch, convention mismatch, unsupported feature, algorithm difference or exporter omission), not treated automatically as ForgeCore defects or XML truth. Preserve exporter omissions and unknown fields explicitly.
 
-## 5. Fasteners.config as a hardware library
+## 5. Hardware Library domain and source adapters
 
-The observed `Fasteners.config` family has a distinct outer container and should not be routed through the BZ85 reader without evidence. If a hardware-intake scenario is prioritized, define a dedicated reader and a domain boundary such as:
+The BAZIS .f3d BZ80/XML sample demonstrates a plausible hardware-definition package containing Article/FurnList/Model sections, mounting-hole data, object transforms, contour primitives and an opaque triangulation resource. This remains sample-specific structural evidence; it does not yet establish units, coordinate frames, source relationships, geometry semantics or a supported .f3d importer.
 
-- `FastenerLibrary`;
-- `FastenerGroup`;
-- `FastenerDefinition`;
-- dimensional parameters and units;
-- mounting-plane/orientation definitions;
-- hole and placement requirements;
-- resource references with preserved source identity.
+ForgeCore should define its own format-neutral [Hardware Library Contract](../architecture/HARDWARE_LIBRARY_CONTRACT.md) before implementing any vendor adapter. The domain contract separates:
 
-Do not infer that a fastener definition is a placed assembly instance. Library definitions, placement instances, drilling features and CNC operations remain separate FDM concepts. Resource paths must be treated as untrusted references; do not copy private resources or resolve arbitrary paths during parsing. The adapter should remain read-only and preserve unknown record content.
+- reusable HardwareLibrary / HardwareDefinition / HardwareVariant catalog data;
+- HardwareGeometry resources, with an explicit purpose (manufacturing, visualization, clearance or installation template);
+- MountingRequirementSet and MountingFeatureRequirement;
+- HardwareOccurrence placed in an assembly;
+- HardwareInstallation relationships to one or more host components;
+- derived design features and CAM operations, which remain separate downstream concepts.
 
+A hole requirement is not a CNC operation. A definition is not a placed occurrence. A display mesh is not manufacturing geometry. Units, coordinate frames, physical side, access direction and source relationship must be verified before fit or manufacturing use. Moving hardware may eventually require kinematic constraints and swept clearance envelopes, but angle-like source values are not sufficient to infer them.
+
+Fasteners.config remains a distinct source family with its own outer container and adapter. The observed library structure may later map to HardwareLibrary, HardwareGroup and HardwareDefinition, but must not be coupled to .f3d or the BZ85 reader without independent evidence. External resource paths are untrusted; do not resolve them implicitly. Keep the importer read-only and preserve unknown records.
+
+The initial domain contract and HWL-01..24 verification gates are documented requirements, not implemented application features or completed tests. Source-specific mapping must remain disabled until controlled fixtures and reviewed evidence establish exact meanings.
+ 
 ## 6. BRX template import and script safety
 
 BRX evidence supports a restricted import path for label templates. The importer should recognize known wrapper versions, decode Base64 payloads, parse supported FastReport XML elements and map only known declarative constructs (page geometry, text, lines, images, QR/barcode elements and supported bindings) into ForgeCore's own label model.

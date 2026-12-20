@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from snapshot_builder import IntakeError, build_snapshot
+from snapshot_builder import IntakeError, build_snapshot, build_structural_index
 from intake_pipeline import publish_snapshot, run_reader, validate_output_target
 
 
@@ -129,6 +129,37 @@ class SnapshotBuilderTests(unittest.TestCase):
         from jsonschema import Draft202012Validator
         errors = list(Draft202012Validator(structure_schema).iter_errors(self.observations["data"]))
         self.assertEqual(errors, [])
+
+    def test_structural_index_groups_raw_node_shapes_without_semantics(self):
+        records = [
+            {"locator": "/a", "raw_fields": {"node_name": "Panel", "typed_value": {"kind": "i32"}}},
+            {"locator": "/b", "raw_fields": {"node_name": "Panel", "typed_value": {"kind": "i32"}}},
+            {"locator": "/c", "raw_fields": {"node_name": "Panel", "typed_value": {"kind": "blob"}}},
+            {"locator": "/d", "raw_fields": {"node_name": "Cut", "typed_value": {"kind": "none"}}},
+        ]
+        index = build_structural_index(records)
+        self.assertEqual(index["index_version"], "1.0")
+        self.assertEqual(len(index["groups"]), 3)
+        panel_i32 = next(group for group in index["groups"]
+                         if group["node_name"] == "Panel" and group["typed_value_kind"] == "i32")
+        self.assertEqual(panel_i32["occurrence_count"], 2)
+        self.assertEqual(panel_i32["source_locators"], ["/a", "/b"])
+        self.assertEqual(panel_i32["classification_status"], "unclassified_source_structure")
+        self.assertEqual(panel_i32["semantic_mapping_status"], "not_attempted")
+
+    def test_structural_index_is_deterministic_for_same_record_order(self):
+        records = [
+            {"locator": "/z", "raw_fields": {"node_name": "Z", "typed_value": {"kind": "blob"}}},
+            {"locator": "/a", "raw_fields": {"node_name": "A", "typed_value": {"kind": "i32"}}},
+        ]
+        self.assertEqual(build_structural_index(records), build_structural_index(records))
+
+    def test_structural_index_preserves_unknown_shape_bucket(self):
+        records = [{"locator": "/unknown", "raw_fields": {}}]
+        group = build_structural_index(records)["groups"][0]
+        self.assertIsNone(group["node_name"])
+        self.assertIsNone(group["typed_value_kind"])
+        self.assertEqual(group["source_locators"], ["/unknown"])
 
     def test_builds_with_all_three_schemas(self):
         observation_schema = json.loads((ROOT / "schemas" / "bazis-adapter-observations.schema.json").read_text())

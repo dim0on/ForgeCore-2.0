@@ -123,7 +123,9 @@ The descriptor validator checks identity uniqueness, loop declarations, containm
 
 ### N0-P3 — Geometry service interface and test double
 
-Define the minimal service interface needed by N0:
+**Draft interface and scripted test double created:** `tools/fdm_contract/geometry_service.py`. It exposes exact revision/fingerprint resolution, planar-region validation with explicit tolerance, and approximation error-bound assessment. The scripted provider is marked non-production and only returns fixture-authored evidence. Tests cover missing revisions, fingerprint mismatch, tolerance mismatch, missing evidence and exceeded decision margins.
+
+The minimal service interface needed by N0 is:
 - resolve resource/revision;
 - validate region topology and planarity;
 - report representation quality/capabilities;
@@ -165,7 +167,7 @@ N0 is ready to code when all of the following are true:
 
 ## 8. Recommended next action
 
-Proceed with **N0-P3: the provider-neutral geometry service interface and deterministic test double**, then close the diagnostic contract and implement N0 as a consumer of the versioned FDM job snapshot and CGM planar-region descriptor. Keep these as shared ForgeCore contracts, not Nesting-private types.
+Proceed with **N0-P4: the shared diagnostic envelope and Nesting input/output boundary**, then implement N0 against the versioned FDM job snapshot, CGM planar-region descriptor and geometry-service interface. The scripted provider remains test-only; production geometry-provider selection still requires an ADR and evidence. Keep these as shared ForgeCore contracts, not Nesting-private types.
 
 ---
 

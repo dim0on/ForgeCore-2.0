@@ -290,3 +290,15 @@ The production part model is ready for initial runtime implementation when:
 ---
 
 This catalog is a domain contract proposal. It does not claim that current importers, CGM runtime or production geometry providers already implement these capabilities.
+
+## 13. Production Job Input Snapshot
+
+The first machine-readable job boundary is [fdm-production-job-input.schema.json](../../schemas/fdm-production-job-input.schema.json). It is a revision-pinned manifest, not a second Part Definition model and not a Nesting result.
+
+The snapshot carries a stable snapshot ID/revision and source fingerprint; a Production Job revision and default orientation/grain policy; Material Definitions separate from physical Stock Definitions; Part Definition references pinned to exact FDM profile and CGM nesting-profile resource revisions/fingerprints; Part Occurrences with positive quantities and exact definition revision references; physical stock dimensions, material/thickness and availability; and diagnostics.
+
+The snapshot references full Part Profile and CGM resources rather than embedding or duplicating their payloads. A consumer must resolve the exact referenced resource revisions and verify fingerprints before using geometry. A missing or stale resource is a blocking input condition, not a reason to fall back to a similarly named part.
+
+Material identity is separate from stock identity: multiple stock sheets may share one Material Definition, while each stock record has its own revision, dimensions and availability. Occurrence material must match its referenced Part Definition in this first profile; job-level material substitution is deferred until an explicit override contract exists.
+
+Fixture: `verification/fixtures/fdm-production-job-input/synthetic-job-001.json`. This is synthetic contract data only, not evidence of compatibility with any real BAZIS project or supplier material catalog.

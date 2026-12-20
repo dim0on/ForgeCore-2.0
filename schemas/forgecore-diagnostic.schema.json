@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/forgecore-diagnostic.schema.json",
+  "title": "ForgeCore Shared Diagnostic",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "diagnostic_id",
+    "code",
+    "domain",
+    "severity",
+    "message",
+    "blocking_actions"
+  ],
+  "properties": {
+    "diagnostic_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "domain": {
+      "enum": [
+        "import",
+        "fdm",
+        "cgm",
+        "nesting",
+        "cam",
+        "postprocessor",
+        "nc-release"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "warning",
+        "error",
+        "blocking"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject_type",
+        "subject_id"
+      ],
+      "properties": {
+        "subject_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string"
+        },
+        "source_locator": {
+          "type": "string"
+        }
+      }
+    },
+    "blocking_actions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "import-acceptance",
+          "nesting",
+          "cam-planning",
+          "simulation",
+          "nc-release"
+        ]
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resource_id",
+          "revision"
+        ],
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fingerprint": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "remediation": {
+      "type": "string"
+    },
+    "parameters": {
+      "type": "object"
+    }
+  }
+}

@@ -548,3 +548,8 @@ Every additional adapter requires: exact source identity and revision strategy; 
 ### 27.4 Priority rule
 
 The next format is selected by demonstrated production value and availability of controlled evidence, not by ease of parsing or the number of observed records. Work on these extensions must not delay or weaken current B3D/FR3D P0 acceptance gates.
+
+
+## 28. BAZIS .f3d compatibility research gate
+
+The .f3d research samples passed the observed low-level BZ85 Header/Document decoder, which supports only a candidate reuse of transport/section parsing. A separate .f3d adapter identity, source revision policy, fixture corpus, semantic profile namespace and payload decoder are required. No B3D/FR3D semantic mapping is reusable by assumption. The protocol and acceptance cases are defined in `docs/research/F3D_BZ85_COMPATIBILITY_PROTOCOL.md` and CAD Import Verification Matrix F3D-C01..C15. This is research/verification work, not implemented .f3d support; the B3D/FR3D P0 remains unchanged.

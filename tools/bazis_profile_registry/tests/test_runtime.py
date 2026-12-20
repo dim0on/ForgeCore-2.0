@@ -86,6 +86,19 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(edge["source_observation_index"], 0)
         self.assertEqual(edge["rule_id"], "PANEL.TYPE")
 
+    def test_relationship_source_order_is_preserved(self):
+        obs = relation_observation(("document/root/children/1", "document/root/children/2"))
+        obs["data"]["records"][0]["relationships"].insert(0, {
+            "relation_type": "unmapped_edge",
+            "target_locator": "document/root/children/1",
+            "raw_value": 99
+        })
+        result = execute_profile(relation_profile(), self.identity, obs)
+        edges = result["records"][0]["relationships"]["part.children"]
+        self.assertEqual([edge["source_observation_index"] for edge in edges], [1, 2])
+        self.assertEqual([edge["target_locator"] for edge in edges],
+                         ["document/root/children/1", "document/root/children/2"])
+
     def test_relationship_dangling_target_rejected(self):
         obs = relation_observation()
         obs["data"]["records"] = obs["data"]["records"][:1]

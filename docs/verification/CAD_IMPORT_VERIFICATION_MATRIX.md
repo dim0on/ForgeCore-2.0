@@ -325,3 +325,7 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-NR-11 | Embedded BZ85 section | Decode only when marker and ZLIB payload validate. |
 | BZ-NR-12 | Resource limits | Enforce file, section, string, blob, node-count and recursion-depth limits. |
 | BZ-NR-13 | Node offsets | Label offsets as decoded-section-relative; never expose them as original-file offsets. |
+
+| BZ-NR-14 | Observation envelope bridge | `bazis-observe` emits schema-conforming raw records bound to the exact source SHA-256 and adapter version. |
+| BZ-NR-15 | Container diagnostics preservation | Structural snapshot retains section sizes, marker offset and decoded node counts without treating section offsets as source-file offsets. |
+| BZ-NR-16 | Raw binary value encoding | Blob and raw UTF-16 values are emitted as base64 with length/content hashes; no byte content is silently discarded. |

@@ -1,0 +1,750 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/fdm-production-part.schema.json",
+  "title": "ForgeCore FDM Production Part Profile",
+  "description": "Canonical manufacturing-oriented Part Definition profile. Geometry payloads remain in CGM and are referenced by immutable resource IDs and revisions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_version",
+    "part_definition",
+    "geometry_sets",
+    "physical_faces",
+    "boundary_assignments",
+    "manufacturing_features",
+    "manufacturing_operations",
+    "provenance",
+    "diagnostics"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "catalog_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "part_definition": {
+      "$ref": "#/$defs/partDefinition"
+    },
+    "geometry_sets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/geometrySet"
+      }
+    },
+    "physical_faces": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/physicalFace"
+      }
+    },
+    "boundary_assignments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/boundaryAssignment"
+      }
+    },
+    "manufacturing_features": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    },
+    "manufacturing_operations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operation"
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "dimension"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "enum": [
+            "length",
+            "angle",
+            "mass",
+            "time",
+            "area",
+            "volume",
+            "dimensionless"
+          ]
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "vector2": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "vector3": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "geometryRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_id",
+        "revision",
+        "role",
+        "confidence"
+      ],
+      "properties": {
+        "resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinate_frame_id": {
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "verified",
+            "observed",
+            "inferred",
+            "opaque",
+            "invalid"
+          ]
+        },
+        "source_locator": {
+          "type": "string"
+        }
+      }
+    },
+    "partDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity_id",
+        "revision",
+        "display_name",
+        "identity_state"
+      ],
+      "properties": {
+        "entity_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/id"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "identity_state": {
+          "enum": [
+            "resolved",
+            "provisional",
+            "ambiguous"
+          ]
+        },
+        "material_id": {
+          "type": "string"
+        },
+        "material_source_identity": {
+          "type": "string"
+        },
+        "nominal_dimensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "length": {
+              "$ref": "#/$defs/quantity"
+            },
+            "width": {
+              "$ref": "#/$defs/quantity"
+            },
+            "thickness": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "actual_bounds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "geometry_revision",
+            "coordinate_frame_id",
+            "calculation_method",
+            "min",
+            "max"
+          ],
+          "properties": {
+            "geometry_revision": {
+              "$ref": "#/$defs/id"
+            },
+            "coordinate_frame_id": {
+              "$ref": "#/$defs/id"
+            },
+            "calculation_method": {
+              "type": "string"
+            },
+            "min": {
+              "$ref": "#/$defs/vector3"
+            },
+            "max": {
+              "$ref": "#/$defs/vector3"
+            }
+          }
+        },
+        "manufacturing_envelope": {
+          "$ref": "#/$defs/geometryRef"
+        },
+        "grain_direction": {
+          "$ref": "#/$defs/vector2"
+        },
+        "source_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source_format": {
+              "type": "string"
+            },
+            "source_document_id": {
+              "type": "string"
+            },
+            "source_part_locator": {
+              "type": "string"
+            },
+            "source_fingerprint": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "geometrySet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "geometry_set_id",
+        "role",
+        "resources"
+      ],
+      "properties": {
+        "geometry_set_id": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "enum": [
+            "primary-shape",
+            "manufacturing-blank",
+            "nesting-profile",
+            "face-profile",
+            "feature-geometry",
+            "auxiliary",
+            "opaque-source"
+          ]
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/geometryRef"
+          }
+        }
+      }
+    },
+    "finishLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer_id",
+        "layer_order",
+        "identity_state"
+      ],
+      "properties": {
+        "layer_id": {
+          "$ref": "#/$defs/id"
+        },
+        "material_id": {
+          "type": "string"
+        },
+        "source_material_name": {
+          "type": "string"
+        },
+        "layer_order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "thickness": {
+          "$ref": "#/$defs/quantity"
+        },
+        "identity_state": {
+          "enum": [
+            "resolved",
+            "provisional",
+            "unknown"
+          ]
+        },
+        "treatment": {
+          "type": "string"
+        }
+      }
+    },
+    "physicalFace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side",
+        "state",
+        "finish_stack",
+        "features"
+      ],
+      "properties": {
+        "side": {
+          "enum": [
+            "face-a",
+            "face-b"
+          ]
+        },
+        "state": {
+          "enum": [
+            "known",
+            "unknown",
+            "equivalent",
+            "asymmetric"
+          ]
+        },
+        "surface_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/geometryRef"
+          }
+        },
+        "local_frame_id": {
+          "type": "string"
+        },
+        "normal": {
+          "$ref": "#/$defs/vector3"
+        },
+        "grain_direction": {
+          "$ref": "#/$defs/vector2"
+        },
+        "finish_stack": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finishLayer"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "source_side_token": {
+          "type": "string"
+        },
+        "mapping_confidence": {
+          "enum": [
+            "verified",
+            "observed",
+            "inferred",
+            "opaque",
+            "invalid"
+          ]
+        }
+      }
+    },
+    "edgeTreatment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "treatment_id",
+        "layer_order"
+      ],
+      "properties": {
+        "treatment_id": {
+          "$ref": "#/$defs/id"
+        },
+        "material_id": {
+          "type": "string"
+        },
+        "source_material_name": {
+          "type": "string"
+        },
+        "thickness": {
+          "$ref": "#/$defs/quantity"
+        },
+        "width": {
+          "$ref": "#/$defs/quantity"
+        },
+        "overhang": {
+          "$ref": "#/$defs/quantity"
+        },
+        "allowance": {
+          "$ref": "#/$defs/quantity"
+        },
+        "layer_order": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "boundaryAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loop_id",
+        "loop_role",
+        "geometry",
+        "edge_segments"
+      ],
+      "properties": {
+        "loop_id": {
+          "$ref": "#/$defs/id"
+        },
+        "loop_role": {
+          "enum": [
+            "outer",
+            "inner",
+            "edge-open-cutout",
+            "unknown"
+          ]
+        },
+        "geometry": {
+          "$ref": "#/$defs/geometryRef"
+        },
+        "edge_segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "segment_id",
+              "geometry",
+              "treatments"
+            ],
+            "properties": {
+              "segment_id": {
+                "$ref": "#/$defs/id"
+              },
+              "geometry": {
+                "$ref": "#/$defs/geometryRef"
+              },
+              "curve_parameter_range": {
+                "$ref": "#/$defs/vector2"
+              },
+              "source_edge_slot": {
+                "type": "string"
+              },
+              "treatments": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/edgeTreatment"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "feature_id",
+        "family",
+        "status",
+        "geometry_refs",
+        "source_confidence"
+      ],
+      "properties": {
+        "feature_id": {
+          "$ref": "#/$defs/id"
+        },
+        "family": {
+          "enum": [
+            "hole",
+            "slot",
+            "groove",
+            "pocket",
+            "cutout",
+            "profile",
+            "relief",
+            "chamfer",
+            "fillet",
+            "edge-treatment",
+            "machining-allowance",
+            "thread-insert-preparation",
+            "other"
+          ]
+        },
+        "status": {
+          "enum": [
+            "authored",
+            "imported-explicit",
+            "recognized",
+            "inferred",
+            "ambiguous",
+            "opaque",
+            "invalid"
+          ]
+        },
+        "geometry_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/geometryRef"
+          }
+        },
+        "physical_side": {
+          "enum": [
+            "face-a",
+            "face-b",
+            "unknown",
+            "not-applicable"
+          ]
+        },
+        "depth": {
+          "$ref": "#/$defs/quantity"
+        },
+        "axis_direction": {
+          "$ref": "#/$defs/vector3"
+        },
+        "entry_side": {
+          "enum": [
+            "face-a",
+            "face-b",
+            "unknown",
+            "not-applicable"
+          ]
+        },
+        "through_blind_state": {
+          "enum": [
+            "through",
+            "blind",
+            "open",
+            "unknown"
+          ]
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "source_confidence": {
+          "enum": [
+            "verified",
+            "observed",
+            "inferred",
+            "opaque",
+            "invalid"
+          ]
+        },
+        "source_locator": {
+          "type": "string"
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "family",
+        "status",
+        "target_feature_ids",
+        "origin"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "family": {
+          "enum": [
+            "drilling",
+            "boring",
+            "pocket-milling",
+            "contour-milling",
+            "face-profiling",
+            "engraving",
+            "sawing",
+            "edge-trimming",
+            "finishing",
+            "other"
+          ]
+        },
+        "status": {
+          "enum": [
+            "source-intent",
+            "authored",
+            "planned",
+            "validated",
+            "blocked",
+            "opaque"
+          ]
+        },
+        "target_feature_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "target_geometry_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/geometryRef"
+          }
+        },
+        "physical_side": {
+          "enum": [
+            "face-a",
+            "face-b",
+            "unknown",
+            "not-applicable"
+          ]
+        },
+        "setup_reference_id": {
+          "type": "string"
+        },
+        "tool_requirement": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "origin": {
+          "enum": [
+            "imported",
+            "user-authored",
+            "generated",
+            "inferred"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter_id",
+        "adapter_version",
+        "source_fingerprint",
+        "mapping_profile_id",
+        "mapping_profile_revision"
+      ],
+      "properties": {
+        "source_format": {
+          "type": "string"
+        },
+        "adapter_id": {
+          "type": "string"
+        },
+        "adapter_version": {
+          "type": "string"
+        },
+        "source_fingerprint": {
+          "type": "string"
+        },
+        "mapping_profile_id": {
+          "type": "string"
+        },
+        "mapping_profile_revision": {
+          "type": "string"
+        },
+        "imported_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_locators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error",
+            "blocking"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        },
+        "source_locator": {
+          "type": "string"
+        },
+        "details": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

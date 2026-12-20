@@ -359,3 +359,15 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-MP-36 | Passed fixture without evidence references | Catalog schema rejects a fixture marked `passed` when `evidence_refs` is empty. |
 | BZ-MP-37 | Profile evidence not cited by fixture catalog | Active profile is rejected unless the corresponding passed fixture explicitly cites the same evidence ID in its catalog entry. |
 | BZ-MP-38 | Evidence reference belongs to profile fixture set | Verified rule fixture-run evidence must reference a fixture included in the exact profile fixture set. |
+
+
+## 23. BAZIS structural index
+
+| ID | Scenario | Required result |
+|---|---|---|
+| BZ-IN-23 | Repeated decoded node shapes | Structural index groups only raw node name and typed-value kind, retaining every source locator and occurrence count. |
+| BZ-IN-24 | Unknown node shape | Missing node name/value kind remains an explicit null bucket; no inferred object class is assigned. |
+| BZ-IN-25 | Structural classification boundary | Every group remains `unclassified_source_structure` with semantic mapping `not_attempted`; no FDM entity or manufacturing meaning is emitted. |
+| BZ-IN-26 | Deterministic structural index | Identical ordered observations produce an identical structural index. |
+
+These checks validate a navigation aid over decoded observations. They do not establish BAZIS object classes, field semantics, record relationships, or manufacturing compatibility.

@@ -501,3 +501,12 @@ Every group is labelled `unclassified_source_structure`; semantic mapping remain
 The index is a derived view only. Original records, raw fields, typed values, hierarchy and source locators remain authoritative. It does not replace the observation envelope or the structural snapshot and does not change profile eligibility. A future Mapping Profile may cite specific locators as evidence, but must independently establish the exact source identity, field interpretation and manufacturing semantics through controlled fixtures.
 
 The structural index is not a semantic classifier, not an object graph, and not proof of panel, edge banding, face covering, hole, groove or machining-operation identity.
+
+
+## 27. BAZIS .f3d adapter boundary
+
+Two research .f3d samples were reported to pass the existing low-level BZ85 Header/Document parsing algorithm. This supports a candidate reuse of the container/section decoder only. The existing `bazis-native-reader` crate and `bazis-observe` identity remain the B3D/FR3D path; a future .f3d intake MUST declare a distinct adapter ID/version, source identity/revision policy, fixture set and semantic profile namespace.
+
+The observed .f3d tree contains raw regions named `Estimate`, `FurnList`, `Model` and `ModelParams`; observed object type values 1001 and 2004; and binary payloads under names including `TriData`, `Edges` and `Contour`. These names and values are observations only. They MUST NOT be promoted to stable object classes, FDM entities, geometry, material associations or manufacturing operations without independent controlled evidence.
+
+The .f3d path must pass the container, structural observation, payload-boundary, geometry-validation and semantic-mapping gates in `docs/research/F3D_BZ85_COMPATIBILITY_PROTOCOL.md`. A successful low-level parse is not sufficient for geometry, nesting, CAM or NC eligibility. The current B3D/FR3D P0 path is unchanged.

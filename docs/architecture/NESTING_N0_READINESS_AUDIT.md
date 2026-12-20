@@ -141,7 +141,9 @@ Material overrides remain deferred; thickness, orientation, face/grain policy an
 
 ### N0-P5 — Implement N0 validator
 
-Only after P1–P4, implement the eligibility validator as a consumer of FDM and CGM contracts. It must not parse BAZIS directly, create canonical geometry, choose a geometry provider, or perform automatic healing.
+**Initial N0 implementation created:** `tools/fdm_contract/nesting_n0.py` consumes the revision-pinned job snapshot, CGM descriptor and geometry-service interface. It checks part/material/stock references and thickness, orientation/grain/physical-face policy, exact CGM resource fingerprints, descriptor declarations, provider topology/planarity result and approximation error budget. It emits the versioned per-occurrence eligibility report. The initial profile rejects free-angle rotation and never performs packing, placement or geometry repair. Tests use only the scripted non-production provider.
+
+The module must not parse BAZIS directly, create canonical geometry, select a production geometry provider, or perform automatic healing.
 
 ## 6. Explicit non-goals for this increment
 
@@ -157,7 +159,7 @@ Do not:
 
 ## 7. Acceptance criteria for declaring N0 implementation-ready
 
-N0 is ready to code when all of the following are true:
+N0's first reference implementation is now present, but it is not production-ready until all of the following are true:
 
 1. The FDM type catalog identifies the canonical part, occurrence, material/stock and manufacturing-profile concepts.
 2. A read-only runtime API resolves these types and their relations against an immutable snapshot.

@@ -335,3 +335,6 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-IN-18 | Native reader timeout/invalid JSON | Pipeline rejects timeout or malformed reader output. |
 | BZ-IN-19 | Source symlink path | Orchestrator must not resolve away the symlink before the snapshot builder's source-path safety check. |
 | BZ-IN-20 | Output/source collision | Pipeline rejects an output path that would overwrite the source artifact. |
+
+| BZ-IN-21 | Atomic snapshot publication | Output is fully serialized and flushed to a same-directory temporary file before atomic replacement; no partial JSON is published. |
+| BZ-IN-22 | Temporary-file cleanup | Failed publication removes the temporary artifact and leaves the previous snapshot intact. |

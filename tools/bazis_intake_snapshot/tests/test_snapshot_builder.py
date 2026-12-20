@@ -132,18 +132,18 @@ class SnapshotBuilderTests(unittest.TestCase):
 
     def test_structural_index_groups_raw_node_shapes_without_semantics(self):
         records = [
-            {"locator": "/a", "raw_fields": {"node_name": "Panel", "typed_value": {"kind": "i32"}}},
-            {"locator": "/b", "raw_fields": {"node_name": "Panel", "typed_value": {"kind": "i32"}}},
-            {"locator": "/c", "raw_fields": {"node_name": "Panel", "typed_value": {"kind": "blob"}}},
-            {"locator": "/d", "raw_fields": {"node_name": "Cut", "typed_value": {"kind": "none"}}},
+            {"locator": "/root/a", "parent_locator": "/root", "raw_fields": {"node_name": "Panel", "typed_value": {"kind": "i32"}}},
+            {"locator": "/root/b", "parent_locator": "/root", "raw_fields": {"node_name": "Panel", "typed_value": {"kind": "i32"}}},
+            {"locator": "/other/c", "parent_locator": "/other", "raw_fields": {"node_name": "Panel", "typed_value": {"kind": "blob"}}},
+            {"locator": "/root/d", "parent_locator": "/root", "raw_fields": {"node_name": "Cut", "typed_value": {"kind": "none"}}},
         ]
         index = build_structural_index(records)
-        self.assertEqual(index["index_version"], "1.0")
+        self.assertEqual(index["index_version"], "1.1")
         self.assertEqual(len(index["groups"]), 3)
         panel_i32 = next(group for group in index["groups"]
                          if group["node_name"] == "Panel" and group["typed_value_kind"] == "i32")
         self.assertEqual(panel_i32["occurrence_count"], 2)
-        self.assertEqual(panel_i32["source_locators"], ["/a", "/b"])
+        self.assertEqual(panel_i32["source_locators"], ["/root/a", "/root/b"])
         self.assertEqual(panel_i32["classification_status"], "unclassified_source_structure")
         self.assertEqual(panel_i32["semantic_mapping_status"], "not_attempted")
 

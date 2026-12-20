@@ -136,6 +136,47 @@
       "mapping_rule_id",
       "confidence",
       "diagnostics"
+    ],
+    "production_job": [
+      "job_id",
+      "job_revision",
+      "snapshot_id",
+      "snapshot_revision",
+      "job_state",
+      "orientation_policy",
+      "grain_policy",
+      "geometry_error_budget"
+    ],
+    "part_occurrence": [
+      "occurrence_id",
+      "part_definition_id",
+      "part_revision",
+      "quantity",
+      "material_id",
+      "orientation_policy",
+      "grain_policy",
+      "face_up_policy"
+    ],
+    "material": [
+      "material_id",
+      "material_revision",
+      "material_class",
+      "nominal_thickness",
+      "grain_direction",
+      "texture_direction"
+    ],
+    "stock": [
+      "stock_id",
+      "stock_revision",
+      "material_id",
+      "thickness",
+      "length",
+      "width",
+      "available_quantity",
+      "face_state",
+      "face_mapping_state",
+      "grain_direction",
+      "usable_boundary_resource"
     ]
   },
   "relation_types": [
@@ -307,6 +348,10 @@
     "Manufacturing Features are distinct from Manufacturing Operations and CAM Toolpaths.",
     "Unknown or opaque source semantics never authorize manufacturing execution.",
     "Every derived value identifies source geometry revision, frame, units and derivation method.",
-    "Topology changes explicitly remap or invalidate semantic references; no ordinal or nearest-neighbor rebinding."
+    "Topology changes explicitly remap or invalidate semantic references; no ordinal or nearest-neighbor rebinding.",
+    "Every Part Occurrence resolves an exact Part Definition revision; no name-based or latest-revision fallback is permitted.",
+    "Material Definition identity is distinct from physical Stock Definition identity and availability.",
+    "A Nesting input snapshot pins exact FDM/CGM resource revisions and content fingerprints.",
+    "Blocking input diagnostics and unresolved stock/part face or grain semantics prevent N0 eligibility."
   ]
 }

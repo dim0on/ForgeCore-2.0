@@ -256,3 +256,13 @@ CGM is ready for implementation when the FDM/CGM ownership boundary is agreed; c
 ## Decision summary
 
 CGM is the ForgeCore-owned, immutable, kernel-independent geometry contract. It separates geometric representation, topology, semantic confidence, representation quality, manufacturing validity and provider implementation. The first conformance profile is deliberately focused on planar panel geometry while preserving unsupported source data and an extension path to broader CAD geometry.
+
+## 15. CGM-Panel-2D executable resource descriptor
+
+The machine-readable descriptor baseline is [cgm-panel-2d-resource.schema.json](../../schemas/cgm-panel-2d-resource.schema.json). It identifies an immutable planar-region revision, an externally stored canonical geometry payload with a content fingerprint, explicit units and right-handed planar frame, plane/planarity tolerance, ordered outer/inner loop topology, representation quality, semantic confidence, provenance and diagnostics.
+
+The descriptor is metadata about a canonical geometry resource; it is not the geometry payload and is not a substitute for geometry-service predicates. JSON Schema and the profile validator check structural declarations only. Actual closure, self-intersection, containment, planarity, curve validity, distances and clearances must be established by a geometry provider against the referenced payload and declared tolerances.
+
+An outer or inner loop is composed of ordered segment references. The descriptor preserves analytic curve-kind declarations (line, circular/elliptic arc, NURBS, composite) and orientation; it does not flatten geometry into a bounding box or an unverified polyline. Bounded approximation requires an explicit maximum deviation. Opaque or invalid representations cannot claim validated planar topology.
+
+Synthetic contract fixture: `verification/fixtures/cgm-panel-2d/valid-region-with-hole.json`. It validates descriptor shape and declared references only; it is not a geometric proof or a production provider result.

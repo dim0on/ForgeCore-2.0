@@ -446,7 +446,7 @@ These cases validate planner integrity only. They do not establish any real BAZI
 | BZ-FDM-27 | Unmapped runtime relationship field | Planner reports the field and edge count as unbound; it does not silently discard the coverage gap. |
 
 
-## 26. BAZIS .f3d BZ85 compatibility and payload gates
+## 26. BAZIS .f3d BZ85/tree subfamily compatibility and payload gates
 
 | ID | Scenario | Required result |
 |---|---|---|
@@ -466,4 +466,27 @@ These cases validate planner integrity only. They do not establish any real BAZI
 | F3D-C14 | Reference geometry comparison | Decoded geometry matches an independently exported/measured reference within declared tolerance and representation limits. |
 | F3D-C15 | Resource limits | File, section, blob, node and recursion limits are enforced without partial publication. |
 
-These cases are planned gates, not completed tests. The two research samples establish only that the existing low-level BZ85 algorithm parsed their container sections; they do not establish geometry or semantic compatibility.
+These cases are planned gates, not completed tests. The two research samples establish only that the existing low-level BZ85 algorithm parsed their container sections; they do not establish geometry or semantic compatibility. They apply only to the observed BZ85/tree candidate and do not cover the separate BZ80/XML candidate.
+
+
+## 27. BAZIS .f3d BZ80/ZLIB/XML variant gates
+
+| ID | Scenario | Required result |
+|---|---|---|
+| F3D-BZ80-01 | BZ80 signature dispatch | Select only the BZ80/XML candidate reader; never route to the BZ85 Header/Document parser. |
+| F3D-BZ80-02 | ZLIB stream boundary | Require a complete stream and reject trailing bytes. |
+| F3D-BZ80-03 | Truncated/corrupt ZLIB | Reject with a bounded diagnostic; publish no partial observation. |
+| F3D-BZ80-04 | XML BOM, encoding and root | Decode only supported encoding and validate the Document root. |
+| F3D-BZ80-05 | XML malformed/oversized input | Reject malformed XML and enforce decompressed-size and parser resource limits. |
+| F3D-BZ80-06 | Version fields | Preserve major/minor values; do not infer a BAZIS build or compatibility range from them alone. |
+| F3D-BZ80-07 | Article rotation list | Preserve source order and IDs; do not infer ownership or rotation semantics. |
+| F3D-BZ80-08 | FurnList hole records | Preserve position, direction vector, radius, depth and raw drill mode with source locators. |
+| F3D-BZ80-09 | Model hole differential | Compare Model/Hole and FurnList/Holes values; do not create an explicit relationship from coordinate equality alone. |
+| F3D-BZ80-10 | Model transforms | Preserve all transform components and establish order, units, frame and handedness using controlled variants. |
+| F3D-BZ80-11 | Contour primitives | Preserve L/A/C fields and sequence; validate closure, direction and geometry against an independent reference. |
+| F3D-BZ80-12 | Nested Boolean objects | Preserve nesting and order; do not evaluate or flatten Boolean geometry without a validated rule. |
+| F3D-BZ80-13 | TriData payload | Preserve exact bounded bytes, length and hash; keep opaque until a payload-specific decoder is independently verified. |
+| F3D-BZ80-14 | Missing/unknown fields | Preserve unknown fields and distinguish absent, empty and explicit values. |
+| F3D-BZ80-15 | Cross-variant isolation | BZ80/XML fixtures and BZ85/tree fixtures use distinct adapter identities, schemas where necessary and compatibility profiles. |
+
+These cases are planned gates, not completed tests. The single supplied sample establishes a distinct BZ80/XML candidate and sample-specific structure only; it does not establish a general .f3d schema, geometry decoder or hardware semantic compatibility.

@@ -433,3 +433,10 @@ The BAZIS Mapping Profile schema, registry-selection contract and reference load
 The loader validates profile artifacts and exact source compatibility; it does not detect a BAZIS build from source bytes, decode B3D/FR3D, execute mapping rules or certify semantic fidelity. Those responsibilities remain separate adapter and verification stages. Until source probing and fixture-backed capability gates are implemented, the checked-in template cannot be selected and BAZIS semantic import remains unsupported/unverified as appropriate to the import result.
 
 The profile loader also validates the machine-readable BAZIS fixture catalog at `verification/fixtures/bazis-fixtures.catalog.json`. A catalog entry in `planned` or `unverified` state cannot satisfy an active profile's fixture gate. Catalog status is recorded evidence metadata; it is not independently verified by the loader, and the fixture execution harness remains a separate implementation task.
+
+
+## 22. BAZIS source probe boundary
+
+The read-only reference probe is implemented under `tools/bazis_source_probe/`. It records a SHA-256 fingerprint, byte size, extension, bounded header sample and (for XML candidates) a lexical root-name candidate. It rejects non-regular/symlink paths and reports if basic file identity changes during hashing.
+
+The probe does not decode B3D/FR3D, establish a BAZIS build, identify a native format revision, or authorize Mapping Profile selection. Extension and XML-root observations are candidate hints only. Source identity fields remain explicitly unresolved until a version detector is backed by controlled fixtures or the operator supplies auditable source metadata. A completed fingerprint is not a successful semantic import.

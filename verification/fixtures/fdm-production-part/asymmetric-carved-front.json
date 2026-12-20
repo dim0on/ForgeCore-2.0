@@ -38,7 +38,8 @@
         720,
         396,
         19
-      ]
+      ],
+      "unit": "mm"
     },
     "manufacturing_envelope": {
       "resource_id": "geom:blank-envelope",

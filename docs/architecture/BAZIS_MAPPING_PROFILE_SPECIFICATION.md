@@ -456,3 +456,18 @@ The current registry contains only a template. Therefore the expected runtime re
 The fixture catalog is machine-readable and schema-validated. Its entries remain `unverified`; a fixture ID existing in the catalog is not proof of a PASS. The loader checks catalog membership and recorded status, but it does not independently execute fixtures or prove that a fixture run supports a claimed mapping. Only rules with `evidence_status=verified` may perform a semantic promotion transform; `observed`, `inferred`, `opaque`, `unsupported`, `conflicting` and `invalid` rules are restricted to raw/opaque preservation.
 
 The registry loader additionally requires an exact non-empty product/module and the path-specific revision discriminator (format revision for native B3D/FR3D, API revision for Script API, exporter revision for production XML) before an active/deprecated profile can be accepted. Every fixture in an active/deprecated profile must match its source path, and fixture-run evidence cited by a verified rule must belong to that profile's declared fixture set. These are registry integrity gates, not semantic proof. The catalog still requires independently reviewed fixture-run records and capability-to-fixture coverage before any real profile can be activated. Passing the loader is necessary, never sufficient, evidence for manufacturing release.
+
+
+## 20. Fixture evidence linkage and catalog promotion
+
+A fixture's `passed` catalog status is a reviewed registry decision, not a result inferred from the existence of a fixture ID or from a successful local runner invocation.
+
+The catalog schema requires at least one evidence reference for every fixture marked `passed`. For an active profile, each verified rule's `fixture_run` evidence must satisfy all of the following:
+
+1. the referenced fixture exists and is marked `passed`;
+2. the fixture belongs to the profile's exact fixture set and source path;
+3. the profile evidence ID is explicitly listed in that fixture catalog entry's `evidence_refs`.
+
+The fixture runner continues to emit run records without changing the catalog. A reviewer must independently inspect the fixture manifest, source fingerprint, adapter identity/version, observations, assertion results and limitations before recording evidence and promoting the catalog entry. This cross-reference is a consistency gate; it does not cryptographically attest to reviewer identity, prove parser correctness or turn a synthetic fixture into real-version compatibility evidence.
+
+Public repository fixtures must not contain private production projects, source bytes or identifying production metadata. Where source material is confidential, preserve it outside the repository and use an approved, non-reversible evidence reference under the project's data-handling policy. A source hash alone is not proof of semantic correctness.

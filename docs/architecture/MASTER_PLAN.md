@@ -238,7 +238,7 @@ Deliverables:
 - native normalized project/package prototype;
 - first narrow BAZIS and Rhino intake paths based on confirmed source mechanisms;
 - source-to-normalized mapping and fidelity reports;
-- versioned BAZIS Mapping Profile registry with exact build/path matching, evidence-bearing rules and fail-closed behavior;\n- reference profile loader with JSON Schema validation, semantic checks, deterministic exact-match resolution and regression tests;\n- machine-readable BAZIS fixture catalog with explicit unverified/pass states and profile activation gates;\n- conservative read-only BAZIS source probe with content fingerprinting and unresolved identity by default;\n- parser-agnostic fixture runner with schema-validated catalogs/manifests, JSON Pointer assertions and provenance-rich run records;
+- versioned BAZIS Mapping Profile registry with exact build/path matching, evidence-bearing rules and fail-closed behavior;\n- reference profile loader with JSON Schema validation, semantic checks, deterministic exact-match resolution and regression tests;\n- machine-readable BAZIS fixture catalog with explicit unverified/pass states and profile activation gates;\n- conservative read-only BAZIS source probe with content fingerprinting and unresolved identity by default;\n- parser-agnostic fixture runner with schema-validated catalogs/manifests/adapter observation envelopes/run records, JSON Pointer assertions and source-fingerprint-bound provenance;
 - controlled native/API/XML differential fixtures for face, edge, machining and coordinate semantics;
 - synthetic/anonymized regression fixtures.
 
@@ -487,3 +487,5 @@ The BAZIS source probe is an intake preflight only. It must not be used to claim
 The fixture runner is an evidence comparison tool, not a BAZIS parser. A PASS only records agreement between adapter observations and manifest assertions; catalog promotion requires independent review and is not automated.
 
 Fixture-runner implementation includes dedicated Draft 2020-12 schemas for fixture manifests and run records. Runner PASS is a comparison outcome only; it is not evidence that the underlying adapter is correct or that BAZIS semantics are validated.
+
+Adapter observation envelopes must identify the exact adapter ID/version and source SHA-256. The runner independently fingerprints the source and rejects any provenance mismatch before evaluating semantic assertions.

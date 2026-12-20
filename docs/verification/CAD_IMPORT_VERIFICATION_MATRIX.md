@@ -253,3 +253,16 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 
 | BZ-MP-30 | Fixture catalog integrity | Every profile fixture reference resolves to exactly one catalog entry; unknown and duplicate IDs are rejected. |
 | BZ-MP-31 | Fixture result gate | Active/deprecated profiles require passed fixture results; verified rules require fixture-run evidence referencing passed catalog entries. |
+
+## 17. BAZIS source probe tests
+
+| ID | Scenario | Required assertions |
+|---|---|---|
+| BZ-SP-01 | Native extension hint | A `.b3d` extension produces only a native-B3D candidate; vendor/build/revision remain unresolved. |
+| BZ-SP-02 | XML lexical root | XML root name is reported as a candidate without claiming well-formedness or BAZIS version. |
+| BZ-SP-03 | Unknown extension | Unknown extensions remain unknown even if header bytes look suggestive. |
+| BZ-SP-04 | Symlink source | Symlink paths are rejected. |
+| BZ-SP-05 | Missing/unreadable source | A structured diagnostic is returned; no profile is selected. |
+| BZ-SP-06 | File changes during probe | Changed size, mtime or inode during fingerprinting rejects the probe. |
+| BZ-SP-07 | Deterministic fingerprint | Repeated probes of an unchanged file return identical SHA-256 and size. |
+| BZ-SP-08 | Source immutability | Probe leaves source bytes and metadata unchanged. |

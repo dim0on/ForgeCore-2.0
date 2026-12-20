@@ -8,6 +8,7 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::Path;
+use sha2::{Digest, Sha256};
 
 const SIGNATURE: &[u8; 4] = b"BZ85";
 const SECTION_MARKER: &[u8; 5] = &[1, 0, 0, 255, 1];
@@ -57,6 +58,7 @@ pub struct Report {
     pub format_candidate: String,
     pub file_name: String,
     pub file_bytes: usize,
+    pub source_sha256: String,
     pub header: Section,
     pub document: Section,
     pub compressed_document_bytes: usize,
@@ -264,6 +266,7 @@ pub fn parse_bytes(bytes: &[u8], file_name: impl Into<String>) -> Result<Report,
         format_candidate: "bazis_bz85_container".into(),
         file_name: file_name.into(),
         file_bytes: bytes.len(),
+        source_sha256: format!("{:x}", Sha256::digest(bytes)),
         header,
         document,
         compressed_document_bytes: compressed.len(),

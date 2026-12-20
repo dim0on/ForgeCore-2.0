@@ -137,11 +137,16 @@ class SnapshotBuilderTests(unittest.TestCase):
             {"locator": "/other/c", "parent_locator": "/other", "raw_fields": {"node_name": "Panel", "typed_value": {"kind": "blob"}}},
             {"locator": "/root/d", "parent_locator": "/root", "raw_fields": {"node_name": "Cut", "typed_value": {"kind": "none"}}},
         ]
+        records.extend([
+            {"locator": "/root", "raw_fields": {"node_name": "Root"}},
+            {"locator": "/other", "raw_fields": {"node_name": "Other"}},
+        ])
         index = build_structural_index(records)
         self.assertEqual(index["index_version"], "1.1")
-        self.assertEqual(len(index["groups"]), 3)
+        self.assertEqual(len(index["groups"]), 5)
         panel_i32 = next(group for group in index["groups"]
-                         if group["node_name"] == "Panel" and group["typed_value_kind"] == "i32")
+                         if group["parent_node_name"] == "Root" and group["node_name"] == "Panel"
+                         and group["typed_value_kind"] == "i32")
         self.assertEqual(panel_i32["occurrence_count"], 2)
         self.assertEqual(panel_i32["source_locators"], ["/root/a", "/root/b"])
         self.assertEqual(panel_i32["classification_status"], "unclassified_source_structure")

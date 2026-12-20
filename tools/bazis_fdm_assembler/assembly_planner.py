@@ -159,6 +159,9 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
                     raise AssemblyError(f"{locator}: malformed relationship edge")
                 if edge.get("relation_type") != declaration["relation_type"]:
                     raise AssemblyError(f"{locator}: runtime relation type does not match assembly declaration")
+                source_index = edge.get("source_observation_index")
+                if not isinstance(source_index, int) or isinstance(source_index, bool) or source_index < 0:
+                    raise AssemblyError(f"{locator}: relationship edge has invalid source observation index")
                 target = candidate_by_locator.get(edge["target_locator"])
                 if target is None:
                     raise AssemblyError(f"{locator}: relationship target {edge['target_locator']!r} has no explicit entity binding")

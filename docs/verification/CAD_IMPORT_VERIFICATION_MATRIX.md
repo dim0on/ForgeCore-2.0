@@ -371,3 +371,20 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-IN-26 | Deterministic structural index | Identical ordered observations produce an identical structural index. |
 
 These checks validate a navigation aid over decoded observations. They do not establish BAZIS object classes, field semantics, record relationships, or manufacturing compatibility.
+
+
+## 24. BAZIS Mapping Profile Runtime
+
+| ID | Scenario | Required result |
+|---|---|---|
+| BZ-MP-39 | Exact source identity at runtime | Runtime rejects a source product/build/path/revision that does not exactly resolve to the selected active profile. |
+| BZ-MP-40 | Adapter identity/version mismatch | Runtime rejects observations produced by an adapter ID or version different from the profile declaration. |
+| BZ-MP-41 | Source fingerprint mismatch | Runtime rejects an observation whose source SHA-256 differs from the independently supplied source fingerprint. |
+| BZ-MP-42 | Exact locator/type/value match | A verified rule applies only to the exact locator, typed-value kind and declared source value; no descendant or heuristic matching occurs. |
+| BZ-MP-43 | Non-verified rule | Observed, inferred, opaque, unsupported, conflicting or invalid rules never promote FDM semantics. |
+| BZ-MP-44 | Unsupported transform | Coordinate, relation, ordered-collection or geometry transforms fail closed until implemented and fixture-validated. |
+| BZ-MP-45 | Target-field conflict | Conflicting rules targeting the same field on one source record reject the mapping result; no last-value-wins behavior. |
+| BZ-MP-46 | Provenance output | Every promoted field carries source locator, rule ID, profile ID/revision and evidence references. |
+| BZ-MP-47 | Missing source observation | Runtime emits a diagnostic and does not synthesize a default value. |
+
+Runtime tests exercise synthetic observations only. They do not establish BAZIS source semantics or production compatibility.

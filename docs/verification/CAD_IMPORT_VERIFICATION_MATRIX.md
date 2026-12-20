@@ -365,7 +365,7 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 
 | ID | Scenario | Required result |
 |---|---|---|
-| BZ-IN-23 | Repeated decoded node shapes | Structural index groups only raw node name and typed-value kind, retaining every source locator and occurrence count. |
+| BZ-IN-23 | Repeated decoded node shapes | Structural index groups by immediate parent node name, raw node name and typed-value kind, retaining every source locator and occurrence count; parent name is navigation context only. |
 | BZ-IN-24 | Unknown node shape | Missing node name/value kind remains an explicit null bucket; no inferred object class is assigned. |
 | BZ-IN-25 | Structural classification boundary | Every group remains `unclassified_source_structure` with semantic mapping `not_attempted`; no FDM entity or manufacturing meaning is emitted. |
 | BZ-IN-26 | Deterministic structural index | Identical ordered observations produce an identical structural index. |

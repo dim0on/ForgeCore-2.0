@@ -471,3 +471,40 @@ The catalog schema requires at least one evidence reference for every fixture ma
 The fixture runner continues to emit run records without changing the catalog. A reviewer must independently inspect the fixture manifest, source fingerprint, adapter identity/version, observations, assertion results and limitations before recording evidence and promoting the catalog entry. This cross-reference is a consistency gate; it does not cryptographically attest to reviewer identity, prove parser correctness or turn a synthetic fixture into real-version compatibility evidence.
 
 Public repository fixtures must not contain private production projects, source bytes or identifying production metadata. Where source material is confidential, preserve it outside the repository and use an approved, non-reversible evidence reference under the project's data-handling policy. A source hash alone is not proof of semantic correctness.
+
+## 21. Mapping Profile Runtime v1
+
+The reference runtime is a separate execution boundary from registry validation. Registry validation establishes that a profile is structurally and evidentially eligible for selection; runtime execution consumes adapter observations and applies only a deliberately limited subset of verified rules.
+
+### 21.1 Runtime input gates
+
+Before evaluating a rule, the runtime MUST:
+
+- resolve the exact active profile against vendor, product, build, source path and path-specific revision;
+- require observation schema version 1.0;
+- require exact adapter ID and adapter version equality with the profile;
+- validate the observation source SHA-256 and, when supplied by the caller, compare it with the independently fingerprinted source artifact;
+- require a well-formed data.records array;
+- match source locator, typed-value kind and declared source value exactly.
+
+The runtime does not identify the BAZIS build from a native BZ85 container. Source identity remains an independently established intake prerequisite.
+
+### 21.2 Executable transform subset
+
+Runtime v1 may execute only identity, enum_map with an explicit value table, scalar_cast with a supported loss-checked target type, unit_conversion with an explicit numeric factor and optional offset, and raw/opaque preservation without semantic promotion.
+
+Coordinate transforms, ordered collection semantics, relation resolution, geometry decoding and transforms requiring external context are unsupported and fail closed until separately reviewed and tested. They must not be approximated.
+
+The source_type must match the adapter typed-value kind exactly. A missing source_value_match matches only an explicit typed none; it is not a wildcard. Locator matching is exact; runtime v1 does not interpret path expressions or search descendants.
+
+### 21.3 Output and conflict behavior
+
+Every promoted field carries its source locator, rule ID, profile ID/revision and evidence references. Results are grouped by source record locator; no global last-value-wins behavior is permitted. Conflicting writes to the same target field on one source record reject the mapping result.
+
+Unverified rules are skipped with diagnostics. Missing source observations produce diagnostics and do not synthesize defaults. Unsupported transforms reject execution rather than silently degrading.
+
+The runtime result is a mapping artifact, not a complete FDM document and not a manufacturing approval. Face-sensitive Nesting/CAM and NC release still require all downstream fidelity, geometry, material, setup and verification gates.
+
+### 21.4 Implementation boundary
+
+tools/bazis_profile_registry/runtime.py is the reference implementation. It does not parse BAZIS files, infer source identity, resolve relationships, transform geometry or authorize production use. Its supported transform set and limitations are emitted with every result.

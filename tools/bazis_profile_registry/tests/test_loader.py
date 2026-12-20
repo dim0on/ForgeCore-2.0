@@ -116,5 +116,27 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "conflicting_rules")
 
 
+
+    def test_active_profile_requires_exact_source_product(self):
+        profile = make_profile()
+        profile["source"]["product"] = None
+        with self.assertRaises(ProfileError) as ctx:
+            validate_semantics(profile, "test-profile")
+        self.assertEqual(ctx.exception.code, "missing_exact_product")
+
+    def test_active_profile_requires_path_specific_revision(self):
+        profile = make_profile()
+        profile["source"]["format_revision"] = None
+        with self.assertRaises(ProfileError) as ctx:
+            validate_semantics(profile, "test-profile")
+        self.assertEqual(ctx.exception.code, "missing_exact_path_revision")
+
+    def test_verified_rule_fixture_must_belong_to_profile_fixture_set(self):
+        profile = make_profile()
+        profile["fixture_set"]["fixture_ids"] = ["BZ-F02"]
+        with self.assertRaises(ProfileError) as ctx:
+            validate_semantics(profile, "test-profile")
+        self.assertEqual(ctx.exception.code, "fixture_evidence_outside_profile_set")
+
 if __name__ == "__main__":
     unittest.main()

@@ -103,6 +103,13 @@ class RuntimeTests(unittest.TestCase):
         result = execute_profile(relation_profile(), self.identity, obs)
         self.assertEqual(result["records"][0]["relationships"], {"part.children": []})
 
+    def test_malformed_relationship_observation_rejected(self):
+        obs = relation_observation()
+        del obs["data"]["records"][0]["relationships"][0]["raw_value"]
+        with self.assertRaises(ProfileError) as ctx:
+            execute_profile(relation_profile(), self.identity, obs)
+        self.assertEqual(ctx.exception.code, "runtime_relationship_record_invalid")
+
     def test_conflicting_target_rules_fail_closed(self):
         p = profile()
         rule = dict(p["rules"][0])

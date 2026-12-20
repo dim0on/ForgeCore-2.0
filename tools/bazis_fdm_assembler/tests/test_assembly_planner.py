@@ -56,7 +56,12 @@ class AssemblyPlannerTests(unittest.TestCase):
                 "format_revision": "test-format",
                 "identity_status": "verified"
             },
-            "adapter": {"adapter_id": "bazis-native-reader", "adapter_version": "0.1.0"}
+            "adapter": {"adapter_id": "bazis-native-reader", "adapter_version": "0.1.0"},
+            "records": [
+                {"locator": "/Document/Panel[0]", "relationships": []},
+                {"locator": "/Document/Material[0]", "relationships": []},
+                {"locator": "/Document/Unknown[0]", "relationships": []}
+            ]
         }
         def field(value, rule):
             return {"value": value, "rule_id": rule, "profile_id": "test.profile",
@@ -190,6 +195,21 @@ class AssemblyPlannerTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(AssemblyError, "relation type does not match"):
             build_candidates(plan, self.snapshot, runtime)
+
+    def test_coverage_reports_unmapped_source_records(self):
+        result = build_candidates(self.plan, self.snapshot, self.runtime)
+        self.assertEqual(result["coverage"]["snapshot_source_record_count"], 3)
+        self.assertEqual(result["coverage"]["runtime_mapped_record_count"], 2)
+        self.assertEqual(result["coverage"]["candidate_entity_count"], 2)
+        self.assertEqual(result["coverage"]["snapshot_records_without_runtime_mapping"],
+                         ["/Document/Unknown[0]"])
+        self.assertTrue(result["coverage"]["raw_source_relationships_remain_in_snapshot"])
+
+    def test_runtime_record_absent_from_snapshot_rejected(self):
+        runtime = copy.deepcopy(self.runtime)
+        runtime["records"][0]["source_locator"] = "/Document/NotInSnapshot[0]"
+        with self.assertRaisesRegex(AssemblyError, "absent from source snapshot"):
+            build_candidates(self.plan, self.snapshot, runtime)
 
     def test_candidate_id_is_deterministic(self):
         first = build_candidates(self.plan, self.snapshot, self.runtime)

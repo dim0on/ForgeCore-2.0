@@ -517,7 +517,7 @@ Runtime v1 supports one deliberately narrow relationship operation. A verified r
 2. selects only relationship observations whose raw `relation_type` exactly equals the declared value;
 3. verifies that every selected `target_locator` resolves to exactly one record in the same source-bound observation;
 4. enforces cardinality; `one` rejects more than one target, while `many` preserves every edge;
-5. emits target locators and raw edge values with rule/profile/evidence provenance.
+5. emits target locators and raw edge values with rule/profile/evidence provenance, plus the zero-based source observation index. The index preserves raw relationship-array order; it is not automatically a semantic layer/order number.
 
 No relationship type is discovered, renamed, inferred from parent/child position, or guessed from node names. Unmatched relationship types remain raw observations and do not produce semantic edges. Dangling targets, malformed edge records, duplicate/invalid record locators and cardinality violations reject the mapping result. The runtime does not deduplicate repeated source edges because multiplicity may carry source meaning.
 

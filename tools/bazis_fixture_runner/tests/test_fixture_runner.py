@@ -70,6 +70,14 @@ class FixtureRunnerTests(unittest.TestCase):
         errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(record))
         self.assertEqual(errors, [])
 
+    def test_catalog_schema_is_valid(self):
+        root = Path(__file__).resolve().parents[3]
+        schema = json.loads((root / "schemas" / "bazis-fixture-catalog.schema.json").read_text())
+        errors = list(Draft202012Validator(
+            schema, format_checker=FormatChecker()
+        ).iter_errors(self.catalog))
+        self.assertEqual(errors, [])
+
     def test_manifest_schema_rejects_unknown_fields(self):
         root = Path(__file__).resolve().parents[3]
         schema = json.loads((root / "schemas" / "bazis-fixture-manifest.schema.json").read_text())

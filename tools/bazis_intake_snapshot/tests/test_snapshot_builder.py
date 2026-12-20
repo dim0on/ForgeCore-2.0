@@ -3,11 +3,14 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+import subprocess
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from snapshot_builder import IntakeError, build_snapshot
+from intake_pipeline import run_reader
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -45,6 +48,40 @@ class SnapshotBuilderTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    @patch("intake_pipeline.subprocess.run")
+    def test_reader_pipeline_parses_valid_observation_json(self, mocked_run):
+        mocked_run.return_value = subprocess.CompletedProcess(
+            args=["reader"], returncode=0, stdout='{"adapter_id":"demo"}', stderr=""
+        )
+        result = run_reader(self.source, Path("/fake/reader"), Path("/fake/Cargo.toml"), "cargo", 10)
+        self.assertEqual(result["adapter_id"], "demo")
+        self.assertEqual(mocked_run.call_args.args[0], ["/fake/reader", str(self.source)])
+
+    @patch("intake_pipeline.subprocess.run")
+    def test_reader_pipeline_reports_nonzero_exit(self, mocked_run):
+        mocked_run.return_value = subprocess.CompletedProcess(
+            args=["reader"], returncode=2, stdout="", stderr="invalid BZ85"
+        )
+        with self.assertRaises(IntakeError) as ctx:
+            run_reader(self.source, Path("/fake/reader"), Path("/fake/Cargo.toml"), "cargo", 10)
+        self.assertEqual(ctx.exception.code, "native_reader_rejected")
+
+    @patch("intake_pipeline.subprocess.run")
+    def test_reader_pipeline_reports_timeout(self, mocked_run):
+        mocked_run.side_effect = subprocess.TimeoutExpired(["reader"], 10)
+        with self.assertRaises(IntakeError) as ctx:
+            run_reader(self.source, Path("/fake/reader"), Path("/fake/Cargo.toml"), "cargo", 10)
+        self.assertEqual(ctx.exception.code, "native_reader_timeout")
+
+    @patch("intake_pipeline.subprocess.run")
+    def test_reader_pipeline_rejects_invalid_json(self, mocked_run):
+        mocked_run.return_value = subprocess.CompletedProcess(
+            args=["reader"], returncode=0, stdout="not json", stderr=""
+        )
+        with self.assertRaises(IntakeError) as ctx:
+            run_reader(self.source, Path("/fake/reader"), Path("/fake/Cargo.toml"), "cargo", 10)
+        self.assertEqual(ctx.exception.code, "native_reader_invalid_json")
 
     def test_decoded_structure_schema_is_valid(self):
         structure_schema = json.loads((ROOT / "schemas" / "bazis-decoded-structure-observations.schema.json").read_text())

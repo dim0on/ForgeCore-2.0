@@ -472,3 +472,8 @@ A `bazis-observe` CLI bridge now translates the decoded tree into the versioned 
 The reference command `tools/bazis_intake_snapshot/intake_pipeline.py` composes the native reader, observation validation and structural snapshot builder into one read-only intake operation. It invokes either a supplied prebuilt `bazis-observe` executable or Cargo without a shell, applies a timeout, rejects non-zero exits and malformed JSON, validates all observation/snapshot schemas, and writes the resulting snapshot only after all checks pass.
 
 The orchestrator preserves the caller's source path for the builder's symlink check and rejects an output path equal to the source path. A successful run remains a structural decode result only; it does not select a Mapping Profile or authorize manufacturing workflows.
+
+
+### 26.1 Atomic snapshot publication
+
+The one-command intake orchestrator MUST publish a completed structural snapshot atomically. It serializes and flushes the full JSON document to a temporary file in the destination directory, then replaces the destination with an atomic filesystem rename. A failed serialization or flush MUST leave the previously published snapshot untouched and clean up the temporary file. The temporary file is created on the same filesystem as the destination so the replacement operation does not cross filesystem boundaries.

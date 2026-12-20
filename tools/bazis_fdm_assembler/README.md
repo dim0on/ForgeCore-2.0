@@ -21,3 +21,5 @@ Run the planner:
       --snapshot snapshot.json \
       --runtime-result runtime-result.json \
       --output assembly-candidates.json
+
+The result also contains a `coverage` section. It reports source snapshot records without mapping output, mapped runtime records without explicit entity bindings, relationship edge counts, and runtime relationship fields not consumed by the assembly plan. This is coverage accounting, not a declaration that omitted source records are semantically irrelevant.

@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fixture_runner import FixtureError, execute, pointer_get, validate_manifest
+from jsonschema import Draft202012Validator, FormatChecker
 
 
 class FixtureRunnerTests(unittest.TestCase):
@@ -61,6 +62,13 @@ class FixtureRunnerTests(unittest.TestCase):
 
     def test_json_pointer_escapes(self):
         self.assertEqual(pointer_get({"a/b": {"~key": 7}}, "/a~1b/~0key"), 7)
+
+    def test_emitted_record_matches_schema(self):
+        root = Path(__file__).resolve().parents[3]
+        schema = json.loads((root / "schemas" / "bazis-fixture-run-record.schema.json").read_text())
+        record = execute(self.manifest, self.observations, self.source, self.catalog)
+        errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(record))
+        self.assertEqual(errors, [])
 
     def test_manifest_schema_rejects_unknown_fields(self):
         root = Path(__file__).resolve().parents[3]

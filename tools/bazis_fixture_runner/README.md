@@ -1,7 +1,7 @@
 # BAZIS fixture runner
 
 This tool compares adapter-produced JSON observations against a versioned fixture
-manifest and emits a provenance-rich run record.
+manifest and emits a provenance-rich run record validated against its own JSON Schema.
 
 It is deliberately parser-agnostic. It does not open or decode B3D/FR3D itself,
 does not establish BAZIS version identity, and does not decide whether a mapping

@@ -350,3 +350,12 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-MP-33 | Path-specific revision identity | Native B3D/FR3D requires exact format revision; Script API requires API revision; production XML requires exporter revision. Missing required revision blocks activation. |
 | BZ-MP-34 | Fixture source-path isolation | Every fixture in an active/deprecated profile must belong to the same import path as the profile. Registry fixtures cannot be used as source-semantic evidence. |
 | BZ-MP-35 | Rule evidence membership | Fixture-run evidence cited by a verified rule must reference a fixture included in that profile's fixture set. |
+
+
+## 22. BAZIS fixture evidence linkage
+
+| ID | Scenario | Required result |
+|---|---|---|
+| BZ-MP-36 | Passed fixture without evidence references | Catalog schema rejects a fixture marked `passed` when `evidence_refs` is empty. |
+| BZ-MP-37 | Profile evidence not cited by fixture catalog | Active profile is rejected unless the corresponding passed fixture explicitly cites the same evidence ID in its catalog entry. |
+| BZ-MP-38 | Evidence reference belongs to profile fixture set | Verified rule fixture-run evidence must reference a fixture included in the exact profile fixture set. |

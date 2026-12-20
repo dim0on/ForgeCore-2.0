@@ -198,6 +198,36 @@
       "source_type": "forgecore.fdm.manufacturing-operation",
       "target_type": "forgecore.fdm.manufacturing-setup-reference",
       "cardinality": "many-to-one"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.job-has-occurrence",
+      "source_type": "forgecore.fdm.production-job",
+      "target_type": "forgecore.fdm.part-occurrence",
+      "cardinality": "one-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.job-has-stock",
+      "source_type": "forgecore.fdm.production-job",
+      "target_type": "forgecore.fdm.stock-definition",
+      "cardinality": "one-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.occurrence-uses-part-revision",
+      "source_type": "forgecore.fdm.part-occurrence",
+      "target_type": "forgecore.fdm.part-definition",
+      "cardinality": "many-to-one"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.part-uses-material",
+      "source_type": "forgecore.fdm.part-definition",
+      "target_type": "forgecore.fdm.material-definition",
+      "cardinality": "many-to-one"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.stock-uses-material",
+      "source_type": "forgecore.fdm.stock-definition",
+      "target_type": "forgecore.fdm.material-definition",
+      "cardinality": "many-to-one"
     }
   ],
   "enum_domains": {

@@ -1,8 +1,8 @@
 # ForgeCore 2.0 — Part Geometry and Manufacturing Geometry Contract
 
 **Status:** Draft  
-**Version:** 0.2  
-**Last updated:** 2026-12-20  
+**Version:** 0.3  
+**Last updated:** 2026-12-21  
 **Document class:** Architecture specification  
 **Scope:** Canonical part geometry, contours, openings, features, coordinate frames and manufacturing validity
 
@@ -19,6 +19,8 @@ The contract distinguishes:
 A part is not merely a closed 2D polyline or a bounding box. It may contain outer boundaries, internal openings, pockets, drilling features, multiple faces, edge treatments, orientation constraints and source geometry that cannot yet be interpreted.
 
 This document is technology-neutral. It does not select a geometry kernel, prescribe a serialization format, or define toolpath generation.
+
+**Authority boundary:** this document specifies the manufacturing-geometry profile consumed by Nesting/CAM. It is not a second FDM Part Definition schema. The canonical production entities, physical Face A/B semantics, material/finish stacks, edge assignments, Manufacturing Features and Manufacturing Operations are governed by [PRODUCTION_PART_MODEL.md](PRODUCTION_PART_MODEL.md) and [FDM_SPECIFICATION.md](FDM_SPECIFICATION.md). Geometric representations, topology, frames, revisions and provider contracts are governed by [CANONICAL_GEOMETRY_MODEL.md](CANONICAL_GEOMETRY_MODEL.md). Any envelope in this document is a consumer-facing projection of those canonical contracts, not an independent source of truth.
 
 ## 2. Goals and non-goals
 

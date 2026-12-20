@@ -19,6 +19,7 @@ class AssemblyPlannerTests(unittest.TestCase):
             "plan_revision": "1",
             "compatibility": {
                 "source_format": "native_b3d",
+                "vendor": "BAZIS",
                 "product": "BAZIS-Mebelshchik",
                 "build": "test-build",
                 "format_revision": "test-format",
@@ -61,6 +62,9 @@ class AssemblyPlannerTests(unittest.TestCase):
         self.runtime = {
             "source_sha256": "a" * 64,
             "profile": {"profile_id": "test.profile", "profile_revision": "1"},
+            "source_identity": {"vendor": "BAZIS", "product": "BAZIS-Mebelshchik", "build": "test-build",
+                                "path": "native_b3d", "format_revision": "test-format",
+                                "api_revision": None, "exporter_revision": None},
             "adapter": {"adapter_id": "bazis-native-reader", "adapter_version": "0.1.0"},
             "records": [
                 {"source_locator": "/Document/Panel[0]", "fields": {"panel.width": field(600, "R-W")},

@@ -20,6 +20,8 @@ on:
       - "tools/bazis_intake_snapshot/**"
       - "tools/bazis_fdm_assembler/**"
       - "crates/bazis-native-reader/**"
+      - "schemas/fdm-production-job-input.schema.json"
+      - "verification/fixtures/fdm-production-job-input/**"
       - "schemas/fdm-production-part.schema.json"
       - "schemas/fdm-production-part-catalog.json"
       - "verification/fixtures/fdm-production-part/**"

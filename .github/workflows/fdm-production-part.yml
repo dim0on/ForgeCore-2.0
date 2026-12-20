@@ -5,6 +5,10 @@ on:
     paths:
       - "schemas/fdm-production-job-input.schema.json"
       - "verification/fixtures/fdm-production-job-input/**"
+      - "schemas/cgm-panel-2d-resource.schema.json"
+      - "verification/fixtures/cgm-panel-2d/**"
+      - "schemas/fdm-production-job-input.schema.json"
+      - "verification/fixtures/fdm-production-job-input/**"
       - "schemas/fdm-production-part.schema.json"
       - "schemas/fdm-production-part-catalog.json"
       - "verification/fixtures/fdm-production-part/**"

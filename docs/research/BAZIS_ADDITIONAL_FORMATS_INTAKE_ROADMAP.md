@@ -112,3 +112,10 @@ An adapter may move from research to implementation only when the project can an
 - What is the concrete production value relative to its maintenance and verification cost?
 
 **Decision rule:** parsing success is not semantic compatibility. Shared low-level code is not shared format support. No unverified format may authorize nesting, CAM or NC release.
+
+
+## 10. .f3d follow-up decision after reader inspection
+
+Inspection of the ForgeCore 2.0 reader confirms that the Rust crate currently documents and emits a B3D/FR3D-oriented adapter identity (`forgecore.bazis.bz85-reader`). Its underlying parser is byte-oriented and may be reusable for the observed .f3d envelope, but the current observation CLI/provenance boundary must not be silently broadened. The two .f3d samples in the 2026-12-20 archive passed the low-level BZ85 Header/Document algorithm; this is not evidence that the CLI has been validated for .f3d, nor that geometry payloads are decoded.
+
+The detailed protocol is now defined in `docs/research/F3D_BZ85_COMPATIBILITY_PROTOCOL.md`. It separates container equivalence, structural observation, payload decoding, geometry validation and semantic/FDM eligibility. The verification matrix adds F3D-C01..C15 as planned gates, not completed tests. No parser code or .f3d compatibility claim is promoted until a controlled, privacy-cleared fixture corpus is available.

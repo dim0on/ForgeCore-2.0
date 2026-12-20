@@ -383,3 +383,7 @@ Synthetic report fixture: `verification/fixtures/nesting-n0/blocked-unresolved-f
 The N0 eligibility gate consumes both part-side and stock-side orientation semantics. A Part Definition's Face A/B mapping and face-up policy do not, by themselves, establish which physical face of a decorated stock sheet is upward. Stock Definition therefore carries a face state and a separate mapping state. Unknown/ambiguous stock-face mapping blocks the occurrence when compatible material/thickness stock exists; equivalent stock faces may explicitly declare mapping not applicable.
 
 The FDM job snapshot may carry structured source diagnostics. Any source diagnostic whose `blocking_actions` includes `nesting` must be propagated into the N0 report and prevent eligibility. Severity alone is not a substitute for an explicit action scope; downstream consumers must honor the blocking action list.
+
+## Exact FDM Part Profile resolution
+
+Before an occurrence can become eligible, N0 resolves the exact FDM Part Profile resource named by the job snapshot, including revision and content fingerprint. The resolved profile is checked against the snapshot projection: Part Definition ID/revision, material, nominal thickness, physical Face A/B mapping and face state, grain semantics, and the exact nesting-region resource reference. A missing/stale profile resource is indeterminate; a mismatch or invalid profile is blocking. The snapshot projection is not accepted as a substitute for the referenced FDM profile.

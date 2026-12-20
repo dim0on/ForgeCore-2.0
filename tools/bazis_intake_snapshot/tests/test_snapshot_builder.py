@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from snapshot_builder import IntakeError, build_snapshot
-from intake_pipeline import run_reader, validate_output_target
+from intake_pipeline import publish_snapshot, run_reader, validate_output_target
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -48,6 +48,19 @@ class SnapshotBuilderTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_atomic_publish_writes_complete_json(self):
+        target = Path(self.temp.name) / "nested" / "snapshot.json"
+        publish_snapshot(target, {"status": "complete", "records": [1, 2, 3]})
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")),
+                         {"status": "complete", "records": [1, 2, 3]})
+        self.assertEqual(list(target.parent.glob("*.tmp")), [])
+
+    def test_atomic_publish_replaces_existing_snapshot(self):
+        target = Path(self.temp.name) / "snapshot.json"
+        target.write_text('{"old": true}', encoding="utf-8")
+        publish_snapshot(target, {"new": True})
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"new": True})
 
     def test_output_target_rejects_source_alias(self):
         alias = Path(self.temp.name) / "hardlink.b3d"

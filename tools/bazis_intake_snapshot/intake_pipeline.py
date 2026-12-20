@@ -59,8 +59,8 @@ def main() -> int:
     try:
         if args.timeout <= 0:
             raise IntakeError("invalid_timeout", "Timeout must be greater than zero")
-        source = args.source.resolve(strict=True)
-        output = args.output.resolve()
+        source = args.source.absolute()
+        output = args.output.absolute()
         if source == output:
             raise IntakeError("output_is_source", "Output path must not overwrite the source artifact")
         crate_manifest = root / "crates" / "bazis-native-reader" / "Cargo.toml"

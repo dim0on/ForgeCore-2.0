@@ -54,7 +54,7 @@ def _relation_transform(rule: dict[str, Any], record: dict[str, Any],
         if target not in record_locators:
             raise ProfileError("runtime_relation_target_missing",
                                f"{rule['rule_id']}: target {target!r} is absent from observations")
-        targets.append({"target_locator": target, "raw_value": item.get("raw_value")})
+        targets.append({"relation_type": relation_type, "target_locator": target, "raw_value": item.get("raw_value")})
     if cardinality == "one" and len(targets) > 1:
         raise ProfileError("runtime_relation_cardinality_conflict",
                            f"{rule['rule_id']}: expected at most one {relation_type!r} target")

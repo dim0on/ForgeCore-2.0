@@ -20,6 +20,11 @@ on:
       - "tools/bazis_intake_snapshot/**"
       - "tools/bazis_fdm_assembler/**"
       - "crates/bazis-native-reader/**"
+      - "schemas/fdm-production-part.schema.json"
+      - "schemas/fdm-production-part-catalog.json"
+      - "verification/fixtures/fdm-production-part/**"
+      - "tools/fdm_contract/**"
+      - ".github/workflows/fdm-production-part.yml"
       - ".github/workflows/bazis-profile-registry.yml"
   pull_request:
     paths:
@@ -37,6 +42,11 @@ on:
       - "tools/bazis_fixture_runner/**"
       - "tools/bazis_intake_snapshot/**"
       - "crates/bazis-native-reader/**"
+      - "schemas/fdm-production-part.schema.json"
+      - "schemas/fdm-production-part-catalog.json"
+      - "verification/fixtures/fdm-production-part/**"
+      - "tools/fdm_contract/**"
+      - ".github/workflows/fdm-production-part.yml"
       - ".github/workflows/bazis-profile-registry.yml"
 
 jobs:
@@ -57,6 +67,8 @@ jobs:
         run: python -m unittest discover -s tools/bazis_fixture_runner/tests -v
       - name: Run intake snapshot and orchestration tests
         run: python -m unittest discover -s tools/bazis_intake_snapshot/tests -v
+      - name: Run FDM production part contract tests
+        run: python -m unittest discover -s tools/fdm_contract/tests -v
       - name: Run BAZIS FDM assembly planner tests
         run: python -m unittest discover -s tools/bazis_fdm_assembler/tests -v
       - name: Install Rust toolchain

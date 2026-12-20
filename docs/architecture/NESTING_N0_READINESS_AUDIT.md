@@ -88,17 +88,20 @@ A BAZIS-specific assembly plan or native-reader observation must not be promoted
 
 The recommended next increments are deliberately narrow:
 
-### N0-P1 — FDM manufacturing input profile
+### N0-P1 — Governed Production Part Model and FDM catalog
 
-Publish a minimal, governed FDM type catalog for the first manufacturing workflow:
-- Part Definition;
-- Part Occurrence / Nesting Instance;
-- Material Definition and Stock Definition;
-- Manufacturing Profile reference;
-- typed relations and required cardinalities;
-- revision and provenance requirements.
+The canonical production entity vocabulary is now proposed in [PRODUCTION_PART_MODEL.md](PRODUCTION_PART_MODEL.md), linked from FDM. It is deliberately broader than the first Nesting slice and covers:
+- Part Definition and Part Occurrence / Production Job context;
+- geometry sets and named CGM resource roles, including nominal dimensions, derived bounds and manufacturing envelopes;
+- planar contours, boundary loops, curved perimeter segments, internal loops and 2.5D/3D geometry references;
+- physical Face A/B semantics, face-local frames, physical flip and separate in-plane rotation/mirror;
+- core material, stock, ordered face finish stacks and per-boundary edge treatments;
+- multiple face profiles and reverse-side manufacturing features;
+- holes, slots, pockets, curved cutouts, reliefs and other manufacturing features;
+- Manufacturing Operations as a separate layer from features and CAM Toolpath IR;
+- provenance, confidence, unknown/opaque preservation and dependency invalidation.
 
-This is not a full CAD entity catalog. It is the smallest coherent subset needed to represent the input to Nesting.
+The next P1 implementation task is to review this catalog, assign stable type/property/relation IDs, and define the minimal runtime conformance profile needed by Nesting. The first Nesting consumer remains planar; it must not become a second, reduced Part model.
 
 ### N0-P2 — CGM-Panel-2D executable descriptor contract
 

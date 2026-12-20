@@ -141,7 +141,7 @@ Material overrides remain deferred; thickness, orientation, face/grain policy an
 
 ### N0-P5 — Implement N0 validator
 
-**Initial N0 implementation created:** `tools/fdm_contract/nesting_n0.py` consumes the revision-pinned job snapshot, CGM descriptor and geometry-service interface. It checks part/material/stock references and thickness, orientation/grain/physical-face policy, exact CGM resource fingerprints, descriptor declarations, provider topology/planarity result and approximation error budget. It emits the versioned per-occurrence eligibility report. The initial profile rejects free-angle rotation and never performs packing, placement or geometry repair. Tests use only the scripted non-production provider.
+**Initial N0 implementation created:** `tools/fdm_contract/nesting_n0.py` consumes the revision-pinned job snapshot, CGM descriptor and geometry-service interface. It checks part/material/stock references and thickness, orientation/grain/physical-face policy, exact CGM resource fingerprints, descriptor declarations, provider topology/planarity result and approximation error budget. It emits the versioned per-occurrence eligibility report. The initial profile rejects free-angle rotation, requires resolved part and stock face/grain semantics, honors source diagnostics that block Nesting, and never performs packing, placement or geometry repair. Tests use only the scripted non-production provider.
 
 The module must not parse BAZIS directly, create canonical geometry, select a production geometry provider, or perform automatic healing.
 

@@ -444,6 +444,6 @@ The probe does not decode B3D/FR3D, establish a BAZIS build, identify a native f
 
 ## 23. BAZIS fixture runner boundary
 
-A parser-agnostic reference runner is implemented under `tools/bazis_fixture_runner/`. It validates fixture manifests against Draft 2020-12 JSON Schema, checks fixture IDs against the catalog, compares adapter-produced JSON observations using JSON Pointer assertions, and records the source SHA-256/size, fixture manifest revision, adapter identity/version, runner version, timestamp and per-assertion expected/actual values.
+A parser-agnostic reference runner is implemented under `tools/bazis_fixture_runner/`. It validates fixture manifests against Draft 2020-12 JSON Schema, checks fixture IDs against the catalog, compares adapter-produced JSON observations using JSON Pointer assertions, and records the source SHA-256/size, fixture manifest revision, adapter identity/version, runner version, timestamp and per-assertion expected/actual values. Both fixture manifests and emitted run records have dedicated Draft 2020-12 schemas.
 
 A runner PASS means only that supplied observations match the declared assertions for the fingerprinted source. It does not prove that the adapter decoded BAZIS correctly or that expected values are authoritative. The runner never updates catalog status. Catalog promotion remains a separately reviewed action, and only reviewed evidence may make a fixture eligible for active profile selection.

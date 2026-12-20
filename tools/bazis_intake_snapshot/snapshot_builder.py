@@ -194,6 +194,11 @@ def build_snapshot(source: Path, observations: dict[str, Any], snapshot_schema: 
             "A source identity marked unresolved does not qualify for exact Mapping Profile selection.",
         ],
     }
+    # Re-fingerprint after reading payload spans to detect any source mutation
+    # between the initial fingerprint and completion of snapshot construction.
+    final_digest, final_size = fingerprint(source)
+    if final_digest != digest or final_size != size:
+        raise IntakeError("source_changed_during_snapshot", "Source changed while opaque payloads were being verified")
     validate_schema(snapshot, snapshot_schema, "snapshot_schema_validation_failed")
     return snapshot
 

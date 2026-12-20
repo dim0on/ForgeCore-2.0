@@ -564,3 +564,12 @@ The format-neutral [Hardware Library Contract](HARDWARE_LIBRARY_CONTRACT.md) def
 The BAZIS BZ80/XML .f3d sample is a useful structural research input for this domain, but its source field semantics, units, coordinate frames, geometry payload and relationships remain unverified. The separate BZ85/tree .f3d candidate and Fasteners.config source family retain their own adapter identities and compatibility gates. No shared semantic mapping is implied.
 
 Verification requirements HWL-01..24 are recorded in the CAD Import Verification Matrix. They are contract-level acceptance criteria, not completed tests or implemented product features. Hardware Library implementation remains behind the current B3D/FR3D P0 intake and geometry/DXF vertical slice. No automatic drilling/CAM generation is authorized by hardware import alone.
+
+
+## 30. Nesting implementation sequence
+
+The first Nesting vertical slice is governed by [NESTING_IMPLEMENTATION_PLAN.md](NESTING_IMPLEMENTATION_PLAN.md) and [NESTING_ENGINE_VERIFICATION_MATRIX.md](../verification/NESTING_ENGINE_VERIFICATION_MATRIX.md). Implementation is staged: (N0) immutable input/geometry eligibility, (N1) deterministic planar geometry primitives, (N2) material grouping and orientation expansion, (N3) deterministic feasible-placement baseline, (N4) independent result verification, (N5) optimization and user constraints, and (N6) editing/revisions/CAM handoff.
+
+The first slice is deliberately limited to validated planar panel regions, rectangular stock, material/thickness compatibility, fixed/orthogonal orientations, explicit clearance, stable identities, deterministic results and unplaced diagnostics. Free-angle optimization, remnant reuse, void utilization and machine-specific hold-down planning are deferred. The baseline placer is a feasibility reference, not an optimality claim. No result is CAM-eligible until an independent validator confirms it against the exact immutable input snapshot.
+
+The verification matrix contains planned acceptance fixtures only; it does not claim that a nesting engine or geometry provider has been implemented or production-validated.

@@ -489,3 +489,10 @@ The fixture runner is an evidence comparison tool, not a BAZIS parser. A PASS on
 Fixture-runner implementation includes dedicated Draft 2020-12 schemas for fixture manifests and run records. Runner PASS is a comparison outcome only; it is not evidence that the underlying adapter is correct or that BAZIS semantics are validated.
 
 Adapter observation envelopes must identify the exact adapter ID/version and source SHA-256. The runner independently fingerprints the source and rejects any provenance mismatch before evaluating semantic assertions.
+
+
+## 11. BAZIS structural intake snapshot milestone
+
+The initial structural snapshot builder is implemented as a parser-agnostic intake stage. It accepts decoded observations from a future native adapter, binds them to the source fingerprint and preserves raw records, locators, relations and opaque payload references without FDM interpretation. This is a safe structural boundary, not a B3D/FR3D decoder or a claim of BAZIS version support.
+
+The next implementation gate is a real native decoder backed by controlled BAZIS-generated fixtures. Decoder work must be isolated behind the observation envelope and must pass source-bound structural fixtures before any mapping profile is allowed to promote semantics.

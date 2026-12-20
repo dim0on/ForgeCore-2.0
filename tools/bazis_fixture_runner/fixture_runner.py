@@ -10,6 +10,8 @@ import argparse
 import hashlib
 import json
 import sys
+import stat
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -34,6 +36,13 @@ def read_json(path: Path) -> Any:
 
 
 def sha256_file(path: Path) -> tuple[str, int]:
+    if path.is_symlink():
+        raise FixtureError("symlink_not_allowed", "Source path must not be a symbolic link")
+    try:
+        if not stat.S_ISREG(path.stat().st_mode):
+            raise FixtureError("not_regular_file", "Source path is not a regular file")
+    except OSError as exc:
+        raise FixtureError("source_read_failed", f"{path}: {exc}") from exc
     digest = hashlib.sha256()
     size = 0
     try:
@@ -79,11 +88,21 @@ def validate_manifest(manifest: Any, catalog: dict[str, Any]) -> None:
         raise FixtureError("invalid_manifest", f"Missing manifest fields: {sorted(missing)}")
     if manifest["fixture_id"] not in {item["id"] for item in catalog["fixtures"]}:
         raise FixtureError("unknown_fixture", f"Fixture is not in catalog: {manifest['fixture_id']}")
+    if not all(isinstance(manifest[key], str) and manifest[key].strip()
+               for key in ("fixture_id", "manifest_revision", "adapter_id", "adapter_version")):
+        raise FixtureError("invalid_manifest", "Manifest identity fields must be non-empty strings")
+    if "expected_source_sha256" in manifest:
+        value = manifest["expected_source_sha256"]
+        if not isinstance(value, str) or len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value):
+            raise FixtureError("invalid_manifest", "expected_source_sha256 must be 64 lowercase hex characters")
     if not isinstance(manifest["assertions"], list) or not manifest["assertions"]:
         raise FixtureError("invalid_manifest", "At least one assertion is required")
     for index, assertion in enumerate(manifest["assertions"]):
-        if not isinstance(assertion, dict) or not {"pointer", "expected"} <= set(assertion):
-            raise FixtureError("invalid_manifest", f"Assertion {index} requires pointer and expected")
+        if (not isinstance(assertion, dict) or set(assertion) != {"pointer", "expected"}
+                or not isinstance(assertion["pointer"], str)):
+            raise FixtureError("invalid_manifest", f"Assertion {index} requires only pointer and expected")
+        if assertion["pointer"] and not assertion["pointer"].startswith("/"):
+            raise FixtureError("invalid_manifest", f"Assertion {index} has an invalid JSON Pointer")
 
 
 def execute(manifest: dict[str, Any], observations: Any, source: Path,
@@ -108,7 +127,7 @@ def execute(manifest: dict[str, Any], observations: Any, source: Path,
     status = "passed" if all(item["status"] == "passed" for item in results) else "failed"
     return {
         "run_record_schema_version": "1.0",
-        "run_id": None,
+        "run_id": str(uuid.uuid4()),
         "fixture_id": manifest["fixture_id"],
         "fixture_manifest_revision": manifest["manifest_revision"],
         "runner": {"name": "forgecore-bazis-fixture-runner", "version": RUNNER_VERSION},

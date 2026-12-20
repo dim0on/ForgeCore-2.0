@@ -129,3 +129,34 @@ def validate_job_snapshot(snapshot):
         if pt is not None and mt is not None and abs(pt-mt) > 1e-6:
             errors.append(f"part {part.get('part_definition_id')} thickness does not match material {material.get('material_id')}")
     return errors
+
+def validate_planar_region_descriptor(descriptor):
+    """Check descriptor declarations only; geometric predicates belong to a provider."""
+    errors = []
+    topology = descriptor.get("topology", {})
+    loops = topology.get("loops", [])
+    loop_ids = [x.get("loop_id") for x in loops if x.get("loop_id")]
+    segment_ids = [s.get("segment_id") for x in loops for s in x.get("segments", []) if s.get("segment_id")]
+    all_ids = loop_ids + segment_ids
+    duplicates = sorted(value for value, count in Counter(all_ids).items() if count > 1)
+    if duplicates:
+        errors.append(f"duplicate topology IDs: {', '.join(duplicates)}")
+    outer_ids = {x.get("loop_id") for x in loops if x.get("role") == "outer"}
+    if not outer_ids:
+        errors.append("planar region requires at least one outer loop")
+    if topology.get("validation_state") == "valid":
+        for loop in loops:
+            if loop.get("closure_state") != "closed":
+                errors.append(f"valid topology requires closed loops: {loop.get('loop_id')}")
+            if loop.get("orientation") not in {"clockwise", "counter-clockwise"}:
+                errors.append(f"valid topology requires resolved loop orientation: {loop.get('loop_id')}")
+    for loop in loops:
+        if loop.get("role") == "inner" and loop.get("containment_parent_loop_id") not in outer_ids:
+            errors.append(f"inner loop {loop.get('loop_id')} containment parent must resolve to an outer loop")
+    if descriptor.get("quality", {}).get("state") == "bounded-approximation":
+        if not descriptor.get("quality", {}).get("maximum_deviation") and not descriptor.get("representation", {}).get("maximum_deviation"):
+            errors.append("bounded approximation requires a maximum deviation error bound")
+    if descriptor.get("representation", {}).get("kind") == "opaque":
+        if topology.get("validation_state") == "valid" or descriptor.get("quality", {}).get("state") not in {"opaque", "invalid"}:
+            errors.append("opaque geometry cannot claim validated topology or non-opaque quality")
+    return errors

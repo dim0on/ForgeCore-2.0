@@ -1,8 +1,8 @@
 # ForgeCore 2.0 — FDM Specification
 
 **Status:** Draft  
-**Version:** 0.4  
-**Last updated:** 2026-12-19  
+**Version:** 0.5  
+**Last updated:** 2026-12-21  
 **Document class:** Architecture specification  
 **Scope:** Logical domain model and data-contract semantics
 

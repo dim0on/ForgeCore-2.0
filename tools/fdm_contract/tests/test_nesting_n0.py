@@ -58,6 +58,23 @@ class NestingN0Tests(unittest.TestCase):
   job=json.loads(json.dumps(self.job)); job["diagnostics"]=[{"diagnostic_id":"diag:source","code":"FDM_PROFILE_INVALID","domain":"fdm","severity":"blocking","message":"Part profile is invalid","blocking_actions":["nesting"]}]
   report=self.evaluate(job); self.assertEqual("blocked",report["evaluations"][0]["state"])
   self.assertIn("NESTING_SOURCE_DIAGNOSTIC_BLOCKS",[x["code"] for x in report["diagnostics"]])
+ def test_bounded_approximation_within_budget_can_be_eligible(self):
+  region=json.loads(json.dumps(self.region)); region["representation"]["kind"]="bounded-approximation"; region["quality"]["state"]="bounded-approximation"; region["quality"]["maximum_deviation"]={"value":0.01,"unit":"mm","dimension":"length"}
+  key=(region["geometry_id"],region["revision_id"]); margin=self.job["job"]["geometry_error_budget"]
+  service=ScriptedGeometryService(descriptors={key:region},validation_reports={key:{"state":"valid","checked_tolerance":region["plane"]["planarity_tolerance"]}},error_assessments={key:{"state":"within-margin","decision_margin":margin}})
+  report=self.evaluate(service=service); self.assertEqual("eligible",report["overall_state"])
+ def test_bounded_approximation_exceeding_budget_blocks_nesting(self):
+  region=json.loads(json.dumps(self.region)); region["representation"]["kind"]="bounded-approximation"; region["quality"]["state"]="bounded-approximation"; region["quality"]["maximum_deviation"]={"value":0.04,"unit":"mm","dimension":"length"}
+  key=(region["geometry_id"],region["revision_id"]); margin=self.job["job"]["geometry_error_budget"]
+  service=ScriptedGeometryService(descriptors={key:region},validation_reports={key:{"state":"valid","checked_tolerance":region["plane"]["planarity_tolerance"]}},error_assessments={key:{"state":"exceeds-margin","decision_margin":margin}})
+  report=self.evaluate(service=service); self.assertEqual("blocked",report["overall_state"])
+  self.assertIn("NESTING_APPROXIMATION_ERROR_EXCEEDS_BUDGET",[x["code"] for x in report["diagnostics"]])
+ def test_bounded_approximation_without_error_evidence_is_indeterminate(self):
+  region=json.loads(json.dumps(self.region)); region["representation"]["kind"]="bounded-approximation"; region["quality"]["state"]="bounded-approximation"; region["quality"]["maximum_deviation"]={"value":0.01,"unit":"mm","dimension":"length"}
+  key=(region["geometry_id"],region["revision_id"])
+  service=ScriptedGeometryService(descriptors={key:region},validation_reports={key:{"state":"valid","checked_tolerance":region["plane"]["planarity_tolerance"]}})
+  report=self.evaluate(service=service); self.assertEqual("indeterminate",report["overall_state"])
+  self.assertIn("NESTING_APPROXIMATION_ERROR_UNVERIFIED",[x["code"] for x in report["diagnostics"]])
  def test_incompatible_stock_blocks_nesting(self):
   job=json.loads(json.dumps(self.job)); job["stocks"][0]["thickness"]["value"]=18
   report=self.evaluate(job); self.assertEqual("blocked",report["evaluations"][0]["state"])

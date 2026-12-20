@@ -155,28 +155,33 @@ def hash_span(path: str, offset: int, length: int) -> str:
 
 
 def build_structural_index(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Summarize repeated source-node shapes without assigning domain semantics.
+    """Summarize repeated source-node shapes in parent-name context.
 
-    Grouping uses only the decoded node name and typed-value kind. It does not
-    interpret record_type, field names, values, or parentage as BAZIS objects.
+    Grouping uses only decoded node names and typed-value kinds. Parent names
+    provide navigation context, not a semantic object classification.
     """
-    groups: dict[tuple[str | None, str | None], list[str]] = {}
+    by_locator = {record["locator"]: record for record in records}
+    groups: dict[tuple[str | None, str | None, str | None], list[str]] = {}
     for record in records:
         raw_fields = record.get("raw_fields", {})
         node_name = raw_fields.get("node_name")
         typed_value = raw_fields.get("typed_value")
         value_kind = typed_value.get("kind") if isinstance(typed_value, dict) else None
-        if node_name is not None and not isinstance(node_name, str):
-            node_name = str(node_name)
-        if value_kind is not None and not isinstance(value_kind, str):
-            value_kind = str(value_kind)
-        groups.setdefault((node_name, value_kind), []).append(record["locator"])
+        parent = by_locator.get(record.get("parent_locator"))
+        parent_fields = parent.get("raw_fields", {}) if parent else {}
+        parent_node_name = parent_fields.get("node_name")
+        for value in (node_name, value_kind, parent_node_name):
+            if value is not None and not isinstance(value, str):
+                raise IntakeError("invalid_structural_index_value",
+                                  f"Expected string structural label at {record['locator']}")
+        groups.setdefault((parent_node_name, node_name, value_kind), []).append(record["locator"])
 
     entries = []
-    for (node_name, value_kind), locators in sorted(
-        groups.items(), key=lambda item: (item[0][0] or "", item[0][1] or "")
+    for (parent_node_name, node_name, value_kind), locators in sorted(
+        groups.items(), key=lambda item: tuple(value or "" for value in item[0])
     ):
         entries.append({
+            "parent_node_name": parent_node_name,
             "node_name": node_name,
             "typed_value_kind": value_kind,
             "occurrence_count": len(locators),
@@ -185,12 +190,17 @@ def build_structural_index(records: list[dict[str, Any]]) -> dict[str, Any]:
             "semantic_mapping_status": "not_attempted",
         })
     return {
-        "index_version": "1.0",
-        "grouping_basis": ["raw_fields.node_name", "raw_fields.typed_value.kind"],
+        "index_version": "1.1",
+        "grouping_basis": [
+            "parent.raw_fields.node_name",
+            "raw_fields.node_name",
+            "raw_fields.typed_value.kind",
+        ],
         "groups": entries,
         "limitations": [
-            "Groups describe repeated decoded source-node shapes only.",
-            "A node name or typed-value pattern is not proof of a BAZIS object class or manufacturing meaning.",
+            "Groups describe repeated decoded source-node shapes in immediate parent-name context only.",
+            "Parent names are navigation context and do not prove object ownership or BAZIS class identity.",
+            "A node name or typed-value pattern is not proof of manufacturing meaning.",
             "No FDM entities, physical faces, materials, edges, holes or machining operations are inferred.",
         ],
     }

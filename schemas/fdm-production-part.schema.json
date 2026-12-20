@@ -38,7 +38,36 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/physicalFace"
-      }
+      },
+      "minItems": 2,
+      "contains": {
+        "properties": {
+          "side": {
+            "const": "face-a"
+          }
+        },
+        "required": [
+          "side"
+        ]
+      },
+      "minContains": 1,
+      "maxContains": 1,
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "side": {
+                "const": "face-b"
+              }
+            },
+            "required": [
+              "side"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
     },
     "boundary_assignments": {
       "type": "array",
@@ -227,7 +256,8 @@
             "coordinate_frame_id",
             "calculation_method",
             "min",
-            "max"
+            "max",
+            "unit"
           ],
           "properties": {
             "geometry_revision": {
@@ -244,6 +274,10 @@
             },
             "max": {
               "$ref": "#/$defs/vector3"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },

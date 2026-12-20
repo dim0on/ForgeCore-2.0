@@ -116,16 +116,31 @@ def validate_manifest(manifest: Any, catalog: dict[str, Any], schema: dict[str, 
 
 def execute(manifest: dict[str, Any], observations: Any, source: Path,
             catalog: dict[str, Any], source_identity: dict[str, Any] | None = None,
-            manifest_schema: dict[str, Any] | None = None) -> dict[str, Any]:
+            manifest_schema: dict[str, Any] | None = None,
+            observation_schema: dict[str, Any] | None = None) -> dict[str, Any]:
     validate_manifest(manifest, catalog, manifest_schema)
     digest, size = sha256_file(source)
+    if observation_schema is not None:
+        errors = sorted(Draft202012Validator(
+            observation_schema, format_checker=FormatChecker()
+        ).iter_errors(observations), key=lambda error: list(error.absolute_path))
+        if errors:
+            first = errors[0]
+            location = "/" + "/".join(str(part) for part in first.absolute_path)
+            raise FixtureError("observation_schema_invalid", f"{location}: {first.message}")
+    if not isinstance(observations, dict) or not {"adapter_id", "adapter_version", "source_sha256", "data"} <= set(observations):
+        raise FixtureError("invalid_observation_envelope", "Observations must include adapter identity, source SHA-256 and data")
+    if observations["adapter_id"] != manifest["adapter_id"] or observations["adapter_version"] != manifest["adapter_version"]:
+        raise FixtureError("adapter_identity_mismatch", "Observation adapter identity does not match fixture manifest")
+    if observations["source_sha256"] != digest:
+        raise FixtureError("observation_source_mismatch", "Adapter observations reference a different source SHA-256")
     expected_digest = manifest.get("expected_source_sha256")
     if expected_digest is not None and digest != expected_digest:
         raise FixtureError("source_fingerprint_mismatch",
                            f"Expected {expected_digest}, got {digest}")
     results = []
     for index, assertion in enumerate(manifest["assertions"]):
-        actual = pointer_get(observations, assertion["pointer"])
+        actual = pointer_get(observations["data"], assertion["pointer"])
         passed = actual == assertion["expected"]
         results.append({
             "assertion_index": index,
@@ -169,6 +184,7 @@ def main() -> int:
     parser.add_argument("--catalog", type=Path, required=True)
     parser.add_argument("--catalog-schema", type=Path, required=True)
     parser.add_argument("--manifest-schema", type=Path, required=True)
+    parser.add_argument("--observation-schema", type=Path, required=True)
     parser.add_argument("--run-record-schema", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -185,8 +201,9 @@ def main() -> int:
             location = "/" + "/".join(str(part) for part in first.absolute_path)
             raise FixtureError("catalog_schema_invalid", f"{location}: {first.message}")
         manifest_schema = read_json(args.manifest_schema)
+        observation_schema = read_json(args.observation_schema)
         run_record_schema = read_json(args.run_record_schema)
-        record = execute(manifest, observations, args.source, catalog, manifest_schema=manifest_schema)
+        record = execute(manifest, observations, args.source, catalog, manifest_schema=manifest_schema, observation_schema=observation_schema)
         errors = sorted(Draft202012Validator(
             run_record_schema, format_checker=FormatChecker()
         ).iter_errors(record), key=lambda error: list(error.absolute_path))

@@ -447,3 +447,12 @@ The probe does not decode B3D/FR3D, establish a BAZIS build, identify a native f
 A parser-agnostic reference runner is implemented under `tools/bazis_fixture_runner/`. It validates fixture manifests against Draft 2020-12 JSON Schema, checks fixture IDs against the catalog, compares adapter-produced JSON observations using JSON Pointer assertions, and records the source SHA-256/size, fixture manifest revision, adapter identity/version, runner version, timestamp and per-assertion expected/actual values. Fixture manifests, adapter observation envelopes and emitted run records have dedicated Draft 2020-12 schemas. The observation envelope must declare the exact adapter ID/version and source SHA-256; the runner independently fingerprints the source and rejects mismatches before evaluating assertions.
 
 A runner PASS means only that supplied observations match the declared assertions for the fingerprinted source. It does not prove that the adapter decoded BAZIS correctly or that expected values are authoritative. The runner never updates catalog status. Catalog promotion remains a separately reviewed action, and only reviewed evidence may make a fixture eligible for active profile selection.
+
+
+## 24. BAZIS structural snapshot boundary
+
+The first BAZIS intake snapshot builder is implemented under `tools/bazis_intake_snapshot/`. It consumes a source-bound adapter observation envelope and produces a schema-validated structural snapshot. The snapshot preserves source record locators, raw record type identifiers, raw field values, parent/relationship references, source identity status, adapter provenance and opaque byte-span references.
+
+The builder validates unique record locators, parent and relationship targets, acyclic parent hierarchy, source fingerprint agreement, opaque payload bounds and payload hashes. It fingerprints the source again after payload validation to detect mutation during snapshot construction. Opaque payloads remain references into the immutable original artifact and are not copied into the snapshot.
+
+The snapshot deliberately sets profile resolution to `not_attempted`. It does not decode B3D/FR3D, normalize fields into FDM, infer face/finish/grain/machining semantics, or claim a supported BAZIS build. Its success status means only that the supplied adapter observations are internally consistent and bound to the exact source bytes.

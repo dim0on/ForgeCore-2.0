@@ -193,6 +193,13 @@ def load_registry(profile_dir: Path, schema_path: Path, fixture_catalog_path: Pa
                 if fixture is None or fixture["status"] != "passed":
                     raise ProfileError("fixture_evidence_not_passed",
                                        f"{path}: evidence {evidence['evidence_id']} does not reference a passed fixture")
+                if evidence["reference"] not in profile["fixture_set"]["fixture_ids"]:
+                    raise ProfileError("fixture_evidence_outside_profile_set",
+                                       f"{path}: evidence {evidence['evidence_id']} is outside the profile fixture set")
+                if evidence["evidence_id"] not in fixture["evidence_refs"]:
+                    raise ProfileError("fixture_catalog_evidence_mismatch",
+                                       f"{path}: fixture {evidence['reference']} does not cite "
+                                       f"profile evidence {evidence['evidence_id']}")
         profile["_registry_path"] = str(path)
         profiles.append(profile)
 

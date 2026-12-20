@@ -61,3 +61,64 @@ def validate_semantics(profile):
                         "without verified source confidence"
                     )
     return errors
+
+
+LENGTH_TO_MM = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "in": 25.4}
+
+
+def _length_mm(quantity):
+    if not isinstance(quantity, dict) or quantity.get("dimension") != "length":
+        return None
+    factor = LENGTH_TO_MM.get(quantity.get("unit"))
+    return None if factor is None else quantity.get("value") * factor
+
+
+def validate_job_snapshot(snapshot):
+    """Validate cross-entity links in a schema-valid job input snapshot.
+
+    Does not resolve FDM/CGM resource bytes or certify geometric eligibility.
+    """
+    errors = []
+    job = snapshot.get("job", {})
+    materials = snapshot.get("materials", [])
+    parts = snapshot.get("part_definitions", [])
+    occurrences = snapshot.get("occurrences", [])
+    stocks = snapshot.get("stocks", [])
+    ids = [snapshot.get("snapshot_id"), job.get("job_id")]
+    ids += [x.get("material_id") for x in materials]
+    ids += [x.get("part_definition_id") for x in parts]
+    ids += [x.get("occurrence_id") for x in occurrences]
+    ids += [x.get("stock_id") for x in stocks]
+    ids = [value for value in ids if value]
+    duplicates = sorted(value for value, count in Counter(ids).items() if count > 1)
+    if duplicates:
+        errors.append(f"duplicate persistent IDs: {', '.join(duplicates)}")
+    material_by_id = {x.get("material_id"): x for x in materials}
+    part_by_key = {(x.get("part_definition_id"), x.get("part_revision")): x for x in parts}
+    for part in parts:
+        if part.get("material_id") not in material_by_id:
+            errors.append(f"part {part.get('part_definition_id')} references unknown material {part.get('material_id')}")
+    for occurrence in occurrences:
+        key = (occurrence.get("part_definition_id"), occurrence.get("part_revision"))
+        part = part_by_key.get(key)
+        if part is None:
+            errors.append(f"occurrence {occurrence.get('occurrence_id')} part revision does not resolve: {key[0]}@{key[1]}")
+            continue
+        if occurrence.get("material_id") != part.get("material_id"):
+            errors.append(f"occurrence {occurrence.get('occurrence_id')} material differs from its Part Definition; material overrides are not supported in this profile")
+    for stock in stocks:
+        material = material_by_id.get(stock.get("material_id"))
+        if material is None:
+            errors.append(f"stock {stock.get('stock_id')} references unknown material {stock.get('material_id')}")
+            continue
+        st, mt = _length_mm(stock.get("thickness")), _length_mm(material.get("nominal_thickness"))
+        if st is not None and mt is not None and abs(st-mt) > 1e-6:
+            errors.append(f"stock {stock.get('stock_id')} thickness does not match material {material.get('material_id')}")
+    for part in parts:
+        material = material_by_id.get(part.get("material_id"))
+        if material is None:
+            continue
+        pt, mt = _length_mm(part.get("nominal_thickness")), _length_mm(material.get("nominal_thickness"))
+        if pt is not None and mt is not None and abs(pt-mt) > 1e-6:
+            errors.append(f"part {part.get('part_definition_id')} thickness does not match material {material.get('material_id')}")
+    return errors

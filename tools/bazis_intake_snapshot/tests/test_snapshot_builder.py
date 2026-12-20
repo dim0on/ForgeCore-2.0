@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from snapshot_builder import IntakeError, build_snapshot
-from intake_pipeline import run_reader
+from intake_pipeline import run_reader, validate_output_target
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -48,6 +48,26 @@ class SnapshotBuilderTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_output_target_rejects_source_alias(self):
+        alias = Path(self.temp.name) / "hardlink.b3d"
+        try:
+            alias.hardlink_to(self.source)
+        except (OSError, NotImplementedError):
+            self.skipTest("hard links unavailable")
+        with self.assertRaises(IntakeError) as ctx:
+            validate_output_target(self.source, alias)
+        self.assertEqual(ctx.exception.code, "output_is_source")
+
+    def test_output_target_rejects_symlink(self):
+        alias = Path(self.temp.name) / "output-link.json"
+        try:
+            alias.symlink_to(self.source)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink creation unavailable")
+        with self.assertRaises(IntakeError) as ctx:
+            validate_output_target(self.source, alias)
+        self.assertEqual(ctx.exception.code, "output_symlink_not_allowed")
 
     @patch("intake_pipeline.subprocess.run")
     def test_reader_pipeline_parses_valid_observation_json(self, mocked_run):

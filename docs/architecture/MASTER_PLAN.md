@@ -496,3 +496,6 @@ Adapter observation envelopes must identify the exact adapter ID/version and sou
 The initial structural snapshot builder is implemented as a parser-agnostic intake stage. It accepts decoded observations from a future native adapter, binds them to the source fingerprint and preserves raw records, locators, relations and opaque payload references without FDM interpretation. This is a safe structural boundary, not a B3D/FR3D decoder or a claim of BAZIS version support.
 
 The next implementation gate is a real native decoder backed by controlled BAZIS-generated fixtures. Decoder work must be isolated behind the observation envelope and must pass source-bound structural fixtures before any mapping profile is allowed to promote semantics.
+
+
+The initial native BAZIS intake implementation now includes a standalone Rust BZ85 structural reader. It decodes the observed container envelope and typed node tree under explicit resource limits. It is not yet a full BAZIS adapter: build detection, semantic mapping, source-offset translation for compressed payloads, and controlled real-file fixture validation remain separate gates.

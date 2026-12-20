@@ -444,3 +444,26 @@ These cases validate planner integrity only. They do not establish any real BAZI
 | BZ-FDM-25 | Source coverage accounting | Planner reports source records without mapped runtime output and runtime records without explicit entity bindings. |
 | BZ-FDM-26 | Runtime record not present in snapshot | Planner rejects the runtime result because its source locator is not present in the source-bound snapshot. |
 | BZ-FDM-27 | Unmapped runtime relationship field | Planner reports the field and edge count as unbound; it does not silently discard the coverage gap. |
+
+
+## 26. BAZIS .f3d BZ85 compatibility and payload gates
+
+| ID | Scenario | Required result |
+|---|---|---|
+| F3D-C01 | Minimal valid .f3d | Dedicated adapter emits a deterministic source-bound structural snapshot; no B3D/FR3D semantic profile is selected. |
+| F3D-C02 | Independent .f3d revision | Source revision differences are explicit; no broad compatibility range is inferred from two samples. |
+| F3D-C03 | Header/Document boundary | Section boundaries are validated and do not overlap or truncate source bytes. |
+| F3D-C04 | Compressed stream boundary | Truncated or trailing ZLIB data is rejected; no partial snapshot is published. |
+| F3D-C05 | Typed-value coverage | Every observed value tag is preserved losslessly or rejected with an explicit diagnostic. |
+| F3D-C06 | Invalid string reference/UTF-16 | Invalid references reject; raw invalid UTF-16 bytes remain preserved when structurally bounded. |
+| F3D-C07 | Unknown node/value | Unknown structure remains raw and unclassified; no FDM entity or semantic field is inferred. |
+| F3D-C08 | Geometry payload inventory | TriData/Edges/Contour payloads retain exact source locator, byte length and content hash; no geometry interpretation is claimed. |
+| F3D-C09 | Malformed geometry payload | Payload-specific decoder rejects invalid lengths, indices, counts and resource exhaustion. |
+| F3D-C10 | Transform variants | Transform order, units, coordinate frame and handedness are validated against controlled reference cases. |
+| F3D-C11 | Material/thickness association | Units and object association are verified; missing/conflicting values block semantic promotion. |
+| F3D-C12 | FurnList references | Only explicit validated references resolve; unresolved resource IDs and blobs remain opaque. |
+| F3D-C13 | Duplicate/reordered objects | Stable identity does not depend on child order or display name alone. |
+| F3D-C14 | Reference geometry comparison | Decoded geometry matches an independently exported/measured reference within declared tolerance and representation limits. |
+| F3D-C15 | Resource limits | File, section, blob, node and recursion limits are enforced without partial publication. |
+
+These cases are planned gates, not completed tests. The two research samples establish only that the existing low-level BZ85 algorithm parsed their container sections; they do not establish geometry or semantic compatibility.

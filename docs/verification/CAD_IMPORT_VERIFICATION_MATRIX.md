@@ -490,3 +490,35 @@ These cases are planned gates, not completed tests. The two research samples est
 | F3D-BZ80-15 | Cross-variant isolation | BZ80/XML fixtures and BZ85/tree fixtures use distinct adapter identities, schemas where necessary and compatibility profiles. |
 
 These cases are planned gates, not completed tests. The single supplied sample establishes a distinct BZ80/XML candidate and sample-specific structure only; it does not establish a general .f3d schema, geometry decoder or hardware semantic compatibility.
+
+
+## 28. Hardware Library domain and installation semantics
+
+| ID | Scenario | Required result |
+|---|---|---|
+| HWL-01 | Definition versus occurrence | Library definition remains unchanged when an occurrence is placed or edited. |
+| HWL-02 | Source identity collision | Same display name/SKU from different source namespaces is not merged without an explicit identity rule. |
+| HWL-03 | Revision pinning | Occurrence references exact definition/variant revisions. |
+| HWL-04 | Variant compatibility | Incompatible parameter ranges or mounting sets are rejected/diagnosed. |
+| HWL-05 | Unit ambiguity | Unknown units block dimensional fit and manufacturing use. |
+| HWL-06 | Frame ambiguity | Unknown coordinate frame blocks transform-dependent mounting checks. |
+| HWL-07 | Transform order | Non-commuting transform fixtures verify declared composition order. |
+| HWL-08 | Physical face mapping | Unknown source side cannot map to FaceA/FaceB or authorize face-sensitive machining. |
+| HWL-09 | Hole requirement versus operation | Importing a hole requirement never creates a CAM operation by itself. |
+| HWL-10 | Hole semantics | Diameter/radius, depth, through/blind and direction conventions require explicit validated mappings. |
+| HWL-11 | Pattern relationships | Feature grouping uses explicit source relationships or verified rules, not proximity alone. |
+| HWL-12 | Geometry purpose | Display mesh cannot substitute for manufacturing geometry. |
+| HWL-13 | Opaque payload | Unknown geometry payload remains source-linked and cannot enter geometry/CAM services. |
+| HWL-14 | Kinematic uncertainty | Angle/rotation-like values do not create joints or motion ranges without verified mapping. |
+| HWL-15 | Clearance dependency | Collision result invalidates when geometry, transform, configuration or tolerance changes. |
+| HWL-16 | Host association | Geometric coincidence alone does not establish a hardware-to-component relation. |
+| HWL-17 | Multi-component installation | Relation cardinality is explicit and supports verified multi-host installations. |
+| HWL-18 | Provenance completeness | Every promoted field has exact source, adapter, profile/rule and evidence provenance. |
+| HWL-19 | Unknown source fields | Unknown fields survive in opaque extensions and do not break known-field import. |
+| HWL-20 | Resource security | External paths and embedded scripts are not executed or resolved implicitly. |
+| HWL-21 | Atomic import | Failed import does not publish a partial library revision. |
+| HWL-22 | Revision invalidation | Definition, requirement, geometry or occurrence changes invalidate dependent checks. |
+| HWL-23 | Manufacturing eligibility | Ambiguous mounting requirements cannot produce machine-ready output. |
+| HWL-24 | Source adapter isolation | BZ80/XML, BZ85/tree and Fasteners.config retain distinct adapter identity and compatibility gates. |
+
+These are domain-contract acceptance requirements. They are not completed tests, implemented importers, or evidence that the inspected BAZIS sample is semantically compatible.

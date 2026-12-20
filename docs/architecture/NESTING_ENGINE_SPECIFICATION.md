@@ -377,3 +377,9 @@ The first N0 output is a deterministic eligibility report, not a layout or place
 The shared diagnostic vocabulary is [forgecore-diagnostic.schema.json](../../schemas/forgecore-diagnostic.schema.json). Diagnostics identify a stable code, domain, severity, subject/revision, evidence references, blocking actions and remediation. A warning does not automatically block Nesting; a diagnostic with `nesting` in `blocking_actions` does. N0 must never mark an occurrence eligible when a required input is unresolved, stale, unsupported or indeterminate.
 
 Synthetic report fixture: `verification/fixtures/nesting-n0/blocked-unresolved-face-mapping.json`. It demonstrates a blocked result only; it is not output from a production N0 validator.
+
+## N0 input safety gates — stock and source diagnostics
+
+The N0 eligibility gate consumes both part-side and stock-side orientation semantics. A Part Definition's Face A/B mapping and face-up policy do not, by themselves, establish which physical face of a decorated stock sheet is upward. Stock Definition therefore carries a face state and a separate mapping state. Unknown/ambiguous stock-face mapping blocks the occurrence when compatible material/thickness stock exists; equivalent stock faces may explicitly declare mapping not applicable.
+
+The FDM job snapshot may carry structured source diagnostics. Any source diagnostic whose `blocking_actions` includes `nesting` must be propagated into the N0 report and prevent eligibility. Severity alone is not a substitute for an explicit action scope; downstream consumers must honor the blocking action list.

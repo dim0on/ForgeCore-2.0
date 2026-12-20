@@ -168,6 +168,55 @@
           }
         }
       }
+    },
+    "container_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format_candidate",
+        "file_bytes",
+        "marker_offset",
+        "compressed_document_bytes",
+        "decompressed_document_bytes",
+        "header_node_count",
+        "document_node_count",
+        "limitations"
+      ],
+      "properties": {
+        "format_candidate": {
+          "type": "string"
+        },
+        "file_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "marker_offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compressed_document_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decompressed_document_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "header_node_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "document_node_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

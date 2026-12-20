@@ -189,7 +189,7 @@ def build_snapshot(source: Path, observations: dict[str, Any], snapshot_schema: 
         "records": data["records"],
         "opaque_payloads": payloads,
         "diagnostics": data.get("diagnostics", []),
-        "container_report": data.get("container_report"),
+        **({"container_report": data["container_report"]} if "container_report" in data else {}),
         "limitations": [
             "This snapshot preserves adapter-decoded source observations; it is not a native BAZIS decoder.",
             "Record types, field values and relationships remain source-level facts without FDM semantic mapping.",

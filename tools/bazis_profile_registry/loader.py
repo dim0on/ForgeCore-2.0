@@ -62,8 +62,19 @@ def validate_semantics(profile: dict[str, Any], source: str) -> None:
     status = profile["profile_status"]
     src = profile["source"]
     if status in {"active", "deprecated"}:
+        if not src.get("product") or not src["product"].strip():
+            raise ProfileError("missing_exact_product", f"{source}: exact source product/module required")
         if not src.get("build") or src["build"].strip().lower() in {"unknown", "latest", "any", "*"}:
             raise ProfileError("missing_exact_build", f"{source}: exact source build required")
+        required_revision = {
+            "native_b3d": "format_revision",
+            "native_fr3d": "format_revision",
+            "script_api": "api_revision",
+            "production_xml": "exporter_revision",
+        }[src["path"]]
+        if not src.get(required_revision) or not str(src[required_revision]).strip():
+            raise ProfileError("missing_exact_path_revision",
+                               f"{source}: exact {required_revision} required for {src['path']}")
         if not profile["fixture_set"]["fixture_ids"] or not profile["rules"]:
             raise ProfileError("missing_fixtures_or_rules", f"{source}: fixtures and rules are required")
 
@@ -117,6 +128,18 @@ def validate_semantics(profile: dict[str, Any], source: str) -> None:
 
     if status == "active" and verified_count == 0:
         raise ProfileError("no_verified_capability", f"{source}: no verified rules")
+    if status in {"active", "deprecated"}:
+        fixture_ids = set(profile["fixture_set"]["fixture_ids"])
+        for rule in profile["rules"]:
+            if rule["evidence_status"] != "verified":
+                continue
+            for evidence_id in rule["evidence_refs"]:
+                evidence = next(item for item in profile["evidence_manifest"]
+                                if item["evidence_id"] == evidence_id)
+                if evidence["kind"] == "fixture_run" and evidence["reference"] not in fixture_ids:
+                    raise ProfileError("fixture_evidence_outside_profile_set",
+                                       f"{source}: rule {rule['rule_id']} cites fixture "
+                                       f"{evidence['reference']} outside fixture_set")
 
 
 def load_registry(profile_dir: Path, schema_path: Path, fixture_catalog_path: Path) -> list[dict[str, Any]]:
@@ -139,6 +162,14 @@ def load_registry(profile_dir: Path, schema_path: Path, fixture_catalog_path: Pa
             raise ProfileError("unknown_fixture_reference",
                                f"{path}: unknown fixture IDs {sorted(unknown_fixtures)}")
         if profile["profile_status"] in {"active", "deprecated"}:
+            expected_fixture_path = profile["source"]["path"]
+            wrong_path = [
+                fid for fid in profile["fixture_set"]["fixture_ids"]
+                if fixture_map[fid]["source_path"] != expected_fixture_path
+            ]
+            if wrong_path:
+                raise ProfileError("fixture_source_path_mismatch",
+                                   f"{path}: fixtures do not match {expected_fixture_path}: {sorted(wrong_path)}")
             not_passed = [
                 fid for fid in profile["fixture_set"]["fixture_ids"]
                 if fixture_map[fid]["status"] != "passed"

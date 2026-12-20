@@ -5,8 +5,9 @@ and the provider-neutral geometry service. It does not repair geometry, pack par
 or create placements.
 """
 from collections import defaultdict
-from validator import validate_job_snapshot, validate_planar_region_descriptor
+from validator import validate_job_snapshot, validate_planar_region_descriptor, validate_semantics
 from geometry_service import ResourceReference
+from snapshot_runtime import FDMPartProfileResolver
 
 
 SUPPORTED_ORIENTATION_POLICIES = {"fixed", "orthogonal-90"}
@@ -28,7 +29,7 @@ def _vector_is_direction(value):
     )
 
 
-def evaluate_nesting_eligibility(snapshot, geometry_service, validator_version="0.1.0"):
+def evaluate_nesting_eligibility(snapshot, geometry_service, part_profile_resolver=None, validator_version="0.1.0"):
     """Return a deterministic per-occurrence N0 report for the supplied snapshot."""
     diagnostics = []
     evaluations = []
@@ -93,6 +94,54 @@ def evaluate_nesting_eligibility(snapshot, geometry_service, validator_version="
         material = materials.get(occurrence.get("material_id"))
         if part is None:
             block("NESTING_PART_REVISION_UNRESOLVED", "The exact Part Definition revision is not present in the input snapshot.")
+        elif part_profile_resolver is None:
+            uncertain("NESTING_FDM_PROFILE_RESOLVER_UNAVAILABLE", "The exact FDM Part Profile resource has not been resolved.")
+        else:
+            profile_ref = part.get("profile_resource", {})
+            profile_result = part_profile_resolver.resolve_part_profile(ResourceReference(
+                profile_ref.get("resource_id", ""), profile_ref.get("revision", ""),
+                profile_ref.get("content_fingerprint", "")
+            ))
+            if profile_result.outcome != "success_exact":
+                uncertain("NESTING_FDM_PROFILE_RESOURCE_UNRESOLVED", "The exact FDM Part Profile revision or fingerprint could not be verified.")
+            else:
+                resolved_profile = profile_result.value
+                for error in validate_semantics(resolved_profile):
+                    block("NESTING_FDM_PROFILE_INVALID", error)
+                definition = resolved_profile.get("part_definition", {})
+                if definition.get("entity_id") != part.get("part_definition_id") or definition.get("revision") != part.get("part_revision"):
+                    block("NESTING_FDM_PROFILE_IDENTITY_MISMATCH", "Resolved FDM Part Profile identity/revision does not match the job snapshot.")
+                if definition.get("material_id") != part.get("material_id"):
+                    block("NESTING_FDM_PROFILE_MATERIAL_MISMATCH", "Resolved FDM Part Profile material does not match the job snapshot.")
+                profile_thickness = _length_mm(definition.get("nominal_dimensions", {}).get("thickness"))
+                snapshot_thickness = _length_mm(part.get("nominal_thickness"))
+                if profile_thickness is None or snapshot_thickness is None or abs(profile_thickness - snapshot_thickness) > 1e-6:
+                    block("NESTING_FDM_PROFILE_THICKNESS_MISMATCH", "Resolved FDM Part Profile thickness does not match the job snapshot.")
+                faces = resolved_profile.get("physical_faces", [])
+                if any(face.get("mapping_confidence") != "verified" for face in faces):
+                    block("NESTING_FDM_PROFILE_FACE_MAPPING_UNVERIFIED", "Resolved FDM Part Profile does not contain verified Face A/Face B mappings.")
+                face_states = [face.get("state") for face in faces]
+                derived_face_state = "asymmetric" if "asymmetric" in face_states else (
+                    "unknown" if "unknown" in face_states else (
+                        "equivalent" if face_states and all(value == "equivalent" for value in face_states) else "known"
+                    )
+                )
+                if derived_face_state != part.get("face_state"):
+                    block("NESTING_FDM_PROFILE_FACE_STATE_MISMATCH", "Resolved FDM face state does not match the job snapshot projection.")
+                profile_grain = definition.get("grain_direction")
+                if part.get("grain_state") == "known" and not _vector_is_direction(profile_grain):
+                    block("NESTING_FDM_PROFILE_GRAIN_MISSING", "Job snapshot declares a grain direction that is absent from the resolved FDM Part Profile.")
+                if part.get("grain_state") == "not-applicable" and _vector_is_direction(profile_grain):
+                    block("NESTING_FDM_PROFILE_GRAIN_STATE_MISMATCH", "Job snapshot declares no grain direction but the resolved FDM Part Profile contains one.")
+                geometry_resources = [
+                    resource for geometry_set in resolved_profile.get("geometry_sets", [])
+                    for resource in geometry_set.get("resources", [])
+                ]
+                nesting_ref = part.get("nesting_profile_resource", {})
+                if not any(resource.get("resource_id") == nesting_ref.get("resource_id")
+                           and resource.get("revision") == nesting_ref.get("revision")
+                           for resource in geometry_resources):
+                    block("NESTING_FDM_PROFILE_REGION_REFERENCE_MISMATCH", "Resolved FDM Part Profile does not reference the exact nesting-region resource revision declared by the job snapshot.")
         if material is None:
             block("NESTING_MATERIAL_UNRESOLVED", "The occurrence material does not resolve to a Material Definition.")
         elif material.get("identity_state") != "resolved":

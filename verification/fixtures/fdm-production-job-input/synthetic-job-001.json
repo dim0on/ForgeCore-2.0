@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "catalog_version": "0.1.0",
+  "snapshot_id": "snapshot:job-001",
+  "snapshot_revision": "snapshotrev:1",
+  "source_fingerprint": "sha256:synthetic-snapshot",
+  "job": {
+    "job_id": "job:001",
+    "revision": "jobrev:3",
+    "state": "prepared",
+    "display_name": "Synthetic panel batch",
+    "orientation_policy": "orthogonal-90",
+    "grain_policy": "preserve"
+  },
+  "materials": [
+    {
+      "material_id": "mat:mdf-19",
+      "revision": "matrev:1",
+      "display_name": "MDF 19 mm",
+      "identity_state": "resolved",
+      "material_class": "sheet-good",
+      "nominal_thickness": {
+        "value": 19,
+        "unit": "mm",
+        "dimension": "length"
+      },
+      "texture_direction": "fixed"
+    }
+  ],
+  "part_definitions": [
+    {
+      "part_definition_id": "part:door-01",
+      "part_revision": "partrev:4",
+      "profile_resource": {
+        "resource_id": "fdm:part-door-01",
+        "revision": "partrev:4",
+        "content_fingerprint": "sha256:part-profile"
+      },
+      "nesting_profile_resource": {
+        "resource_id": "cgm:door-01-nesting",
+        "revision": "geomrev:12",
+        "content_fingerprint": "sha256:planar-region"
+      },
+      "material_id": "mat:mdf-19",
+      "nominal_thickness": {
+        "value": 19,
+        "unit": "mm",
+        "dimension": "length"
+      },
+      "face_mapping_state": "verified",
+      "grain_state": "known",
+      "grain_direction": [
+        1,
+        0
+      ]
+    }
+  ],
+  "occurrences": [
+    {
+      "occurrence_id": "occ:door-01-a",
+      "part_definition_id": "part:door-01",
+      "part_revision": "partrev:4",
+      "quantity": 2,
+      "material_id": "mat:mdf-19",
+      "orientation_policy": "inherit",
+      "grain_policy": "inherit",
+      "face_up_policy": "face-a"
+    }
+  ],
+  "stocks": [
+    {
+      "stock_id": "stock:mdf-2440x1220",
+      "revision": "stockrev:2",
+      "display_name": "MDF 2440 x 1220 x 19",
+      "material_id": "mat:mdf-19",
+      "thickness": {
+        "value": 19,
+        "unit": "mm",
+        "dimension": "length"
+      },
+      "length": {
+        "value": 2440,
+        "unit": "mm",
+        "dimension": "length"
+      },
+      "width": {
+        "value": 1220,
+        "unit": "mm",
+        "dimension": "length"
+      },
+      "available_quantity": 4,
+      "identity_state": "resolved",
+      "face_state": "known"
+    }
+  ],
+  "diagnostics": []
+}

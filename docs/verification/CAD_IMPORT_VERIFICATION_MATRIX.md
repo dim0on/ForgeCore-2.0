@@ -438,3 +438,5 @@ These are contract-level verification scenarios. They do not assert that a BAZIS
 | BZ-FDM-23 | Relationship endpoint entity type is not allowed | Assembly rejects the relation even when the target locator exists. |
 
 These cases validate planner integrity only. They do not establish any real BAZIS relation type or source identity.
+
+| BZ-FDM-24 | Relationship source order | Runtime and planner preserve the original zero-based relationship observation index; no layer-order semantics are inferred from it. |

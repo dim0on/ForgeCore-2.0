@@ -21,7 +21,25 @@ def profile():
 def observation(value=4002, adapter="test.reader", version="1.2.0"):
     return {"observation_schema_version": "1.0", "adapter_id": adapter, "adapter_version": version,
         "source_sha256": "a" * 64, "data": {"records": [{"locator": "document/root/children/0",
-        "raw_fields": {"typed_value": {"kind": "i32", "value": value}}}]}}
+        "raw_fields": {"typed_value": {"kind": "i32", "value": value}}, "relationships": []}]}}
+
+def relation_profile(cardinality="many"):
+    p = profile()
+    p["rules"][0]["transform"] = {"kind": "relation",
+        "parameters": {"relation_type": "panel_child", "cardinality": cardinality}}
+    p["rules"][0]["target_field"] = "part.children"
+    return p
+
+def relation_observation(targets=("document/root/children/1",)):
+    source = {"locator": "document/root/children/0",
+        "raw_fields": {"typed_value": {"kind": "i32", "value": 4002}},
+        "relationships": [{"relation_type": "panel_child", "target_locator": target, "raw_value": 1}
+                          for target in targets]}
+    children = [{"locator": target, "raw_fields": {"typed_value": {"kind": "i32", "value": 7}},
+                 "relationships": []} for target in targets]
+    return {"observation_schema_version": "1.0", "adapter_id": "test.reader",
+        "adapter_version": "1.2.0", "source_sha256": "a" * 64,
+        "data": {"records": [source, *children]}}
 
 class RuntimeTests(unittest.TestCase):
     def setUp(self):
@@ -60,6 +78,31 @@ class RuntimeTests(unittest.TestCase):
         result = execute_profile(p, self.identity, observation())
         self.assertEqual(result["mapping_status"], "no_semantics_promoted")
         self.assertEqual(result["diagnostics"][0]["code"], "rule_not_verified")
+    def test_explicit_relationship_resolves_existing_target_with_provenance(self):
+        result = execute_profile(relation_profile(), self.identity, relation_observation())
+        edge = result["records"][0]["relationships"]["part.children"][0]
+        self.assertEqual(edge["target_locator"], "document/root/children/1")
+        self.assertEqual(edge["rule_id"], "PANEL.TYPE")
+
+    def test_relationship_dangling_target_rejected(self):
+        obs = relation_observation()
+        obs["data"]["records"] = obs["data"]["records"][:1]
+        with self.assertRaises(ProfileError) as ctx:
+            execute_profile(relation_profile(), self.identity, obs)
+        self.assertEqual(ctx.exception.code, "runtime_relation_target_missing")
+
+    def test_one_cardinality_rejects_multiple_targets(self):
+        obs = relation_observation(("document/root/children/1", "document/root/children/2"))
+        with self.assertRaises(ProfileError) as ctx:
+            execute_profile(relation_profile("one"), self.identity, obs)
+        self.assertEqual(ctx.exception.code, "runtime_relation_cardinality_conflict")
+
+    def test_unknown_relation_type_is_not_guessed(self):
+        obs = relation_observation()
+        obs["data"]["records"][0]["relationships"][0]["relation_type"] = "unmapped_edge"
+        result = execute_profile(relation_profile(), self.identity, obs)
+        self.assertEqual(result["records"][0]["relationships"], {"part.children": []})
+
     def test_conflicting_target_rules_fail_closed(self):
         p = profile()
         rule = dict(p["rules"][0])

@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "report_id": "nesting-report:job-001:1",
+  "input_snapshot": {
+    "snapshot_id": "snapshot:job-001",
+    "snapshot_revision": "snapshotrev:1",
+    "source_fingerprint": "sha256:synthetic-snapshot"
+  },
+  "validator": {
+    "validator_id": "forgecore.nesting.n0",
+    "version": "0.1.0"
+  },
+  "overall_state": "blocked",
+  "evaluations": [
+    {
+      "occurrence_id": "occ:door-01-a",
+      "part_definition_id": "part:door-01",
+      "part_revision": "partrev:4",
+      "requested_quantity": 2,
+      "state": "blocked",
+      "geometry_resource": {
+        "resource_id": "cgm:door-01-nesting",
+        "revision": "geomrev:12",
+        "content_fingerprint": "sha256:planar-region"
+      },
+      "diagnostic_ids": [
+        "diag:n0:face-map-unknown:occ-01"
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "diagnostic_id": "diag:n0:face-map-unknown:occ-01",
+      "code": "NESTING_FACE_MAPPING_UNRESOLVED",
+      "domain": "nesting",
+      "severity": "blocking",
+      "message": "Physical face mapping is unresolved for this occurrence.",
+      "subject": {
+        "subject_type": "part-occurrence",
+        "subject_id": "occ:door-01-a",
+        "revision": "occ-rev:1"
+      },
+      "blocking_actions": [
+        "nesting",
+        "cam-planning",
+        "nc-release"
+      ],
+      "evidence_refs": [
+        {
+          "resource_id": "fdm:part-door-01",
+          "revision": "partrev:4",
+          "fingerprint": "sha256:part-profile"
+        }
+      ],
+      "remediation": "Resolve Face A/Face B mapping from verified source evidence or an explicit reviewed override."
+    }
+  ]
+}

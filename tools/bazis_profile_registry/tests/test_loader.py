@@ -190,7 +190,7 @@ class RegistryTests(unittest.TestCase):
             catalog = json.loads((root / "verification" / "fixtures" / catalog_path.name).read_text())
             fixture = next(item for item in catalog["fixtures"] if item["id"] == "BZ-F01")
             fixture["status"] = "passed"
-            fixture["evidence_refs"] = []
+            fixture["evidence_refs"] = ["EV-OTHER"]
             catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
 
             profile = make_profile()

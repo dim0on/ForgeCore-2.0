@@ -17,6 +17,7 @@ on:
       - "verification/fixtures/bazis-fixtures.catalog.json"
       - "profiles/bazis/**"
       - "tools/bazis_profile_registry/**"
+      - "tools/bazis_source_probe/**"
       - ".github/workflows/bazis-profile-registry.yml"
 
 jobs:

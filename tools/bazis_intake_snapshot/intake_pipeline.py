@@ -58,13 +58,13 @@ def publish_snapshot(output: Path, snapshot: dict[str, Any]) -> None:
     temporary_path: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", newline="\\n",
+            mode="w", encoding="utf-8", newline="\n",
             dir=output.parent, prefix=f".{output.name}.", suffix=".tmp",
             delete=False
         ) as stream:
             temporary_path = Path(stream.name)
             json.dump(snapshot, stream, ensure_ascii=False, indent=2)
-            stream.write("\\n")
+            stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary_path, output)
@@ -110,8 +110,7 @@ def main() -> int:
             read_json(args.observation_schema),
             read_json(args.structure_schema),
         )
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        publish_snapshot(output, snapshot)
     except (IntakeError, OSError) as exc:
         code = exc.code if isinstance(exc, IntakeError) else "intake_pipeline_failed"
         print(json.dumps({"status": "rejected", "code": code, "message": str(exc)}, ensure_ascii=False))

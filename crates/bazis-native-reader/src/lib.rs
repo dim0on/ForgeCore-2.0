@@ -347,6 +347,7 @@ mod tests {
     fn parses_observed_bz85_container_and_tree() {
         let report = parse_bytes(&sample_file(), "fixture.b3d").unwrap();
         assert_eq!(report.format_candidate, "bazis_bz85_container");
+        assert_eq!(report.source_sha256.len(), 64);
         assert_eq!(report.header.node_count, 1);
         assert_eq!(report.document.node_count, 2);
         assert_eq!(report.document.root.children[0].name.as_deref(), Some("Panel"));

@@ -50,6 +50,14 @@ class NestingN0Tests(unittest.TestCase):
  def test_not_applicable_grain_does_not_require_direction_vectors(self):
   job=json.loads(json.dumps(self.job)); job["part_definitions"][0]["grain_state"]="not-applicable"; job["part_definitions"][0].pop("grain_direction",None); job["stocks"][0].pop("grain_direction",None)
   report=self.evaluate(job); self.assertEqual("eligible",report["overall_state"])
+ def test_unknown_stock_face_mapping_blocks_nesting(self):
+  job=json.loads(json.dumps(self.job)); job["stocks"][0]["face_mapping_state"]="unknown"
+  report=self.evaluate(job); self.assertEqual("blocked",report["evaluations"][0]["state"])
+  self.assertIn("NESTING_STOCK_FACE_MAPPING_UNRESOLVED",[x["code"] for x in report["diagnostics"]])
+ def test_source_diagnostic_blocking_nesting_is_honored(self):
+  job=json.loads(json.dumps(self.job)); job["diagnostics"]=[{"diagnostic_id":"diag:source","code":"FDM_PROFILE_INVALID","domain":"fdm","severity":"blocking","message":"Part profile is invalid","blocking_actions":["nesting"]}]
+  report=self.evaluate(job); self.assertEqual("blocked",report["evaluations"][0]["state"])
+  self.assertIn("NESTING_SOURCE_DIAGNOSTIC_BLOCKS",[x["code"] for x in report["diagnostics"]])
  def test_incompatible_stock_blocks_nesting(self):
   job=json.loads(json.dumps(self.job)); job["stocks"][0]["thickness"]["value"]=18
   report=self.evaluate(job); self.assertEqual("blocked",report["evaluations"][0]["state"])

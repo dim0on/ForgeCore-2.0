@@ -157,13 +157,15 @@ class AssemblyPlannerTests(unittest.TestCase):
                 "rule_id": "R-REL",
                 "profile_id": "test.profile",
                 "profile_revision": "1",
-                "evidence_refs": ["EV-REL"]
+                "evidence_refs": ["EV-REL"],
+                "source_observation_index": 3
             }]
         }
         result = build_candidates(plan, self.snapshot, runtime)
         part = next(x for x in result["entity_candidates"] if x["source_locator"].endswith("Panel[0]"))
         self.assertEqual(part["relations"][0]["relation_type"], "uses_material")
         self.assertEqual(part["relations"][0]["target_locator"], "/Document/Material[0]")
+        self.assertEqual(part["relations"][0]["source_observation_index"], 3)
 
     def test_relation_type_mismatch_rejected(self):
         plan = copy.deepcopy(self.plan)

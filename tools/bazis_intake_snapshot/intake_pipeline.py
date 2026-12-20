@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -40,6 +41,17 @@ def run_reader(source: Path, reader: Path | None, crate_manifest: Path,
     return observations
 
 
+def validate_output_target(source: Path, output: Path) -> None:
+    if output.is_symlink():
+        raise IntakeError("output_symlink_not_allowed", "Output path must not be a symbolic link")
+    if output.exists():
+        try:
+            if os.path.samefile(source, output):
+                raise IntakeError("output_is_source", "Output path resolves to the source artifact")
+        except OSError as exc:
+            raise IntakeError("output_identity_check_failed", str(exc)) from exc
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
@@ -63,6 +75,7 @@ def main() -> int:
         output = args.output.absolute()
         if source == output:
             raise IntakeError("output_is_source", "Output path must not overwrite the source artifact")
+        validate_output_target(source, output)
         crate_manifest = root / "crates" / "bazis-native-reader" / "Cargo.toml"
         observations = run_reader(source, args.reader, crate_manifest, args.cargo, args.timeout)
         snapshot = build_snapshot(

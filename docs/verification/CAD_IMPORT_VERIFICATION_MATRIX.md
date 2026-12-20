@@ -287,3 +287,21 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-FR-12 | Observation envelope schema | Adapter observations must conform to the declared envelope schema. |
 | BZ-FR-13 | Adapter identity binding | Observation adapter ID/version must exactly match the fixture manifest. |
 | BZ-FR-14 | Source fingerprint binding | Observation source SHA-256 must match the source independently fingerprinted by the runner. |
+
+## 19. BAZIS structural snapshot builder
+
+| ID | Scenario | Required result |
+|---|---|---|
+| BZ-IN-01 | Valid source-bound observation envelope | Produce schema-valid structural snapshot with source fingerprint and adapter provenance. |
+| BZ-IN-02 | Observation/source hash mismatch | Reject before record snapshot publication. |
+| BZ-IN-03 | Duplicate source record locator | Reject; do not merge or overwrite records. |
+| BZ-IN-04 | Missing parent locator target | Reject dangling hierarchy reference. |
+| BZ-IN-05 | Missing relationship target | Reject dangling source relationship. |
+| BZ-IN-06 | Parent hierarchy cycle | Reject cyclic parent graph; ordinary non-parent relationships may remain cyclic. |
+| BZ-IN-07 | Valid opaque byte-span reference | Verify bounds and SHA-256 against original source bytes; preserve locator/offset/length/hash. |
+| BZ-IN-08 | Opaque payload hash mismatch | Reject the snapshot. |
+| BZ-IN-09 | Opaque payload outside source bounds | Reject the snapshot. |
+| BZ-IN-10 | Source mutation during snapshot | Detect changed fingerprint and reject publication. |
+| BZ-IN-11 | Unresolved source identity | Keep identity unresolved and profile resolution not_attempted. |
+| BZ-IN-12 | Face/finish/machining raw values | Preserve raw values without assigning FaceA/FaceB or FDM semantics. |
+| BZ-IN-13 | Symlink/non-regular source | Reject unsafe source path. |

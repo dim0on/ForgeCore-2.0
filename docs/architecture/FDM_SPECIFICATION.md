@@ -810,3 +810,26 @@ CAM setup planning MUST resolve the relationship between part faces, sheet top/b
 In-plane rotation changes the part's orientation within the sheet plane. A face flip changes which physical face is presented toward the sheet top/machine side and transforms the face/feature mapping. Mirror is a separate geometric transformation and is not a synonym for physical flipping.
 
 The FDM model MUST preserve the physical face identity through all these transformations. A display label such as "front" may be derived for a particular setup, but must not replace stable face identity.
+
+
+## 19. Hardware library and installation semantics
+
+The format-neutral [Hardware Library Contract](HARDWARE_LIBRARY_CONTRACT.md) defines the detailed domain boundary for reusable hardware and its installation in assemblies. FDM MUST preserve the distinction between:
+
+- reusable HardwareLibrary / HardwareDefinition / HardwareVariant catalog entities;
+- HardwareGeometry resources and their declared purpose;
+- MountingRequirementSet / MountingFeatureRequirement declarations;
+- HardwareOccurrence instances placed in an assembly;
+- HardwareInstallation relations to one or more host components;
+- host-part design/manufacturing features;
+- CAM operations and machine-specific execution plans.
+
+A hardware occurrence references exact definition and variant revisions. Placement and host association belong to the assembly/document context and MUST NOT mutate the reusable catalog definition.
+
+Mounting requirements describe design intent and compatibility constraints. They are not automatically host-part features and are not CAM instructions. A required hole, slot or recess may be represented as a requirement candidate, but it MUST NOT become a validated manufacturing feature or CAM operation until its geometry, units, coordinate frame, physical side, access direction, host association and applicable generation rule are verified.
+
+Hardware geometry resources MUST declare whether they are intended for visualization, clearance, installation templates or manufacturing. A display mesh or opaque vendor payload MUST NOT be treated as canonical manufacturing geometry. Resource identity, content hash, units, coordinate frame, transform and source provenance are required wherever available.
+
+FDM semantic relations MUST express explicit relation types and cardinality. Geometric coincidence, matching display names, equal coordinates or tree containment MUST NOT independently establish that a hardware occurrence is installed on a particular component or that a hole requirement belongs to a particular part.
+
+Unknown units, frames, physical-side mappings, hole semantics, source relationships or geometry representations remain unresolved. They may be retained for inspection with provenance, but MUST block dependent fit, installation and manufacturing eligibility. Definition, variant, requirement, geometry, occurrence and host-part revisions participate in dependency tracking and invalidate affected derived checks.

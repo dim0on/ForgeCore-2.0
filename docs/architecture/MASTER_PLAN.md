@@ -522,3 +522,29 @@ The [BAZIS-to-FDM Assembly Contract](BAZIS_FDM_ASSEMBLY_CONTRACT.md) defines the
 The contract separates source decoding, semantic mapping, FDM assembly, CGM geometry validation and manufacturing eligibility. It preserves property-level provenance, source identity, ordered face-covering stacks, edge associations and opaque payloads. Unknown or conflicting manufacturing semantics remain blocked; a recognized feature is not automatically a manufacturing operation.
 
 The initial implementation target is a deterministic planner/validator over synthetic source-bound runtime results. It must not claim real BAZIS panel classification, production material/face/edge mappings, geometry decoding or nesting/CAM/NC readiness. The associated BZ-FDM-01..18 scenarios are acceptance requirements, not completed tests.
+
+
+## 27. Additional BAZIS format families — staged intake roadmap
+
+Research recorded in `docs/research/BAZIS_ADDITIONAL_FORMATS_INTAKE_ROADMAP.md` identifies additional BAZIS artifacts that may support future manufacturing workflows. These are separate adapter and domain boundaries; they MUST NOT be folded into the current B3D/FR3D semantic path merely because some share container mechanics.
+
+The current P0 remains the read-only B3D/FR3D structural intake, evidence-gated Mapping Profile, FDM assembly, and geometry/DXF vertical slice. No additional format is promoted to P0 by this research.
+
+### 27.1 Candidate extensions
+
+- **BAZIS `.f3d`:** investigate a dedicated adapter. Reuse the low-level BZ85 transport/container decoder only if byte-level fixtures confirm the shared envelope. Keep a distinct format adapter identity, source identity/revision, semantic decoder, mapping profile and fixture set. Do not reuse B3D/FR3D object semantics by assumption. Geometry payload decoding and topology validation are explicit prerequisites.
+- **BAZIS cutting-result XML:** treat as a separate exchange/result artifact with its own schema/versioned importer and result-domain model for orders, parts, boards, patterns, placements, edge data, statistics and remnants where present. It may serve as a differential oracle for controlled comparisons, but it is not the source of truth for ForgeCore's nesting algorithm and must not be conflated with native nesting input or output.
+- **`Fasteners.config`:** treat as a separate fastener-library format and domain boundary. A future adapter may expose fastener definitions, groups, dimensions, mounting planes, hole requirements, orientation and resource references. It is not a BZ85 document by default and must not be routed through the native B3D reader. Promotion requires a concrete hardware-intake workflow and controlled fixtures.
+- **BRX label templates:** treat as a separate template-import path into ForgeCore's own declarative label model. Decode known wrapper/Base64/XML structures without executing embedded PascalScript or other source scripts. Unknown expressions and script-dependent behavior remain diagnostic/unsupported. The product direction remains ForgeCore-owned label editing and PDF output; direct printer-driver integration and raster export are not implied.
+
+### 27.2 Deferred formats
+
+`.cutparams` may later receive a dedicated cutting-settings adapter if a real workflow requires it. Opaque `.cutres` payloads and reporting/template families such as `.fr3`, `.bzfr`, `.frw`, `.ldw` and `.xbir` remain deferred until a specific production use case, access path and validation corpus exist.
+
+### 27.3 Promotion gates
+
+Every additional adapter requires: exact source identity and revision strategy; a documented container/encoding boundary; loss-aware raw observation; versioned schema and adapter identity; synthetic or cleared controlled fixtures; negative/malformed-input tests; source-to-domain mapping evidence; differential checks where an independent export exists; and explicit unsupported/opaque diagnostics. Shared low-level code does not imply shared semantic compatibility. No private production project bytes, customer geometry, resource paths or identifying metadata may enter public fixtures.
+
+### 27.4 Priority rule
+
+The next format is selected by demonstrated production value and availability of controlled evidence, not by ease of parsing or the number of observed records. Work on these extensions must not delay or weaken current B3D/FR3D P0 acceptance gates.

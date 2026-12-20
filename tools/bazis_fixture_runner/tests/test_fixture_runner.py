@@ -1,4 +1,5 @@
 import sys
+import hashlib
 import json
 import tempfile
 import unittest
@@ -26,7 +27,13 @@ class FixtureRunnerTests(unittest.TestCase):
                 {"pointer": "/panel/face", "expected": "unknown"},
             ],
         }
-        self.observations = {"panel": {"type": 4002, "face": "unknown"}}
+        self.observations = {
+            "observation_schema_version": "1.0",
+            "adapter_id": "test.adapter",
+            "adapter_version": "0.0.1",
+            "source_sha256": hashlib.sha256(b"synthetic fixture bytes").hexdigest(),
+            "data": {"panel": {"type": 4002, "face": "unknown"}},
+        }
 
     def tearDown(self):
         self.temp.cleanup()
@@ -38,10 +45,30 @@ class FixtureRunnerTests(unittest.TestCase):
         self.assertEqual(len(record["source"]["sha256"]), 64)
 
     def test_mismatch_fails(self):
-        self.observations["panel"]["face"] = "FaceA"
+        self.observations["data"]["panel"]["face"] = "FaceA"
         record = execute(self.manifest, self.observations, self.source, self.catalog)
         self.assertEqual(record["status"], "failed")
         self.assertEqual(record["assertions"][1]["status"], "failed")
+
+    def test_adapter_identity_mismatch_rejected(self):
+        self.observations["adapter_version"] = "9.9.9"
+        with self.assertRaises(FixtureError) as ctx:
+            execute(self.manifest, self.observations, self.source, self.catalog)
+        self.assertEqual(ctx.exception.code, "adapter_identity_mismatch")
+
+    def test_observation_source_fingerprint_mismatch_rejected(self):
+        self.observations["source_sha256"] = "0" * 64
+        with self.assertRaises(FixtureError) as ctx:
+            execute(self.manifest, self.observations, self.source, self.catalog)
+        self.assertEqual(ctx.exception.code, "observation_source_mismatch")
+
+    def test_observation_schema_is_valid(self):
+        root = Path(__file__).resolve().parents[3]
+        schema = json.loads((root / "schemas" / "bazis-adapter-observations.schema.json").read_text())
+        errors = list(Draft202012Validator(
+            schema, format_checker=FormatChecker()
+        ).iter_errors(self.observations))
+        self.assertEqual(errors, [])
 
     def test_unknown_fixture_rejected(self):
         self.manifest["fixture_id"] = "BZ-F99"

@@ -67,13 +67,6 @@ fn main() {
         std::process::exit(2);
     }
     let source = PathBuf::from(source_arg);
-    let bytes = match std::fs::read(&source) {
-        Ok(value) => value,
-        Err(error) => {
-            eprintln!("cannot read source: {error}");
-            std::process::exit(2);
-        }
-    };
     let report = match parse_file(&source) {
         Ok(value) => value,
         Err(error) => {
@@ -89,7 +82,7 @@ fn main() {
         "observation_schema_version": "1.0",
         "adapter_id": ADAPTER_ID,
         "adapter_version": ADAPTER_VERSION,
-        "source_sha256": digest(&bytes),
+        "source_sha256": report.source_sha256,
         "data": {
             "records": records,
             "opaque_payloads": [],

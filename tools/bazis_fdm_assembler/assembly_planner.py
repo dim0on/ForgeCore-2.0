@@ -180,6 +180,7 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
                     "profile_revision": edge["profile_revision"],
                     "evidence_refs": edge["evidence_refs"],
                     "raw_value": edge.get("raw_value"),
+                    "source_observation_index": edge.get("source_observation_index"),
                 })
 
     return {

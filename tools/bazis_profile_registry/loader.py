@@ -142,6 +142,35 @@ def validate_semantics(profile: dict[str, Any], source: str) -> None:
                                        f"{evidence['reference']} outside fixture_set")
 
 
+
+def validate_fixture_evidence(profile: dict[str, Any], fixture_map: dict[str, dict[str, Any]],
+                               source: str) -> None:
+    evidence_by_id = {e["evidence_id"]: e for e in profile["evidence_manifest"]}
+    for rule in profile["rules"]:
+        if rule["evidence_status"] != "verified":
+            continue
+        fixture_evidence = [
+            evidence_by_id[eid] for eid in rule["evidence_refs"]
+            if evidence_by_id[eid]["kind"] == "fixture_run"
+        ]
+        if profile["profile_status"] == "active" and not fixture_evidence:
+            raise ProfileError("verified_rule_without_fixture_evidence",
+                               f"{source}: verified rule {rule['rule_id']} lacks fixture-run evidence")
+        for evidence in fixture_evidence:
+            fixture_id = evidence["reference"]
+            fixture = fixture_map.get(fixture_id)
+            if fixture is None or fixture["status"] != "passed":
+                raise ProfileError("fixture_evidence_not_passed",
+                                   f"{source}: evidence {evidence['evidence_id']} does not reference a passed fixture")
+            if fixture_id not in profile["fixture_set"]["fixture_ids"]:
+                raise ProfileError("fixture_evidence_outside_profile_set",
+                                   f"{source}: evidence {evidence['evidence_id']} is outside the profile fixture set")
+            if evidence["evidence_id"] not in fixture["evidence_refs"]:
+                raise ProfileError("fixture_catalog_evidence_mismatch",
+                                   f"{source}: fixture {fixture_id} does not cite "
+                                   f"profile evidence {evidence['evidence_id']}")
+
+
 def load_registry(profile_dir: Path, schema_path: Path, fixture_catalog_path: Path) -> list[dict[str, Any]]:
     schema = read_json(schema_path)
     fixture_schema_path = schema_path.with_name("bazis-fixture-catalog.schema.json")
@@ -177,29 +206,7 @@ def load_registry(profile_dir: Path, schema_path: Path, fixture_catalog_path: Pa
             if not_passed:
                 raise ProfileError("fixture_not_passed",
                                    f"{path}: fixtures are not passed: {sorted(not_passed)}")
-        evidence_by_id = {e["evidence_id"]: e for e in profile["evidence_manifest"]}
-        for rule in profile["rules"]:
-            if rule["evidence_status"] != "verified":
-                continue
-            fixture_evidence = [
-                evidence_by_id[eid] for eid in rule["evidence_refs"]
-                if evidence_by_id[eid]["kind"] == "fixture_run"
-            ]
-            if profile["profile_status"] == "active" and not fixture_evidence:
-                raise ProfileError("verified_rule_without_fixture_evidence",
-                                   f"{path}: verified rule {rule['rule_id']} lacks fixture-run evidence")
-            for evidence in fixture_evidence:
-                fixture = fixture_map.get(evidence["reference"])
-                if fixture is None or fixture["status"] != "passed":
-                    raise ProfileError("fixture_evidence_not_passed",
-                                       f"{path}: evidence {evidence['evidence_id']} does not reference a passed fixture")
-                if evidence["reference"] not in profile["fixture_set"]["fixture_ids"]:
-                    raise ProfileError("fixture_evidence_outside_profile_set",
-                                       f"{path}: evidence {evidence['evidence_id']} is outside the profile fixture set")
-                if evidence["evidence_id"] not in fixture["evidence_refs"]:
-                    raise ProfileError("fixture_catalog_evidence_mismatch",
-                                       f"{path}: fixture {evidence['reference']} does not cite "
-                                       f"profile evidence {evidence['evidence_id']}")
+        validate_fixture_evidence(profile, fixture_map, str(path))
         profile["_registry_path"] = str(path)
         profiles.append(profile)
 

@@ -5,8 +5,6 @@ on:
     paths:
       - "schemas/bazis-mapping-profile.schema.json"
       - "schemas/bazis-fixture-catalog.schema.json"
-      - "schemas/bazis-adapter-observations.schema.json"
-      - "schemas/bazis-structural-snapshot.schema.json"
       - "schemas/bazis-fixture-manifest.schema.json"
       - "schemas/bazis-fixture-run-record.schema.json"
       - "schemas/bazis-adapter-observations.schema.json"
@@ -17,17 +15,21 @@ on:
       - "tools/bazis_source_probe/**"
       - "tools/bazis_fixture_runner/**"
       - "tools/bazis_intake_snapshot/**"
-      - "tools/bazis_fixture_runner/**"
-      - "tools/bazis_intake_snapshot/**"
       - ".github/workflows/bazis-profile-registry.yml"
   pull_request:
     paths:
       - "schemas/bazis-mapping-profile.schema.json"
       - "schemas/bazis-fixture-catalog.schema.json"
+      - "schemas/bazis-fixture-manifest.schema.json"
+      - "schemas/bazis-fixture-run-record.schema.json"
+      - "schemas/bazis-adapter-observations.schema.json"
+      - "schemas/bazis-structural-snapshot.schema.json"
       - "verification/fixtures/bazis-fixtures.catalog.json"
       - "profiles/bazis/**"
       - "tools/bazis_profile_registry/**"
       - "tools/bazis_source_probe/**"
+      - "tools/bazis_fixture_runner/**"
+      - "tools/bazis_intake_snapshot/**"
       - ".github/workflows/bazis-profile-registry.yml"
 
 jobs:

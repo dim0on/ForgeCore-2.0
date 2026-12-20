@@ -1,16 +1,18 @@
-# BAZIS .f3d — BZ85 Container Compatibility and Semantic Intake Protocol
+# BAZIS .f3d — BZ85 Subfamily Compatibility and Semantic Intake Protocol
 
-**Status:** Research protocol; no .f3d adapter or semantic compatibility claim  
+**Status:** Research protocol for one observed .f3d BZ85 subfamily only; no .f3d adapter or semantic compatibility claim  
 **Research basis:** ForgeCore 1.0 production-artifacts archive, commit `60955ee3d679f9e63f8bd1a9b715a03ce134d2eb`  
 **P0 boundary:** B3D/FR3D reader and intake remain unchanged
 
 ## 1. Decision summary
 
+**Scope warning:** this protocol covers only the BZ85 Header/Document subfamily reported in the ForgeCore 1.0 archive. A separately inspected .f3d sample uses a different BZ80 + ZLIB + XML envelope; see [BZ80/XML Variant Research](F3D_BZ80_XML_VARIANT_RESEARCH.md). Do not apply this protocol to that sample or assume one container layout for every .f3d file.
+
 Two inspected `.f3d` samples were reported to pass the existing low-level BZ85 Header/Document parsing algorithm. In those samples, Header contained 18 nodes and 19 names; Document contained 146 nodes with maximum depth 4. The Document included `Estimate`, `FurnList`, `Model`, `ModelParams` and service data. The `Model` subtree contained six objects (one observed type value 1001 and five observed type values 2004). Geometry-related names included `TriData`, `Edges` and `Contour` with approximately 166 KiB aggregate binary payload per sample.
 
-These are observations from two samples, not a format specification. The supported conclusion is narrow: **the existing BZ85 section decoder is a plausible reusable transport component for the observed .f3d samples**. It does not establish that the current B3D/FR3D CLI, adapter identity, semantic mapping, geometry decoder, or FDM assembly can process .f3d safely.
+These are observations from two BZ85-subfamily samples, not a format specification. The supported conclusion is narrow: **the existing BZ85 section decoder is a plausible reusable transport component for that observed subfamily only**. A third inspected .f3d sample uses a BZ80 signature followed by a single ZLIB-compressed XML document and does not use this Header/Document envelope. Therefore .f3d is currently a multi-variant file family. This does not establish that the current B3D/FR3D CLI, adapter identity, semantic mapping, geometry decoder, or FDM assembly can process any .f3d variant safely.
 
-The next implementation step is a separate, read-only `.f3d` compatibility probe/adapter identity using the shared container decoder only after byte-level fixtures are available. Do not map `Model` objects to panels, treat 1001/2004 as stable classes, or interpret `TriData`/`Edges`/`Contour` blobs until independently validated.
+The next implementation step is a variant-aware, read-only .f3d intake design. The BZ85 candidate may use the existing section decoder only after its own byte-level fixtures pass; the BZ80/XML candidate requires a separate bounded ZLIB/XML path. Both require distinct adapter identities and semantic evidence. Do not map Model objects to panels, treat 1001/2004 as stable classes, or interpret geometry payloads until independently validated.
 
 ## 2. Current reader boundary
 
@@ -48,9 +50,9 @@ The crate documentation and CLI usage are B3D/FR3D-oriented. The parser function
 
 ### Gate A — container equivalence
 
-Compare .f3d and B3D/FR3D byte-level envelope structure using controlled, privacy-cleared fixtures. Confirm signature, fixed header variant, Header boundary, marker, ZLIB stream boundary, string-table encoding, typed-value tags, node encoding and trailing-data behavior. Compare parser diagnostics and resource-limit behavior. A successful parse must be bound to the exact source SHA-256.
+Compare only candidate files independently identified as the BZ85/tree subfamily with the B3D/FR3D BZ85 envelope using controlled, privacy-cleared fixtures. Confirm signature, fixed header variant, Header boundary, marker, ZLIB stream boundary, string-table encoding, typed-value tags, node encoding and trailing-data behavior. Do not include BZ80/XML files in this comparison. Compare parser diagnostics and resource-limit behavior. A successful parse must be bound to the exact source SHA-256.
 
-Passing Gate A authorizes reuse of the low-level BZ85 transport/section decoder only. It does not authorize the same semantic adapter identity.
+Passing Gate A authorizes reuse of the low-level BZ85 transport/section decoder for the BZ85/tree subfamily only. It does not authorize the same semantic adapter identity or any BZ80/XML reuse.
 
 ### Gate B — structural observation compatibility
 
@@ -100,7 +102,8 @@ All fixture sources must be synthetic or explicitly cleared. Real production sam
 
 ## 6. Non-goals and prohibited shortcuts
 
-- Do not infer .f3d support from the extension or BZ85 signature alone.
+- Do not infer .f3d support from the extension or one recognized container signature alone.
+- Do not route a BZ80 + ZLIB + XML candidate through the BZ85 Header/Document parser.
 - Do not treat the observed values 1001/2004 as stable object classes without version-specific controlled evidence.
 - Do not reuse B3D/FR3D Mapping Profiles or semantic rules for .f3d.
 - Do not infer that a `Model` child owns a particular geometry blob from parent/child position alone.
@@ -112,10 +115,10 @@ All fixture sources must be synthetic or explicitly cleared. Real production sam
 ## 7. Recommended implementation sequence
 
 1. Keep the current B3D/FR3D reader and P0 CI gates stable.
-2. Obtain or prepare a privacy-cleared controlled .f3d fixture corpus with exact source revisions and expected fingerprints.
-3. Add a dedicated `.f3d` probe/adapter identity that calls the shared low-level decoder but emits separate provenance and diagnostics.
-4. Add F3D-C01..C08 structural/container tests before any geometry decoding.
+2. Obtain or prepare privacy-cleared controlled fixtures for each observed .f3d container variant, with exact source revisions and expected fingerprints.
+3. Add variant detection and separate adapter identities: a BZ85/tree probe may call the shared low-level decoder; a BZ80/XML probe must use a separate bounded ZLIB/XML decoder.
+4. Add F3D-C01..C15 and F3D-BZ80-01..15 structural/container tests before any geometry decoding.
 5. Inventory geometry payload boundaries and design payload-specific schemas; only then implement payload decoders.
 6. Validate geometry independently, then define .f3d semantic mappings and FDM assembly eligibility.
 
-**Decision:** current evidence supports a shared BZ85 transport candidate, not a shared BAZIS semantic adapter. No .f3d geometry or manufacturing support is claimed until the gates above pass.
+**Decision:** current evidence supports a shared BZ85 transport candidate for one observed .f3d subfamily and a separate BZ80/XML candidate for another sample. It does not support one universal .f3d parser, shared semantics, geometry decoding or manufacturing support.

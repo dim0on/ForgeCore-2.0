@@ -167,6 +167,7 @@ def main() -> int:
                         help="JSON emitted by the adapter under test")
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--catalog", type=Path, required=True)
+    parser.add_argument("--catalog-schema", type=Path, required=True)
     parser.add_argument("--manifest-schema", type=Path, required=True)
     parser.add_argument("--run-record-schema", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -175,6 +176,14 @@ def main() -> int:
         manifest = read_json(args.manifest)
         observations = read_json(args.observations)
         catalog = read_json(args.catalog)
+        catalog_schema = read_json(args.catalog_schema)
+        catalog_errors = sorted(Draft202012Validator(
+            catalog_schema, format_checker=FormatChecker()
+        ).iter_errors(catalog), key=lambda error: list(error.absolute_path))
+        if catalog_errors:
+            first = catalog_errors[0]
+            location = "/" + "/".join(str(part) for part in first.absolute_path)
+            raise FixtureError("catalog_schema_invalid", f"{location}: {first.message}")
         manifest_schema = read_json(args.manifest_schema)
         run_record_schema = read_json(args.run_record_schema)
         record = execute(manifest, observations, args.source, catalog, manifest_schema=manifest_schema)

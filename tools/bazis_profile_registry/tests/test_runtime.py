@@ -60,7 +60,7 @@ class RuntimeTests(unittest.TestCase):
         p["rules"].append(rule)
         with self.assertRaises(ProfileError) as ctx:
             execute_profile(p, self.identity, observation())
-        self.assertEqual(ctx.exception.code, "runtime_target_conflict")
+        self.assertEqual(ctx.exception.code, "conflicting_rules")
 
 if __name__ == "__main__":
     unittest.main()

@@ -90,6 +90,8 @@ ForgeCore defines its own geometry vocabulary and canonical representation. The 
 
 The canonical model must not be a thin wrapper around a third-party kernel's object model.
 
+The manufacturing domain vocabulary for a production part is specified in [PRODUCTION_PART_MODEL.md](PRODUCTION_PART_MODEL.md). This model covers the complete part definition—geometry references and bounds, contours and boundary segments, physical faces, materials and finish stacks, manufacturing features, reverse-side processing and operation references—while keeping CGM geometry and CAM execution contracts separate. The first Nesting implementation consumes only a validated planar subset; that does not constrain the long-term 2.5D/3D part model.
+
 ### 4.3 Geometry services and kernel adapters
 
 Applications call geometry services expressed in ForgeCore concepts. Kernel adapters translate supported operations to and from concrete geometry engines.

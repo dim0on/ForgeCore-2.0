@@ -78,7 +78,7 @@ class FixtureRunnerTests(unittest.TestCase):
 
     def test_missing_observation_rejected(self):
         with self.assertRaises(FixtureError) as ctx:
-            execute(self.manifest, {}, self.source, self.catalog)
+            execute(self.manifest, {**self.observations, "data": {}}, self.source, self.catalog)
         self.assertEqual(ctx.exception.code, "observation_path_missing")
 
     def test_expected_source_hash_is_enforced(self):

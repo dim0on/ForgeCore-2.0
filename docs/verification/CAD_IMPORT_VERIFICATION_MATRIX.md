@@ -382,9 +382,20 @@ These checks validate a navigation aid over decoded observations. They do not es
 | BZ-MP-41 | Source fingerprint mismatch | Runtime rejects an observation whose source SHA-256 differs from the independently supplied source fingerprint. |
 | BZ-MP-42 | Exact locator/type/value match | A verified rule applies only to the exact locator, typed-value kind and declared source value; no descendant or heuristic matching occurs. |
 | BZ-MP-43 | Non-verified rule | Observed, inferred, opaque, unsupported, conflicting or invalid rules never promote FDM semantics. |
-| BZ-MP-44 | Unsupported transform | Coordinate, relation, ordered-collection or geometry transforms fail closed until implemented and fixture-validated. |
+| BZ-MP-44 | Unsupported transform | Coordinate, ordered-collection and geometry transforms fail closed; only the separately specified explicit relation transform is supported. |
 | BZ-MP-45 | Target-field conflict | Conflicting rules targeting the same field on one source record reject the mapping result; no last-value-wins behavior. |
 | BZ-MP-46 | Provenance output | Every promoted field carries source locator, rule ID, profile ID/revision and evidence references. |
 | BZ-MP-47 | Missing source observation | Runtime emits a diagnostic and does not synthesize a default value. |
 
 Runtime tests exercise synthetic observations only. They do not establish BAZIS source semantics or production compatibility.
+
+
+| BZ-MP-48 | Explicit relation type | Only edges whose raw relation_type exactly matches the verified rule parameter are emitted; no relationship type discovery or inference occurs. |
+| BZ-MP-49 | Relationship target resolution | Every emitted target locator resolves to a unique record in the same source-bound observation; dangling targets reject mapping. |
+| BZ-MP-50 | Relationship cardinality | A one-cardinality rule rejects multiple matching edges; many-cardinality preserves all matching edges and multiplicity. |
+| BZ-MP-51 | Unknown relationship type | Unmapped raw relation types remain in source observations and do not become semantic relationships. |
+| BZ-MP-52 | Relationship provenance | Every emitted edge carries source locator, target locator, raw edge value, rule/profile revision and evidence references. |
+| BZ-MP-53 | Relationship is not ownership | A resolved edge does not classify the target or establish panel/feature ownership without independent verified rules. |
+| BZ-MP-54 | Duplicate record locator | Runtime rejects duplicate or invalid locators before resolving any relationship. |
+
+Relationship runtime tests use synthetic observations only. They validate deterministic mechanics, not BAZIS relationship semantics.

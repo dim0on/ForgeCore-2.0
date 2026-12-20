@@ -395,7 +395,9 @@
         "length",
         "width",
         "available_quantity",
-        "identity_state"
+        "identity_state",
+        "face_state",
+        "face_mapping_state"
       ],
       "properties": {
         "stock_id": {
@@ -443,6 +445,14 @@
             "provisional",
             "unknown"
           ]
+        },
+        "face_mapping_state": {
+          "enum": [
+            "verified",
+            "not-applicable",
+            "unknown",
+            "ambiguous"
+          ]
         }
       }
     },
@@ -450,14 +460,29 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "diagnostic_id",
         "code",
+        "domain",
         "severity",
-        "message"
+        "message",
+        "blocking_actions"
       ],
       "properties": {
-        "code": {
+        "diagnostic_id": {
           "type": "string",
           "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "domain": {
+          "enum": [
+            "import",
+            "fdm",
+            "cgm",
+            "nesting"
+          ]
         },
         "severity": {
           "enum": [
@@ -470,6 +495,19 @@
         "message": {
           "type": "string",
           "minLength": 1
+        },
+        "blocking_actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "import-acceptance",
+              "nesting",
+              "cam-planning",
+              "simulation",
+              "nc-release"
+            ]
+          }
         },
         "entity_id": {
           "type": "string"

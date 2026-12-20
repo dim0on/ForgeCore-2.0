@@ -208,5 +208,26 @@ class RegistryTests(unittest.TestCase):
                 load_registry(profile_dir, schema_path, catalog_path)
             self.assertEqual(ctx.exception.code, "fixture_catalog_evidence_mismatch")
 
+
+    def test_catalog_rejects_passed_fixture_without_evidence_refs(self):
+        root = Path(__file__).resolve().parents[3]
+        with tempfile.TemporaryDirectory() as temporary:
+            temp = Path(temporary)
+            catalog_path = temp / "bazis-fixtures.catalog.json"
+            catalog = json.loads(
+                (root / "verification" / "fixtures" / catalog_path.name).read_text()
+            )
+            fixture = next(item for item in catalog["fixtures"] if item["id"] == "BZ-F01")
+            fixture["status"] = "passed"
+            fixture["evidence_refs"] = []
+            catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
+            with self.assertRaises(ProfileError) as ctx:
+                load_registry(
+                    root / "profiles" / "bazis",
+                    root / "schemas" / "bazis-mapping-profile.schema.json",
+                    catalog_path,
+                )
+            self.assertEqual(ctx.exception.code, "schema_validation_failed")
+
 if __name__ == "__main__":
     unittest.main()

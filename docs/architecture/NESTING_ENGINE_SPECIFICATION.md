@@ -360,3 +360,12 @@ The verification suite must demonstrate:
 8. dependent CAM/simulation/NC artifacts become stale when face assumptions change;
 9. labels expose face orientation unambiguously.
 
+
+
+## 20. Implementation sequence and verification authority
+
+The staged implementation sequence is defined in [NESTING_IMPLEMENTATION_PLAN.md](NESTING_IMPLEMENTATION_PLAN.md); executable acceptance scenarios are enumerated in [NESTING_ENGINE_VERIFICATION_MATRIX.md](../verification/NESTING_ENGINE_VERIFICATION_MATRIX.md).
+
+The first implementation slice is intentionally narrower than the full contract: validated planar panel regions, rectangular stock, material/thickness compatibility, fixed and orthogonal orientations, explicit clearance, deterministic feasible placement, independent result verification and traceable unplaced items. Free-angle optimization, remnant reuse, void utilization and machine-specific hold-down planning are deferred.
+
+The initial first-fit placer is a deterministic feasibility baseline, not an optimization guarantee. Candidate generation and geometry narrow-phase validation are separate interfaces. A result is feasible only after independent verification against the immutable input snapshot. The verification matrix is a plan; it does not imply implementation or passing fixtures.

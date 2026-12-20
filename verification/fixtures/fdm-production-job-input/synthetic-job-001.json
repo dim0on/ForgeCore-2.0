@@ -10,7 +10,12 @@
     "state": "prepared",
     "display_name": "Synthetic panel batch",
     "orientation_policy": "orthogonal-90",
-    "grain_policy": "preserve"
+    "grain_policy": "preserve",
+    "geometry_error_budget": {
+      "value": 0.02,
+      "unit": "mm",
+      "dimension": "length"
+    }
   },
   "materials": [
     {
@@ -39,7 +44,7 @@
       "nesting_profile_resource": {
         "resource_id": "cgm:door-01-nesting",
         "revision": "geomrev:12",
-        "content_fingerprint": "sha256:planar-region"
+        "content_fingerprint": "sha256:synthetic-region-payload"
       },
       "material_id": "mat:mdf-19",
       "nominal_thickness": {
@@ -52,7 +57,8 @@
       "grain_direction": [
         1,
         0
-      ]
+      ],
+      "face_state": "asymmetric"
     }
   ],
   "occurrences": [
@@ -90,7 +96,11 @@
       },
       "available_quantity": 4,
       "identity_state": "resolved",
-      "face_state": "known"
+      "face_state": "known",
+      "grain_direction": [
+        1,
+        0
+      ]
     }
   ],
   "diagnostics": []

@@ -506,3 +506,10 @@ The initial native BAZIS intake implementation now includes a standalone Rust BZ
 A bounded reference runtime now applies only exact, verified rules to source-bound adapter observations. It checks exact source identity, adapter ID/version, observation schema and SHA-256 binding, then matches exact record locator, typed-value kind and source value. The initial executable subset is identity, explicit enum mapping, loss-checked scalar casts, explicit numeric unit conversion, and raw/opaque preservation. Every promoted value carries rule/profile/evidence provenance. Unverified rules are skipped; unsupported transforms and conflicting target writes fail closed.
 
 The runtime is not a BAZIS parser, source-version detector, relationship resolver, geometry transformer, FDM document builder or production approval. Coordinate transforms, relationship mapping, ordered collections and geometry decoding remain disabled pending dedicated implementations and controlled fixtures. Synthetic runtime tests do not establish real BAZIS compatibility.
+
+
+### Explicit BAZIS relationship resolution milestone
+
+Mapping Profile Runtime now has a narrow relation transform: a verified rule names an exact raw relation type and cardinality; runtime matches the source record exactly, resolves targets only within the same source-bound observation, checks dangling references and cardinality, and preserves raw edge values with full provenance. Unknown relation types are not promoted. This creates a safe mechanism for later controlled mapping of panel/feature associations without equating structural parentage with semantic ownership.
+
+The implementation and tests use synthetic observations. No BAZIS relationship type is yet declared production-verified. Classification of targets as panels, holes, fittings, edges or machining features remains blocked on controlled native fixtures and independent cross-checks.

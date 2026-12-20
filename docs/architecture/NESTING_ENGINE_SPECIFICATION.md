@@ -369,3 +369,11 @@ The staged implementation sequence is defined in [NESTING_IMPLEMENTATION_PLAN.md
 The first implementation slice is intentionally narrower than the full contract: validated planar panel regions, rectangular stock, material/thickness compatibility, fixed and orthogonal orientations, explicit clearance, deterministic feasible placement, independent result verification and traceable unplaced items. Free-angle optimization, remnant reuse, void utilization and machine-specific hold-down planning are deferred.
 
 The initial first-fit placer is a deterministic feasibility baseline, not an optimization guarantee. Candidate generation and geometry narrow-phase validation are separate interfaces. A result is feasible only after independent verification against the immutable input snapshot. The verification matrix is a plan; it does not imply implementation or passing fixtures.
+
+## N0 eligibility report contract
+
+The first N0 output is a deterministic eligibility report, not a layout or placement. The machine-readable contract is [nesting-eligibility-report.schema.json](../../schemas/nesting-eligibility-report.schema.json). It pins the exact input snapshot ID, revision and fingerprint; validator identity/version; overall state; per-occurrence state and requested quantity; exact planar-region resource revision; and diagnostic references/details.
+
+The shared diagnostic vocabulary is [forgecore-diagnostic.schema.json](../../schemas/forgecore-diagnostic.schema.json). Diagnostics identify a stable code, domain, severity, subject/revision, evidence references, blocking actions and remediation. A warning does not automatically block Nesting; a diagnostic with `nesting` in `blocking_actions` does. N0 must never mark an occurrence eligible when a required input is unresolved, stale, unsupported or indeterminate.
+
+Synthetic report fixture: `verification/fixtures/nesting-n0/blocked-unresolved-face-mapping.json`. It demonstrates a blocked result only; it is not output from a production N0 validator.

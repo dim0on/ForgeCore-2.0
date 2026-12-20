@@ -11,9 +11,10 @@
     "plan_revision": {"type": "string", "minLength": 1},
     "compatibility": {
       "type": "object", "additionalProperties": false,
-      "required": ["source_format", "product", "build", "format_revision", "adapter_id", "adapter_version", "profile_id", "profile_revision"],
+      "required": ["source_format", "vendor", "product", "build", "format_revision", "adapter_id", "adapter_version", "profile_id", "profile_revision"],
       "properties": {
         "source_format": {"type": "string", "minLength": 1},
+        "vendor": {"type": "string", "minLength": 1},
         "product": {"type": "string", "minLength": 1},
         "build": {"type": "string", "minLength": 1},
         "format_revision": {"type": "string", "minLength": 1},

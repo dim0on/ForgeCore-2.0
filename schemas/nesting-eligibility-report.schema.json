@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/nesting-eligibility-report.schema.json",
+  "title": "ForgeCore Nesting N0 Eligibility Report",
+  "description": "Deterministic eligibility decision for a revision-pinned production job snapshot. This report does not contain placements or claim an optimized layout.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "input_snapshot",
+    "validator",
+    "overall_state",
+    "evaluations",
+    "diagnostics"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_id",
+        "snapshot_revision",
+        "source_fingerprint"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "type": "string"
+        },
+        "snapshot_revision": {
+          "type": "string"
+        },
+        "source_fingerprint": {
+          "type": "string"
+        }
+      }
+    },
+    "validator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "validator_id",
+        "version"
+      ],
+      "properties": {
+        "validator_id": {
+          "const": "forgecore.nesting.n0"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "overall_state": {
+      "enum": [
+        "eligible",
+        "blocked",
+        "indeterminate",
+        "partial"
+      ]
+    },
+    "evaluations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evaluation"
+      },
+      "minItems": 1
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "$defs": {
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurrence_id",
+        "part_definition_id",
+        "part_revision",
+        "requested_quantity",
+        "state",
+        "diagnostic_ids"
+      ],
+      "properties": {
+        "occurrence_id": {
+          "type": "string"
+        },
+        "part_definition_id": {
+          "type": "string"
+        },
+        "part_revision": {
+          "type": "string"
+        },
+        "requested_quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "eligible",
+            "blocked",
+            "indeterminate"
+          ]
+        },
+        "geometry_resource": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource_id",
+            "revision",
+            "content_fingerprint"
+          ],
+          "properties": {
+            "resource_id": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            },
+            "content_fingerprint": {
+              "type": "string"
+            }
+          }
+        },
+        "diagnostic_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diagnostic_id",
+        "code",
+        "domain",
+        "severity",
+        "message",
+        "blocking_actions"
+      ],
+      "properties": {
+        "diagnostic_id": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "domain": {
+          "const": "nesting"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error",
+            "blocking"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "subject_type": {
+              "type": "string"
+            },
+            "subject_id": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            },
+            "source_locator": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "subject_type",
+            "subject_id"
+          ]
+        },
+        "blocking_actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "import-acceptance",
+              "nesting",
+              "cam-planning",
+              "simulation",
+              "nc-release"
+            ]
+          }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "resource_id",
+              "revision"
+            ],
+            "properties": {
+              "resource_id": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "string"
+              },
+              "fingerprint": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "remediation": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

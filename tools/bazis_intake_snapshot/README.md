@@ -24,7 +24,7 @@ contains:
       --schema schemas/bazis-structural-snapshot.schema.json \
       --output path/to/structural-snapshot.json
 
-The builder validates both the observation envelope and output snapshot against their schemas. It independently fingerprints the source and rejects observation
+The builder validates the generic adapter envelope, the decoded-structure data payload and the output snapshot against their dedicated schemas. It independently fingerprints the source and rejects observation
 envelopes bound to another file. It validates unique record locators,
 parent/relationship references, parent hierarchy cycles, opaque byte ranges
 and opaque payload hashes. The output is validated against the structural

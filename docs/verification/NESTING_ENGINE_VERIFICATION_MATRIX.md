@@ -1,7 +1,7 @@
 # ForgeCore 2.0 — Nesting Engine Verification Matrix
 
 **Status:** Planned fixtures; no implementation pass is implied  
-**Version:** 0.1  
+**Version:** 0.2  
 **Last updated:** 2026-12-21
 
 ## 1. Purpose and result vocabulary

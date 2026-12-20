@@ -266,3 +266,17 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-SP-06 | File changes during probe | Changed size, mtime or inode during fingerprinting rejects the probe. |
 | BZ-SP-07 | Deterministic fingerprint | Repeated probes of an unchanged file return identical SHA-256 and size. |
 | BZ-SP-08 | Source immutability | Probe leaves source bytes and metadata unchanged. |
+
+## 18. BAZIS fixture runner tests
+
+| ID | Scenario | Required assertions |
+|---|---|---|
+| BZ-FR-01 | Matching adapter observations | All declared JSON Pointer assertions pass and source SHA-256/size are recorded. |
+| BZ-FR-02 | Observation mismatch | Run is marked failed and preserves expected/actual values. |
+| BZ-FR-03 | Unknown fixture ID | Runner rejects a manifest not present in the fixture catalog. |
+| BZ-FR-04 | Missing observation path | Runner rejects unresolved JSON Pointer paths. |
+| BZ-FR-05 | Source fingerprint mismatch | Optional expected SHA-256 mismatch rejects the run. |
+| BZ-FR-06 | JSON Pointer escaping | Escaped slash and tilde tokens resolve according to RFC 6901. |
+| BZ-FR-07 | Invalid manifest | Missing fields or invalid assertion structure reject the run. |
+| BZ-FR-08 | Catalog status isolation | A successful assertion run does not mutate the fixture catalog or mark the fixture passed. |
+| BZ-FR-09 | Evidence provenance | Run record includes fixture revision, adapter identity/version, source fingerprint and runner version. |

@@ -69,7 +69,9 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
     for key, expected in expected_identity.items():
         if runtime_identity.get(key) != expected:
             raise AssemblyError(f"runtime source identity mismatch for {key}")
-    for key in ("product", "build", "format_revision"):
+    if identity.get("identity_status") != "verified":
+        raise AssemblyError("snapshot source identity is not verified")
+    for key in ("vendor", "product", "build", "format_revision"):
         if identity.get(key) != expected_identity[key]:
             raise AssemblyError(f"snapshot source identity mismatch for {key}")
 
@@ -112,8 +114,10 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
                 raise AssemblyError(f"{locator}: runtime field {runtime_key!r} lacks required provenance")
             if item["profile_id"] != compatibility["profile_id"] or item["profile_revision"] != compatibility["profile_revision"]:
                 raise AssemblyError(f"{locator}: field {runtime_key!r} has foreign profile provenance")
-            if not isinstance(item["evidence_refs"], list) or not item["evidence_refs"]:
-                raise AssemblyError(f"{locator}: field {runtime_key!r} has no evidence references")
+            if (not isinstance(item["rule_id"], str) or not item["rule_id"]
+                    or not isinstance(item["evidence_refs"], list) or not item["evidence_refs"]
+                    or any(not isinstance(ref, str) or not ref for ref in item["evidence_refs"])):
+                raise AssemblyError(f"{locator}: field {runtime_key!r} has invalid provenance")
             if fdm_property in properties:
                 raise AssemblyError(f"{locator}: multiple runtime fields target FDM property {fdm_property!r}")
             properties[fdm_property] = {
@@ -153,12 +157,18 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
             for edge in edges:
                 if not isinstance(edge, dict) or not isinstance(edge.get("target_locator"), str):
                     raise AssemblyError(f"{locator}: malformed relationship edge")
+                if edge.get("relation_type") != declaration["relation_type"]:
+                    raise AssemblyError(f"{locator}: runtime relation type does not match assembly declaration")
                 target = candidate_by_locator.get(edge["target_locator"])
                 if target is None:
                     raise AssemblyError(f"{locator}: relationship target {edge['target_locator']!r} has no explicit entity binding")
                 if target["entity_type_id"] not in declaration["allowed_target_entity_types"]:
                     raise AssemblyError(f"{locator}: relationship target entity type is not allowed")
-                if edge.get("rule_id") is None or edge.get("profile_id") != compatibility["profile_id"] or edge.get("profile_revision") != compatibility["profile_revision"] or not edge.get("evidence_refs"):
+                if (not isinstance(edge.get("rule_id"), str) or not edge["rule_id"]
+                        or edge.get("profile_id") != compatibility["profile_id"]
+                        or edge.get("profile_revision") != compatibility["profile_revision"]
+                        or not isinstance(edge.get("evidence_refs"), list) or not edge["evidence_refs"]
+                        or any(not isinstance(ref, str) or not ref for ref in edge["evidence_refs"])):
                     raise AssemblyError(f"{locator}: relationship edge lacks matching mapping provenance")
                 candidate["relations"].append({
                     "relation_type": declaration["relation_type"],

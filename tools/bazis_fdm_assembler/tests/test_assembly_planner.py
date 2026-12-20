@@ -50,9 +50,11 @@ class AssemblyPlannerTests(unittest.TestCase):
         self.snapshot = {
             "source": {"sha256": "a" * 64},
             "source_identity": {
+                "vendor": "BAZIS",
                 "product": "BAZIS-Mebelshchik",
                 "build": "test-build",
-                "format_revision": "test-format"
+                "format_revision": "test-format",
+                "identity_status": "verified"
             },
             "adapter": {"adapter_id": "bazis-native-reader", "adapter_version": "0.1.0"}
         }
@@ -129,6 +131,62 @@ class AssemblyPlannerTests(unittest.TestCase):
         runtime = copy.deepcopy(self.runtime)
         runtime["records"][0]["fields"]["panel.width.copy"] = copy.deepcopy(runtime["records"][0]["fields"]["panel.width"])
         with self.assertRaisesRegex(AssemblyError, "multiple runtime fields target"):
+            build_candidates(plan, self.snapshot, runtime)
+
+    def test_unverified_snapshot_identity_rejected(self):
+        snapshot = copy.deepcopy(self.snapshot)
+        snapshot["source_identity"]["identity_status"] = "declared"
+        with self.assertRaisesRegex(AssemblyError, "identity is not verified"):
+            build_candidates(self.plan, snapshot, self.runtime)
+
+    def test_explicit_relation_is_assembled_with_target_type_check(self):
+        plan = copy.deepcopy(self.plan)
+        plan["entity_bindings"][0]["relation_map"] = {
+            "part.material": {
+                "relation_type": "uses_material",
+                "cardinality": "one",
+                "allowed_target_entity_types": ["forgecore.material"]
+            }
+        }
+        runtime = copy.deepcopy(self.runtime)
+        runtime["records"][0]["relationships"] = {
+            "part.material": [{
+                "relation_type": "uses_material",
+                "target_locator": "/Document/Material[0]",
+                "raw_value": 17,
+                "rule_id": "R-REL",
+                "profile_id": "test.profile",
+                "profile_revision": "1",
+                "evidence_refs": ["EV-REL"]
+            }]
+        }
+        result = build_candidates(plan, self.snapshot, runtime)
+        part = next(x for x in result["entity_candidates"] if x["source_locator"].endswith("Panel[0]"))
+        self.assertEqual(part["relations"][0]["relation_type"], "uses_material")
+        self.assertEqual(part["relations"][0]["target_locator"], "/Document/Material[0]")
+
+    def test_relation_type_mismatch_rejected(self):
+        plan = copy.deepcopy(self.plan)
+        plan["entity_bindings"][0]["relation_map"] = {
+            "part.material": {
+                "relation_type": "uses_material",
+                "cardinality": "one",
+                "allowed_target_entity_types": ["forgecore.material"]
+            }
+        }
+        runtime = copy.deepcopy(self.runtime)
+        runtime["records"][0]["relationships"] = {
+            "part.material": [{
+                "relation_type": "other_relation",
+                "target_locator": "/Document/Material[0]",
+                "raw_value": 17,
+                "rule_id": "R-REL",
+                "profile_id": "test.profile",
+                "profile_revision": "1",
+                "evidence_refs": ["EV-REL"]
+            }]
+        }
+        with self.assertRaisesRegex(AssemblyError, "relation type does not match"):
             build_candidates(plan, self.snapshot, runtime)
 
     def test_candidate_id_is_deterministic(self):

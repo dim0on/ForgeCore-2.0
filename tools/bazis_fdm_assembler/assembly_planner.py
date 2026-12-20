@@ -56,14 +56,22 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
         raise AssemblyError("runtime mapping profile does not match assembly plan")
     if adapter.get("adapter_id") != compatibility["adapter_id"] or adapter.get("adapter_version") != compatibility["adapter_version"]:
         raise AssemblyError("snapshot adapter does not match assembly plan")
+    runtime_identity = runtime.get("source_identity")
+    if not isinstance(runtime_identity, dict):
+        raise AssemblyError("runtime result does not carry exact source identity")
     expected_identity = {
+        "vendor": compatibility["vendor"],
         "product": compatibility["product"],
         "build": compatibility["build"],
+        "path": compatibility["source_format"],
         "format_revision": compatibility["format_revision"],
     }
     for key, expected in expected_identity.items():
-        if identity.get(key) != expected:
-            raise AssemblyError(f"source identity mismatch for {key}")
+        if runtime_identity.get(key) != expected:
+            raise AssemblyError(f"runtime source identity mismatch for {key}")
+    for key in ("product", "build", "format_revision"):
+        if identity.get(key) != expected_identity[key]:
+            raise AssemblyError(f"snapshot source identity mismatch for {key}")
 
     runtime_records = runtime.get("records")
     if not isinstance(runtime_records, list):
@@ -171,6 +179,7 @@ def build_candidates(plan: dict[str, Any], snapshot: dict[str, Any],
         "source_sha256": source["sha256"],
         "plan": {"plan_id": plan["plan_id"], "plan_revision": plan["plan_revision"]},
         "profile": runtime["profile"],
+        "source_identity": runtime_identity,
         "adapter": runtime["adapter"],
         "entity_candidates": candidates,
         "diagnostics": [],

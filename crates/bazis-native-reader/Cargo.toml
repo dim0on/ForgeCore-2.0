@@ -1,0 +1,11 @@
+[package]
+name = "forgecore-bazis-native-reader"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Read-only structural decoder for BAZIS B3D/FR3D BZ85 containers"
+
+[dependencies]
+flate2 = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

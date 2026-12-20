@@ -84,7 +84,7 @@ Every promoted FDM property MUST be sourced from a Mapping Profile Runtime outpu
 - source artifact hash;
 - adapter identity/version.
 
-The assembler MUST preserve property-level provenance. Entity-level provenance may summarize common lineage but MUST NOT erase differing property origins.
+The assembler MUST preserve property-level provenance. Entity-level provenance may summarize common lineage but MUST NOT erase differing property origins. Relationship provenance MUST retain the runtime's source observation index so source sequence is not lost; that index MUST NOT be interpreted as layer order or semantic priority unless a separate verified mapping explicitly establishes that meaning.
 
 The assembler MUST distinguish:
 - absent source observation;

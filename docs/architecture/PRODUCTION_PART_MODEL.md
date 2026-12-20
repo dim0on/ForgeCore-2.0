@@ -262,6 +262,14 @@ Implementation order:
 
 These decisions must be resolved through fixtures, source evidence and ADRs where they affect implementation or dependencies. They must not be decided from one source format's naming conventions.
 
+## 13. Machine-readable baseline
+
+The first panel-oriented FDM profile is defined in [schemas/fdm-production-part.schema.json](../../schemas/fdm-production-part.schema.json), with governed draft type/relation vocabulary in [schemas/fdm-production-part-catalog.json](../../schemas/fdm-production-part-catalog.json). A representative asymmetric carved-front fixture is maintained at [verification/fixtures/fdm-production-part/asymmetric-carved-front.json](../../verification/fixtures/fdm-production-part/asymmetric-carved-front.json).
+
+The profile schema requires explicit Face A and Face B assignments exactly once. It preserves face-specific finish stacks, multiple face profiles, curved boundary segments, inner loops, reverse-side blind machining, operation references and source provenance. It validates the contract shape; cross-reference integrity and production readiness require semantic tests and downstream validators.
+
+This is a draft contract, not evidence that any current BAZIS/Rhino importer emits a conforming profile or that the geometry resources have been decoded/validated against production files.
+
 ## 13. Acceptance criteria
 
 The production part model is ready for initial runtime implementation when:

@@ -10,11 +10,13 @@ def profile():
         "source": {"vendor": "BAZIS", "product": "Furniture", "build": "2026.1",
             "path": "native_b3d", "format_revision": "B3D-1", "api_revision": None, "exporter_revision": None},
         "adapter": {"id": "test.reader", "version": "1.2.0"},
+        "fixture_set": {"fixture_ids": ["BZ-F01"]},
+        "evidence_manifest": [{"evidence_id": "EV-1", "kind": "fixture_run", "reference": "BZ-F01", "summary": "controlled test evidence"}],
         "rules": [{"rule_id": "PANEL.TYPE", "source_namespace": "bazis.b3d",
             "source_locator": {"kind": "record_path", "path": "document/root/children/0"},
             "source_type": "i32", "source_value_match": {"kind": "i32", "value": 4002},
             "target_field": "part.kind", "transform": {"kind": "enum_map", "parameters": {"4002": "panel"}},
-            "evidence_status": "verified", "evidence_refs": ["EV-1"]}]}
+            "evidence_status": "verified", "evidence_refs": ["EV-1"], "supported_builds": ["2026.1"]}]}
 
 def observation(value=4002, adapter="test.reader", version="1.2.0"):
     return {"observation_schema_version": "1.0", "adapter_id": adapter, "adapter_version": version,

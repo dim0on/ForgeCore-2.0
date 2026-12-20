@@ -82,6 +82,8 @@ class RuntimeTests(unittest.TestCase):
         result = execute_profile(relation_profile(), self.identity, relation_observation())
         edge = result["records"][0]["relationships"]["part.children"][0]
         self.assertEqual(edge["target_locator"], "document/root/children/1")
+        self.assertEqual(edge["relation_type"], "panel_child")
+        self.assertEqual(edge["source_observation_index"], 0)
         self.assertEqual(edge["rule_id"], "PANEL.TYPE")
 
     def test_relationship_dangling_target_rejected(self):

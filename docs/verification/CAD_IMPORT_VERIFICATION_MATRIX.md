@@ -399,3 +399,29 @@ Runtime tests exercise synthetic observations only. They do not establish BAZIS 
 | BZ-MP-54 | Duplicate record locator | Runtime rejects duplicate or invalid locators before resolving any relationship. |
 
 Relationship runtime tests use synthetic observations only. They validate deterministic mechanics, not BAZIS relationship semantics.
+
+
+## 25. BAZIS-to-FDM assembly contract
+
+| ID | Scenario | Required result |
+|---|---|---|
+| BZ-FDM-01 | Source binding mismatch | Assembler rejects snapshot/runtime results with different source SHA-256 values. |
+| BZ-FDM-02 | Profile or adapter mismatch | Assembly plan cannot run against a different profile revision, adapter identity/version or source path. |
+| BZ-FDM-03 | Implicit entity classification | Raw type IDs, node names, parent names, child order and display names cannot instantiate FDM entity types. |
+| BZ-FDM-04 | Explicit entity binding | Only an exact, declared, evidence-backed entity binding creates an FDM entity. |
+| BZ-FDM-05 | Property provenance | Every promoted property retains source locator, mapping rule, profile revision, evidence references and source hash. |
+| BZ-FDM-06 | Structural parent is not containment | Decoded parent_locator does not create FDM containment unless a separate verified assembly rule explicitly declares it. |
+| BZ-FDM-07 | Missing/null/empty distinction | Absent, null, empty string, empty collection and explicit default remain distinct. |
+| BZ-FDM-08 | Property conflict | Conflicting values block the affected assembly unit; rule order cannot select a winner. |
+| BZ-FDM-09 | Opaque geometry payload | Opaque contour/trajectory blobs remain source-linked and cannot become CGM geometry or CAM operations. |
+| BZ-FDM-10 | Face and layer stack preservation | Ordered face-covering stacks and source-side vocabulary are preserved; unknown side is not mapped to FaceA/FaceB. |
+| BZ-FDM-11 | Edge association | Edge-band references cannot attach to CGM topology without verified indexing, orientation and unique target resolution. |
+| BZ-FDM-12 | Feature is not operation | A hole/slot/pocket observation does not create a validated Manufacturing Operation or toolpath. |
+| BZ-FDM-13 | Partial assembly coverage | Partial results enumerate omitted, opaque, conflicted and invalid source records and cannot be marked complete. |
+| BZ-FDM-14 | Atomicity | Failure leaves no partially published document that appears complete; prior valid revision remains intact. |
+| BZ-FDM-15 | Eligibility separation | Inspection, geometry, nesting, CAM and NC-release eligibility are independent and capability-scoped. |
+| BZ-FDM-16 | Revision invalidation | Changes to source/profile/plan/face/edge/geometry dependencies invalidate affected assembly and downstream revisions. |
+| BZ-FDM-17 | Operator override provenance | Overrides record actor, time, reason, source fingerprint and prior/replacement values without upgrading mapping evidence. |
+| BZ-FDM-18 | Definition versus occurrence | Reusable definitions and component occurrences remain distinct; no merge by matching display names. |
+
+These are contract-level verification scenarios. They do not assert that a BAZIS-to-FDM assembler or production mapping is implemented.

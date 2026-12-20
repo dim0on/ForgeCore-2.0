@@ -238,7 +238,7 @@ Deliverables:
 - native normalized project/package prototype;
 - first narrow BAZIS and Rhino intake paths based on confirmed source mechanisms;
 - source-to-normalized mapping and fidelity reports;
-- versioned BAZIS Mapping Profile registry with exact build/path matching, evidence-bearing rules and fail-closed behavior;\n- reference profile loader with JSON Schema validation, semantic checks, deterministic exact-match resolution and regression tests;\n- machine-readable BAZIS fixture catalog with explicit unverified/pass states and profile activation gates;\n- conservative read-only BAZIS source probe with content fingerprinting and unresolved identity by default;
+- versioned BAZIS Mapping Profile registry with exact build/path matching, evidence-bearing rules and fail-closed behavior;\n- reference profile loader with JSON Schema validation, semantic checks, deterministic exact-match resolution and regression tests;\n- machine-readable BAZIS fixture catalog with explicit unverified/pass states and profile activation gates;\n- conservative read-only BAZIS source probe with content fingerprinting and unresolved identity by default;\n- parser-agnostic fixture runner with JSON Schema manifests, JSON Pointer assertions and provenance-rich run records;
 - controlled native/API/XML differential fixtures for face, edge, machining and coordinate semantics;
 - synthetic/anonymized regression fixtures.
 
@@ -483,3 +483,5 @@ This is an implementation milestone within Phase 1, not completion of BAZIS inta
 The BAZIS fixture catalog is defined by `schemas/bazis-fixture-catalog.schema.json` and `verification/fixtures/bazis-fixtures.catalog.json`. Its current entries are unverified planning records; they do not represent executed or passed tests.
 
 The BAZIS source probe is an intake preflight only. It must not be used to claim version compatibility until a controlled, version-specific detector is implemented and its evidence is recorded in the fixture catalog.
+
+The fixture runner is an evidence comparison tool, not a BAZIS parser. A PASS only records agreement between adapter observations and manifest assertions; catalog promotion requires independent review and is not automated.

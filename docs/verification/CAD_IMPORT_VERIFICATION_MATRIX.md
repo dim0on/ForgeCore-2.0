@@ -305,3 +305,5 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-IN-11 | Unresolved source identity | Keep identity unresolved and profile resolution not_attempted. |
 | BZ-IN-12 | Face/finish/machining raw values | Preserve raw values without assigning FaceA/FaceB or FDM semantics. |
 | BZ-IN-13 | Symlink/non-regular source | Reject unsafe source path. |
+
+| BZ-IN-14 | Decoded structure schema | Record and opaque-payload observations conform to the dedicated structural observation schema before snapshot publication. |

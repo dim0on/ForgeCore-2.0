@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import math
 from typing import Any
-from loader import ProfileError, SourceIdentity, resolve_profile
+from loader import ProfileError, SourceIdentity, resolve_profile, validate_semantics
 
 def _canonical(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -72,6 +72,7 @@ def _transform(rule: dict[str, Any], typed: dict[str, Any]) -> tuple[bool, Any]:
 def execute_profile(profile: dict[str, Any], identity: SourceIdentity,
                     observation: dict[str, Any], expected_source_sha256: str | None = None) -> dict[str, Any]:
     """Apply verified rules to exact matching records; never guesses or falls back."""
+    validate_semantics(profile, "runtime profile")
     resolve_profile([profile], identity)
     if observation.get("observation_schema_version") != "1.0":
         raise ProfileError("runtime_observation_version_unsupported", "observation schema version must be 1.0")

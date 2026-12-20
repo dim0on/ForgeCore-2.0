@@ -499,3 +499,10 @@ The next implementation gate is a real native decoder backed by controlled BAZIS
 
 
 The initial native BAZIS intake implementation now includes a standalone Rust BZ85 structural reader. It decodes the observed container envelope and typed node tree under explicit resource limits. It is not yet a full BAZIS adapter: build detection, semantic mapping, source-offset translation for compressed payloads, and controlled real-file fixture validation remain separate gates.
+
+
+### BAZIS Mapping Profile Runtime milestone
+
+A bounded reference runtime now applies only exact, verified rules to source-bound adapter observations. It checks exact source identity, adapter ID/version, observation schema and SHA-256 binding, then matches exact record locator, typed-value kind and source value. The initial executable subset is identity, explicit enum mapping, loss-checked scalar casts, explicit numeric unit conversion, and raw/opaque preservation. Every promoted value carries rule/profile/evidence provenance. Unverified rules are skipped; unsupported transforms and conflicting target writes fail closed.
+
+The runtime is not a BAZIS parser, source-version detector, relationship resolver, geometry transformer, FDM document builder or production approval. Coordinate transforms, relationship mapping, ordered collections and geometry decoding remain disabled pending dedicated implementations and controlled fixtures. Synthetic runtime tests do not establish real BAZIS compatibility.

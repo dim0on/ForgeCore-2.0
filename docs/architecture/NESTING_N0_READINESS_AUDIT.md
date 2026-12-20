@@ -103,6 +103,8 @@ The canonical production entity vocabulary is now proposed in [PRODUCTION_PART_M
 
 The next P1 implementation task is to review this catalog, assign stable type/property/relation IDs, and define the minimal runtime conformance profile needed by Nesting. The first Nesting consumer remains planar; it must not become a second, reduced Part model.
 
+**N0-P1 progress (draft baseline created):** the governed entity/relation vocabulary now exists in `schemas/fdm-production-part-catalog.json`; the initial panel-oriented profile is described by `schemas/fdm-production-part.schema.json`. A representative asymmetric carved-front fixture and contract tests are present under `verification/fixtures/fdm-production-part/` and `tools/fdm_contract/`. This is a draft schema/fixture baseline, not yet a production FDM runtime or validated importer output. Remaining P1 work includes stable-ID review, fuller occurrence/job and material/stock resource contracts, cross-reference validation, and migration/version policy.
+
 ### N0-P2 — CGM-Panel-2D executable descriptor contract
 
 Define a provider-neutral descriptor for a resolved planar manufacturing region:

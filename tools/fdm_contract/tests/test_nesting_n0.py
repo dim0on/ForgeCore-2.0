@@ -5,14 +5,16 @@ from jsonschema import Draft202012Validator
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from geometry_service import ScriptedGeometryService
+from snapshot_runtime import ScriptedPartProfileResolver
 from nesting_n0 import evaluate_nesting_eligibility
 JOB=ROOT/"verification"/"fixtures"/"fdm-production-job-input"/"synthetic-job-001.json"
 REGION=ROOT/"verification"/"fixtures"/"cgm-panel-2d"/"valid-region-with-hole.json"
+PROFILE=ROOT/"verification"/"fixtures"/"fdm-production-job-input"/"part-profile-door-01.json"
 REPORT_SCHEMA=ROOT/"schemas"/"nesting-eligibility-report.schema.json"
 class NestingN0Tests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  cls.job=json.loads(JOB.read_text(encoding="utf-8")); cls.region=json.loads(REGION.read_text(encoding="utf-8"))
+  cls.job=json.loads(JOB.read_text(encoding="utf-8")); cls.region=json.loads(REGION.read_text(encoding="utf-8")); cls.profile=json.loads(PROFILE.read_text(encoding="utf-8"))
   cls.report_validator=Draft202012Validator(json.loads(REPORT_SCHEMA.read_text(encoding="utf-8")))
  def service(self,validation_state="valid"):
   key=(self.region["geometry_id"],self.region["revision_id"])
@@ -21,8 +23,11 @@ class NestingN0Tests(unittest.TestCase):
    descriptors={key:self.region},
    validation_reports={key:{"state":validation_state,"checked_tolerance":tolerance}}
   )
- def evaluate(self,job=None,service=None):
-  return evaluate_nesting_eligibility(job or self.job,service or self.service())
+ def profile_resolver(self,profile=None,fingerprint="sha256:part-profile"):
+  profile=profile or self.profile
+  return ScriptedPartProfileResolver({("fdm:part-door-01","partrev:4"):(fingerprint,profile)})
+ def evaluate(self,job=None,service=None,profile_resolver=None):
+  return evaluate_nesting_eligibility(job or self.job,service or self.service(),profile_resolver or self.profile_resolver())
  def test_valid_fixture_is_eligible_and_report_conforms(self):
   report=self.evaluate()
   self.assertEqual("eligible",report["overall_state"])
@@ -43,6 +48,23 @@ class NestingN0Tests(unittest.TestCase):
   report=self.evaluate(service=self.service("invalid"))
   self.assertEqual("blocked",report["evaluations"][0]["state"])
   self.assertIn("NESTING_PLANAR_REGION_VALIDATION_FAILED",[x["code"] for x in report["diagnostics"]])
+ def test_missing_fdm_profile_resource_is_indeterminate(self):
+  report=self.evaluate(profile_resolver=ScriptedPartProfileResolver())
+  self.assertEqual("indeterminate",report["evaluations"][0]["state"])
+  self.assertIn("NESTING_FDM_PROFILE_RESOURCE_UNRESOLVED",[x["code"] for x in report["diagnostics"]])
+ def test_fdm_profile_fingerprint_mismatch_is_indeterminate(self):
+  report=self.evaluate(profile_resolver=self.profile_resolver(fingerprint="sha256:wrong"))
+  self.assertEqual("indeterminate",report["evaluations"][0]["state"])
+ def test_fdm_profile_identity_mismatch_blocks_nesting(self):
+  profile=json.loads(json.dumps(self.profile)); profile["part_definition"]["revision"]="rev:stale"
+  report=self.evaluate(profile_resolver=self.profile_resolver(profile))
+  self.assertEqual("blocked",report["evaluations"][0]["state"])
+  self.assertIn("NESTING_FDM_PROFILE_IDENTITY_MISMATCH",[x["code"] for x in report["diagnostics"]])
+ def test_fdm_profile_face_mapping_must_be_verified(self):
+  profile=json.loads(json.dumps(self.profile)); profile["physical_faces"][0]["mapping_confidence"]="observed"
+  report=self.evaluate(profile_resolver=self.profile_resolver(profile))
+  self.assertEqual("blocked",report["evaluations"][0]["state"])
+  self.assertIn("NESTING_FDM_PROFILE_FACE_MAPPING_UNVERIFIED",[x["code"] for x in report["diagnostics"]])
  def test_wrong_resource_fingerprint_is_indeterminate(self):
   job=json.loads(json.dumps(self.job)); job["part_definitions"][0]["nesting_profile_resource"]["content_fingerprint"]="sha256:wrong"
   report=self.evaluate(job)

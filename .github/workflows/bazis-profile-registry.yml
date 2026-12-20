@@ -9,6 +9,7 @@ on:
       - "profiles/bazis/**"
       - "tools/bazis_profile_registry/**"
       - "tools/bazis_source_probe/**"
+      - "tools/bazis_fixture_runner/**"
       - ".github/workflows/bazis-profile-registry.yml"
   pull_request:
     paths:
@@ -34,3 +35,5 @@ jobs:
         run: python -m unittest discover -s tools/bazis_profile_registry/tests -v
       - name: Run source probe tests
         run: python -m unittest discover -s tools/bazis_source_probe/tests -v
+      - name: Run fixture runner tests
+        run: python -m unittest discover -s tools/bazis_fixture_runner/tests -v

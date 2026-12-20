@@ -440,3 +440,7 @@ These are contract-level verification scenarios. They do not assert that a BAZIS
 These cases validate planner integrity only. They do not establish any real BAZIS relation type or source identity.
 
 | BZ-FDM-24 | Relationship source order | Runtime and planner preserve the original zero-based relationship observation index; no layer-order semantics are inferred from it. |
+
+| BZ-FDM-25 | Source coverage accounting | Planner reports source records without mapped runtime output and runtime records without explicit entity bindings. |
+| BZ-FDM-26 | Runtime record not present in snapshot | Planner rejects the runtime result because its source locator is not present in the source-bound snapshot. |
+| BZ-FDM-27 | Unmapped runtime relationship field | Planner reports the field and edge count as unbound; it does not silently discard the coverage gap. |

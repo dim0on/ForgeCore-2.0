@@ -62,6 +62,14 @@ class SnapshotBuilderTests(unittest.TestCase):
         publish_snapshot(target, {"new": True})
         self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"new": True})
 
+    def test_atomic_publish_failure_keeps_previous_snapshot_and_cleans_temp(self):
+        target = Path(self.temp.name) / "snapshot.json"
+        target.write_text('{"previous": true}', encoding="utf-8")
+        with self.assertRaises(TypeError):
+            publish_snapshot(target, {"not_serializable": object()})
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"previous": True})
+        self.assertEqual(list(Path(self.temp.name).glob(".snapshot.json.*.tmp")), [])
+
     def test_output_target_rejects_source_alias(self):
         alias = Path(self.temp.name) / "hardlink.b3d"
         try:

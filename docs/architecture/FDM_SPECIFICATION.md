@@ -413,6 +413,12 @@ A part MUST be eligible for manufacturing workflows even when it has no parametr
 
 An NC Program or Release Artifact MUST be traceable to the exact job/part revisions, nesting result, CAM operations, machine and postprocessor configuration, and validation state from which it was produced. A later change to any declared dependency MUST make the release stale or require explicit revalidation.
 
+### 10.9 Production Part Model
+
+The manufacturing-oriented Part Definition and its production entity vocabulary are governed by [PRODUCTION_PART_MODEL.md](PRODUCTION_PART_MODEL.md). That catalog defines the separation among CGM geometry/topology, physical-face and edge semantics, materials/finish stacks, Manufacturing Features, Manufacturing Operations and CAM execution artifacts.
+
+The catalog is intentionally broader than the first Nesting input profile. It covers planar panel geometry and provides a representation path for 2.5D/3D features such as variable-depth pockets, curved cutouts, multiple face profiles and reverse-side machining. Nesting may consume only a validated planar subset; that consumer limitation MUST NOT narrow the canonical Part Definition or CGM.
+
 ## 11. Geometry references
 
 FDM refers to geometry; it does not define the geometry data structures.

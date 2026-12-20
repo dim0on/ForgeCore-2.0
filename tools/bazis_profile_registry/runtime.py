@@ -156,6 +156,9 @@ def execute_profile(profile: dict[str, Any], identity: SourceIdentity,
                 target = rule["target_field"]
                 entity = mapped.setdefault(locator, {"source_locator": locator, "fields": {}, "relationships": {}})
                 bucket = entity["relationships"].setdefault(target, [])
+                if bucket and any(item.get("rule_id") != rid for item in bucket):
+                    raise ProfileError("runtime_target_conflict",
+                                       f"{locator}: conflicting rules target relationship field {target!r}")
                 for edge in resolved:
                     edge_record = {**edge, "rule_id": rid, "profile_id": profile["profile_id"],
                         "profile_revision": profile["profile_revision"],

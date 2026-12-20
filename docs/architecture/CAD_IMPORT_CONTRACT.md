@@ -465,3 +465,10 @@ A standalone Rust crate, `crates/bazis-native-reader/`, implements read-only dec
 The reader records node offsets relative to the decoded section stream. Because the Document section is compressed, these offsets MUST NOT be treated as offsets into the original B3D/FR3D file. The reader does not establish exact BAZIS build identity, map record types to FDM, or interpret manufacturing semantics. It is an initial structural decoder, not a vendor-certified complete format implementation.
 
 A `bazis-observe` CLI bridge now translates the decoded tree into the versioned observation envelope, records the exact source SHA-256 and adapter version, and encodes blob/raw UTF-16 values as base64 with content hashes. Container diagnostics are preserved separately. Because section offsets are relative to decompressed data, the bridge does not publish them as original-file opaque byte spans. Any promotion of record types or fields into semantic mappings remains gated by controlled fixtures and the BAZIS Mapping Profile.
+
+
+## 26. One-command BAZIS intake orchestration
+
+The reference command `tools/bazis_intake_snapshot/intake_pipeline.py` composes the native reader, observation validation and structural snapshot builder into one read-only intake operation. It invokes either a supplied prebuilt `bazis-observe` executable or Cargo without a shell, applies a timeout, rejects non-zero exits and malformed JSON, validates all observation/snapshot schemas, and writes the resulting snapshot only after all checks pass.
+
+The orchestrator preserves the caller's source path for the builder's symlink check and rejects an output path equal to the source path. A successful run remains a structural decode result only; it does not select a Mapping Profile or authorize manufacturing workflows.

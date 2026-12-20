@@ -456,3 +456,12 @@ The first BAZIS intake snapshot builder is implemented under `tools/bazis_intake
 The builder validates the generic adapter envelope and a dedicated decoded-structure observation schema, then validates the output snapshot against its own schema. It validates unique record locators, parent and relationship targets, acyclic parent hierarchy, source fingerprint agreement, opaque payload bounds and payload hashes. It fingerprints the source again after payload validation to detect mutation during snapshot construction. Opaque payloads remain references into the immutable original artifact and are not copied into the snapshot.
 
 The snapshot deliberately sets profile resolution to `not_attempted`. It does not decode B3D/FR3D, normalize fields into FDM, infer face/finish/grain/machining semantics, or claim a supported BAZIS build. Its success status means only that the supplied adapter observations are internally consistent and bound to the exact source bytes.
+
+
+## 25. BAZIS native BZ85 reader boundary
+
+A standalone Rust crate, `crates/bazis-native-reader/`, implements read-only decoding of the observed BZ85 container and recursive typed node tree. It recognizes the observed signature/header variant, separates Header and compressed Document sections, applies bounded ZLIB decompression, decodes string tables and typed values, and preserves raw UTF-16/blob bytes.
+
+The reader records node offsets relative to the decoded section stream. Because the Document section is compressed, these offsets MUST NOT be treated as offsets into the original B3D/FR3D file. The reader does not establish exact BAZIS build identity, map record types to FDM, or interpret manufacturing semantics. It is an initial structural decoder, not a vendor-certified complete format implementation.
+
+A downstream adapter must translate the decoded tree into the versioned observation envelope and preserve opaque blobs with their own content hashes. Any promotion of record types or fields into semantic mappings remains gated by controlled fixtures and the BAZIS Mapping Profile.

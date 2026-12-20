@@ -513,3 +513,12 @@ The runtime is not a BAZIS parser, source-version detector, relationship resolve
 Mapping Profile Runtime now has a narrow relation transform: a verified rule names an exact raw relation type and cardinality; runtime matches the source record exactly, resolves targets only within the same source-bound observation, checks dangling references and cardinality, and preserves raw edge values with full provenance. Unknown relation types are not promoted. This creates a safe mechanism for later controlled mapping of panel/feature associations without equating structural parentage with semantic ownership.
 
 The implementation and tests use synthetic observations. No BAZIS relationship type is yet declared production-verified. Classification of targets as panels, holes, fittings, edges or machining features remains blocked on controlled native fixtures and independent cross-checks.
+
+
+## 12. BAZIS-to-FDM assembly boundary
+
+The [BAZIS-to-FDM Assembly Contract](BAZIS_FDM_ASSEMBLY_CONTRACT.md) defines the next boundary after Mapping Profile Runtime. The assembler may instantiate only explicitly declared FDM entity types and properties from exact, verified runtime outputs. Structural parentage, raw record IDs, node names, display names and geometric appearance are not entity-classification evidence.
+
+The contract separates source decoding, semantic mapping, FDM assembly, CGM geometry validation and manufacturing eligibility. It preserves property-level provenance, source identity, ordered face-covering stacks, edge associations and opaque payloads. Unknown or conflicting manufacturing semantics remain blocked; a recognized feature is not automatically a manufacturing operation.
+
+The initial implementation target is a deterministic planner/validator over synthetic source-bound runtime results. It must not claim real BAZIS panel classification, production material/face/edge mappings, geometry decoding or nesting/CAM/NC readiness. The associated BZ-FDM-01..18 scenarios are acceptance requirements, not completed tests.

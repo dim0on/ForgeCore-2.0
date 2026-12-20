@@ -340,3 +340,13 @@ The reference loader tests currently cover exact match, no-nearby-version fallba
 | BZ-IN-22 | Temporary-file cleanup | Failed publication removes the temporary artifact and leaves the previous snapshot intact. |
 
 | BZ-NR-17 | Compressed stream boundary | Native reader rejects bytes remaining after the completed ZLIB Document stream instead of silently ignoring trailing data. |
+
+
+## 21. BAZIS Mapping Profile registry hardening
+
+| ID | Scenario | Required result |
+|---|---|---|
+| BZ-MP-32 | Exact source product/module | Active/deprecated profile without an exact non-empty product/module is rejected. |
+| BZ-MP-33 | Path-specific revision identity | Native B3D/FR3D requires exact format revision; Script API requires API revision; production XML requires exporter revision. Missing required revision blocks activation. |
+| BZ-MP-34 | Fixture source-path isolation | Every fixture in an active/deprecated profile must belong to the same import path as the profile. Registry fixtures cannot be used as source-semantic evidence. |
+| BZ-MP-35 | Rule evidence membership | Fixture-run evidence cited by a verified rule must reference a fixture included in that profile's fixture set. |

@@ -1,4 +1,7 @@
+import json
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -137,6 +140,40 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaises(ProfileError) as ctx:
             validate_semantics(profile, "test-profile")
         self.assertEqual(ctx.exception.code, "fixture_evidence_outside_profile_set")
+
+
+    def test_active_profile_rejects_fixture_from_another_source_path(self):
+        root = Path(__file__).resolve().parents[3]
+        with tempfile.TemporaryDirectory() as temporary:
+            temp = Path(temporary)
+            profile_dir = temp / "profiles"
+            profile_dir.mkdir()
+            schema_path = temp / "bazis-mapping-profile.schema.json"
+            fixture_schema_path = temp / "bazis-fixture-catalog.schema.json"
+            catalog_path = temp / "bazis-fixtures.catalog.json"
+            shutil.copyfile(root / "schemas" / schema_path.name, schema_path)
+            shutil.copyfile(root / "schemas" / fixture_schema_path.name, fixture_schema_path)
+            shutil.copyfile(root / "verification" / "fixtures" / catalog_path.name, catalog_path)
+
+            profile = make_profile()
+            profile.update({
+                "schema_version": "1.0",
+                "profile_id": "bazis.test.native",
+                "profile_revision": "1.0.0",
+                "adapter": {"id": "test.adapter", "version": "1.0.0"},
+            })
+            profile["fixture_set"] = {
+                "revision": "test",
+                "fixture_ids": ["BZ-XML-01"],
+            }
+            profile["evidence_manifest"][0]["reference"] = "BZ-XML-01"
+            (profile_dir / "test.profile.json").write_text(
+                json.dumps(profile), encoding="utf-8"
+            )
+
+            with self.assertRaises(ProfileError) as ctx:
+                load_registry(profile_dir, schema_path, catalog_path)
+            self.assertEqual(ctx.exception.code, "fixture_source_path_mismatch")
 
 if __name__ == "__main__":
     unittest.main()

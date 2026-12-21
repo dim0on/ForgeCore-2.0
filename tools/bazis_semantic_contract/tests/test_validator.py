@@ -32,7 +32,12 @@ def envelope(digest):
         ])
     ])
     furn_tree = source_tree("document/root/FurnList", "FurnList", [
-        source_tree("document/root/FurnList/children/0", "F42")
+        source_tree("document/root/FurnList/children/0", "F42", [
+            source_tree("document/root/FurnList/children/0/children/0", "FastID"),
+            source_tree("document/root/FurnList/children/0/children/1", "Holes", [
+                source_tree("document/root/FurnList/children/0/children/1/children/0", "Hole")
+            ]),
+        ])
     ])
     obj = {
         "locator": "document/root/Model/children/0",

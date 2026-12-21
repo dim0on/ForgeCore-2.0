@@ -28,6 +28,7 @@ The command reads the source file without modifying it and emits a source-SHA-bo
 
 The adapter currently:
 - emits raw, locator-bearing collection observations for panel `Butts` and `Plastics` entries, including their direct source fields, without assigning edge-treatment or face-finish semantics;
+- exposes FurnList definition fields and nested `Holes` records as raw locator-bearing observations, while leaving drilling meaning and manufacturing-operation classification unresolved;
 - locates the immediate `Document.Model` and `Document.FurnList` branches;
 - recursively locates `Obj` nodes under `Model`;
 - extracts direct `Type`, `ID`, `Name`, `Mat`, `Trans`, `FastID`, and `Contour` fields without assigning production semantics;

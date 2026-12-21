@@ -128,7 +128,7 @@ mod tests {
     fn hole_remains_empty_for_intersection_inside_its_void() {
         let ringed_part = vec![
             vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
-            vec![[3.0, 3.0], [7.0, 3.0], [7.0, 7.0], [3.0, 7.0]],
+            vec![[3.0, 3.0], [3.0, 7.0], [7.0, 7.0], [7.0, 3.0]],
         ];
         let inside_hole = vec![vec![
             [4.0, 4.0], [6.0, 4.0], [6.0, 6.0], [4.0, 6.0],

@@ -31,7 +31,9 @@ def envelope(digest):
             source_tree("document/root/Model/children/0/children/0", "Type")
         ])
     ])
-    furn_tree = source_tree("document/root/FurnList", "FurnList")
+    furn_tree = source_tree("document/root/FurnList", "FurnList", [
+        source_tree("document/root/FurnList/children/0", "F42")
+    ])
     obj = {
         "locator": "document/root/Model/children/0",
         "source_node_name": "Obj",
@@ -62,8 +64,18 @@ def envelope(digest):
             "model_object_count": 1,
             "model_type_code_counts": {"4002": 1},
             "model_objects": [obj],
-            "furnlist_entry_count": 0,
-            "furnlist_entries": [],
+            "furnlist_entry_count": 1,
+            "furnlist_entries": [{
+                "locator": "document/root/FurnList/children/0",
+                "source_key": "F42",
+                "child_count": 2,
+                "raw_fields": {
+                    "FastID": {"typed_value": {"kind": "i32", "value": 42}, "section_offset": 1, "child_count": 0},
+                    "Holes": {"typed_value": {"kind": "none"}, "section_offset": 2, "child_count": 1},
+                },
+                "source_collections": {"Holes": None},
+                "semantic_status": "reusable_definition_source_observation",
+            }],
             "resolved_fastener_definition_links": 0,
             "container_report": {
                 "file_bytes": 4, "marker_offset": 0, "compressed_document_bytes": 1,
@@ -99,6 +111,11 @@ class SemanticObservationValidatorTests(unittest.TestCase):
     def test_object_count_mismatch_is_rejected(self):
         self.payload["data"]["model_object_count"] = 2
         with self.assertRaisesRegex(ValidationError, "model_object_count"):
+            validate_observations(self.source, self.payload, SCHEMA)
+
+    def test_furnlist_entry_count_mismatch_is_rejected(self):
+        self.payload["data"]["furnlist_entry_count"] = 2
+        with self.assertRaisesRegex(ValidationError, "furnlist_entry_count"):
             validate_observations(self.source, self.payload, SCHEMA)
 
     def test_type_code_count_mismatch_is_rejected(self):

@@ -95,4 +95,4 @@ jobs:
       - name: Test BAZIS native reader
         run: cargo test --manifest-path crates/bazis-native-reader/Cargo.toml --all-targets
       - name: Test isolated geometry provider spike
-        run: cargo test --manifest-path crates/geometry-provider-spike/Cargo.toml --all-targets
+        run: cargo test --locked --manifest-path crates/geometry-provider-spike/Cargo.toml --all-targets

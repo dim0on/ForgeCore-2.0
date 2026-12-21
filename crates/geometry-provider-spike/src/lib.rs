@@ -153,6 +153,25 @@ mod tests {
     }
 
     #[test]
+    fn clearance_threshold_is_checked_on_both_sides_of_the_fixed_grid_boundary() {
+        let first = vec![vec![
+            [0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0],
+        ]];
+        let just_below = vec![vec![
+            [11.9999, 0.0], [21.9999, 0.0], [21.9999, 10.0], [11.9999, 10.0],
+        ]];
+        let exact = vec![vec![
+            [12.0, 0.0], [22.0, 0.0], [22.0, 10.0], [12.0, 10.0],
+        ]];
+        let just_above = vec![vec![
+            [12.0001, 0.0], [22.0001, 0.0], [22.0001, 10.0], [12.0001, 10.0],
+        ]];
+        assert!(expanded_region_intersects(&first, &just_below, 2.0, 10_000.0).unwrap());
+        assert!(!expanded_region_intersects(&first, &exact, 2.0, 10_000.0).unwrap());
+        assert!(!expanded_region_intersects(&first, &just_above, 2.0, 10_000.0).unwrap());
+    }
+
+    #[test]
     fn touching_boundaries_are_distinguished_from_interior_overlap() {
         let left = vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]];
         let right = vec![[10.0, 0.0], [20.0, 0.0], [20.0, 10.0], [10.0, 10.0]];

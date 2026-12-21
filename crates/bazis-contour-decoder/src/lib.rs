@@ -33,7 +33,7 @@ pub enum ContourSegment {
     },
     FullCircle {
         center: [f64; 2],
-        radius: f64,
+        radius_parameter: f64,
         source_tag: u8,
         raw_record: Vec<u8>,
     },
@@ -155,17 +155,10 @@ pub fn decode_contour(bytes: &[u8]) -> Result<Contour, DecodeError> {
             }
             17 | 20 => {
                 let center = reader.point("circle center")?;
-                let radius = reader.f64("circle radius")?;
-                if radius <= 0.0 {
-                    return Err(DecodeError {
-                        code: "invalid_circle_radius",
-                        offset: record_start,
-                        message: format!("circle radius must be positive, got {radius}"),
-                    });
-                }
+                let radius_parameter = reader.f64("circle radius parameter")?;
                 ContourSegment::FullCircle {
                     center,
-                    radius,
+                    radius_parameter,
                     source_tag: tag,
                     raw_record: bytes[record_start..reader.offset].to_vec(),
                 }
@@ -242,7 +235,7 @@ mod tests {
             for value in [2.0, 3.0, 4.0] { f64_bytes(value, &mut record); }
             let decoded = decode_contour(&contour(&[record.clone()])).unwrap();
             assert_eq!(decoded.segments, vec![ContourSegment::FullCircle {
-                center: [2.0, 3.0], radius: 4.0, source_tag: tag, raw_record: record,
+                center: [2.0, 3.0], radius_parameter: 4.0, source_tag: tag, raw_record: record,
             }]);
         }
     }
@@ -281,10 +274,13 @@ mod tests {
     }
 
     #[test]
-    fn rejects_non_positive_circle_radius() {
+    fn preserves_signed_circle_radius_parameter_without_inventing_validity_rules() {
         let mut record = vec![17];
-        for value in [0.0, 0.0, 0.0] { f64_bytes(value, &mut record); }
-        assert_eq!(decode_contour(&contour(&[record])).unwrap_err().code, "invalid_circle_radius");
+        for value in [2.0, 3.0, -4.0] { f64_bytes(value, &mut record); }
+        let decoded = decode_contour(&contour(&[record.clone()])).unwrap();
+        assert_eq!(decoded.segments, vec![ContourSegment::FullCircle {
+            center: [2.0, 3.0], radius_parameter: -4.0, source_tag: 17, raw_record: record,
+        }]);
     }
 
     #[test]

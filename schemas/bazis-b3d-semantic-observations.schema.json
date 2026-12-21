@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/bazis-b3d-semantic-observations.schema.json",
+  "title": "ForgeCore BAZIS BZ85 Semantic Observation Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "observation_schema_version",
+    "adapter_id",
+    "adapter_version",
+    "source_sha256",
+    "data"
+  ],
+  "properties": {
+    "observation_schema_version": {
+      "const": "1.0"
+    },
+    "adapter_id": {
+      "const": "forgecore.bazis.bz85-semantic-observer"
+    },
+    "adapter_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format_candidate",
+        "header",
+        "document_root",
+        "model_object_count",
+        "model_type_code_counts",
+        "model_objects",
+        "furnlist_entry_count",
+        "furnlist_entries",
+        "resolved_fastener_definition_links",
+        "container_report",
+        "diagnostics",
+        "semantic_boundary"
+      ],
+      "properties": {
+        "format_candidate": {
+          "const": "bazis_bz85_container"
+        },
+        "header": {
+          "$ref": "#/$defs/sourceNode"
+        },
+        "document_root": {
+          "type": "object",
+          "required": [
+            "locator",
+            "node_name",
+            "immediate_child_names"
+          ],
+          "properties": {
+            "locator": {
+              "type": "string"
+            },
+            "node_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "immediate_child_names": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "model_object_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model_type_code_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "model_objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/modelObject"
+          }
+        },
+        "furnlist_entry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "furnlist_entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "locator",
+              "source_key",
+              "source_tree",
+              "semantic_status"
+            ],
+            "properties": {
+              "locator": {
+                "type": "string"
+              },
+              "source_key": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_tree": {
+                "$ref": "#/$defs/sourceNode"
+              },
+              "semantic_status": {
+                "const": "reusable_definition_source_observation"
+              }
+            }
+          }
+        },
+        "resolved_fastener_definition_links": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "container_report": {
+          "type": "object",
+          "required": [
+            "file_bytes",
+            "marker_offset",
+            "compressed_document_bytes",
+            "decompressed_document_bytes",
+            "header_node_count",
+            "document_node_count",
+            "limitations"
+          ],
+          "properties": {
+            "file_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "marker_offset": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "compressed_document_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "decompressed_document_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "header_node_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "document_node_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "diagnostics": {
+          "type": "array"
+        },
+        "semantic_boundary": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sourceNode": {
+      "type": "object",
+      "required": [
+        "locator",
+        "node_name",
+        "typed_value",
+        "section_offset",
+        "section_offset_basis",
+        "child_count",
+        "children"
+      ],
+      "properties": {
+        "locator": {
+          "type": "string"
+        },
+        "node_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "typed_value": {
+          "type": "object"
+        },
+        "section_offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "section_offset_basis": {
+          "const": "decoded_section_bytes"
+        },
+        "child_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceNode"
+          }
+        }
+      }
+    },
+    "modelObject": {
+      "type": "object",
+      "required": [
+        "locator",
+        "source_node_name",
+        "source_type_code",
+        "viewer_type_interpretation",
+        "viewer_type_interpretation_evidence",
+        "source_id",
+        "source_name",
+        "source_material",
+        "source_transform",
+        "raw_fields",
+        "source_tree",
+        "contour_observation",
+        "fastener_definition_link",
+        "semantic_status"
+      ],
+      "properties": {
+        "locator": {
+          "type": "string"
+        },
+        "source_node_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_type_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "viewer_type_interpretation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "viewer_type_interpretation_evidence": {
+          "const": "inspected_b3d_viewer_source_not_official_registry"
+        },
+        "source_id": {},
+        "source_name": {},
+        "source_material": {},
+        "source_transform": {},
+        "raw_fields": {
+          "type": "object"
+        },
+        "source_tree": {
+          "$ref": "#/$defs/sourceNode"
+        },
+        "contour_observation": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "fastener_definition_link": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "semantic_status": {
+          "const": "source_observation_only"
+        }
+      }
+    }
+  }
+}

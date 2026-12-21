@@ -351,7 +351,9 @@ mod tests {
         assert_eq!(result["data"]["model_object_count"], 1);
         assert_eq!(result["data"]["model_objects"][0]["source_type_code"], 4002);
         assert_eq!(result["data"]["model_objects"][0]["viewer_type_interpretation"], "panel");
-        assert_eq!(result["data"]["model_objects"][0]["raw_fields"]["Mystery"]["typed_value"]["kind"], "blob");\n        assert_eq!(result["data"]["model_source_tree"]["node_name"], "Model");\n        assert!(result["data"]["model_objects"][0].get("source_tree").is_none());
+        assert_eq!(result["data"]["model_objects"][0]["raw_fields"]["Mystery"]["typed_value"]["kind"], "blob");
+        assert_eq!(result["data"]["model_source_tree"]["node_name"], "Model");
+        assert!(result["data"]["model_objects"][0].get("source_tree").is_none());
         assert_eq!(result["data"]["model_objects"][0]["semantic_status"], "source_observation_only");
     }
 

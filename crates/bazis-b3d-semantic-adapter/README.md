@@ -10,4 +10,4 @@ The adapter deliberately does not produce FDM parts. Viewer type labels are tagg
 cargo run --manifest-path crates/bazis-b3d-semantic-adapter/Cargo.toml --bin bazis-semantic-observe -- path/to/file.b3d > observations.json
 ```
 
-The source file is read-only. The output is a versioned observation envelope and must remain bound to the source SHA-256. Do not treat it as a production-ready manufacturing model.
+The source file is read-only. The output is a versioned observation envelope and must remain bound to the source SHA-256. Full blob bytes are preserved in the single-copy source trees; per-object field summaries and contour observations avoid duplicating entire nested subtrees. Do not treat it as a production-ready manufacturing model.

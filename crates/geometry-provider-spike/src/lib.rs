@@ -153,6 +153,22 @@ mod tests {
     }
 
     #[test]
+    fn offset_expands_material_into_holes_without_filling_the_safe_core() {
+        let ringed_part = vec![
+            vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+            vec![[3.0, 3.0], [7.0, 3.0], [7.0, 7.0], [3.0, 7.0]],
+        ];
+        let safe_core = vec![vec![
+            [4.5, 4.5], [5.5, 4.5], [5.5, 5.5], [4.5, 5.5],
+        ]];
+        let too_close_to_hole_wall = vec![vec![
+            [3.5, 4.5], [4.5, 4.5], [4.5, 5.5], [3.5, 5.5],
+        ]];
+        assert!(!expanded_region_intersects(&ringed_part, &safe_core, 1.0, 10_000.0).unwrap());
+        assert!(expanded_region_intersects(&ringed_part, &too_close_to_hole_wall, 1.0, 10_000.0).unwrap());
+    }
+
+    #[test]
     fn clearance_threshold_is_checked_on_both_sides_of_the_fixed_grid_boundary() {
         let first = vec![vec![
             [0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0],

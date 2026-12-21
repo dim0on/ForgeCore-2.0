@@ -502,6 +502,14 @@ The next implementation gate is a real native decoder backed by controlled BAZIS
 
 The initial native BAZIS intake implementation now includes a standalone Rust BZ85 structural reader. It decodes the observed container envelope and typed node tree under explicit resource limits. It is not yet a full BAZIS adapter: build detection, semantic mapping, source-offset translation for compressed payloads, and controlled real-file fixture validation remain separate gates.
 
+### BAZIS BZ85 semantic observation adapter milestone
+
+A second Rust layer now navigates the observed `Document.Model` and `Document.FurnList` branches, emits typed object observations, preserves complete source subtrees and field locators, exposes contour records through the loss-preserving contour decoder, and resolves Type 3001 FastID links using the viewer-observed `F{FastID}` key convention. Viewer-derived type labels are explicitly non-authoritative; unknown types remain numeric. The adapter does not infer units, transform conventions, FaceA/FaceB, grain, edge treatments, machining intent or FDM entities.
+
+A real user-supplied BZ85 sample has been inspected independently: 1,197 Model objects, 142 panels, 653 Type 3001 instances, 389 FurnList entries, 653/653 observed FastID links resolved, and 142 panel contours containing 572 lines plus 2 analytic arcs. The source file is not committed. These observations provide a real-file differential target, but the Rust CLI has not yet been run against the private sample as an integration fixture. See [BAZIS B3D Semantic Adapter Specification](BAZIS_B3D_SEMANTIC_ADAPTER_SPECIFICATION.md) and [real sample validation](../research/BAZIS_REAL_B3D_SAMPLE_VALIDATION.md).
+
+The adapter and schema tests compile and run in BAZIS intake CI. This milestone establishes a structured observation path; it does not establish a verified BAZIS Mapping Profile or production FDM import.
+
 
 ### BAZIS Mapping Profile Runtime milestone
 

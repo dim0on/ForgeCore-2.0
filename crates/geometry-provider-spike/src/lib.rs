@@ -5,6 +5,8 @@ use i_overlay::core::fill_rule::FillRule;
 use i_overlay::core::overlay_rule::OverlayRule;
 use i_overlay::float::scale::FixedScaleFloatOverlay;
 use i_overlay::float::relate::FloatRelate;
+use i_overlay::mesh::float::outline::offset::OutlineOffset;
+use i_overlay::mesh::float::style::{LineJoin, OutlineStyle};
 
 /// Intersects two polygonal shapes using a pinned iOverlay precision scale.
 pub fn polygon_intersection(
@@ -19,6 +21,29 @@ pub fn polygon_intersection(
         .overlay_with_fixed_scale(clip, OverlayRule::Intersect, FillRule::EvenOdd, scale)
         .map_err(|error| format!("fixed-scale overlay rejected: {error:?}"))?;
     Ok(!result.is_empty())
+}
+
+/// Conservatively expands a polygon and checks whether it reaches a second polygon.
+pub fn expanded_region_intersects(
+    subject: &Vec<Vec<[f64; 2]>>,
+    candidate: &Vec<Vec<[f64; 2]>>,
+    required_clearance: f64,
+    scale: f64,
+) -> Result<bool, String> {
+    if !required_clearance.is_finite() || required_clearance < 0.0 {
+        return Err("required clearance must be finite and non-negative".into());
+    }
+    let style = OutlineStyle::new(required_clearance)
+        .line_join(LineJoin::Miter(2.0));
+    let expanded = subject
+        .outline_fixed_scale_as::<i64>(&style, scale)
+        .map_err(|error| format!("fixed-scale offset rejected: {error:?}"))?;
+    for expanded_shape in expanded {
+        if polygon_intersection(&expanded_shape, candidate, scale)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// Builds a small closed curve shape for the analytic-curve provider smoke tests.
@@ -89,6 +114,21 @@ mod tests {
         ]];
         let result = polygon_intersection(&ringed_part, &inside_hole, 10_000.0).unwrap();
         assert!(!result, "a hole must not be treated as filled material");
+    }
+
+    #[test]
+    fn clearance_offset_rejects_too_close_parts_and_accepts_safe_gap() {
+        let first = vec![vec![
+            [0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0],
+        ]];
+        let too_close = vec![vec![
+            [11.0, 0.0], [21.0, 0.0], [21.0, 10.0], [11.0, 10.0],
+        ]];
+        let safe_gap = vec![vec![
+            [13.0, 0.0], [23.0, 0.0], [23.0, 10.0], [13.0, 10.0],
+        ]];
+        assert!(expanded_region_intersects(&first, &too_close, 2.0, 10_000.0).unwrap());
+        assert!(!expanded_region_intersects(&first, &safe_gap, 2.0, 10_000.0).unwrap());
     }
 
     #[test]

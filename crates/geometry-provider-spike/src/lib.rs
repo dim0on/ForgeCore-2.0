@@ -1,6 +1,7 @@
 //! Isolated, non-production provider spike. No provider-native types escape this crate.
 
 use i_curve::{CurveBuilder, FillRule as CurveFillRule, FloatCurveOverlay, OverlayRule as CurveOverlayRule};
+use i_curve::float::arc::{Ellipse, EllipticArc};
 use i_overlay::core::fill_rule::FillRule;
 use i_overlay::core::overlay_rule::OverlayRule;
 use i_overlay::float::scale::FixedScaleFloatOverlay;
@@ -53,6 +54,26 @@ pub fn cubic_lobed_shape() -> Result<i_curve::FloatCurveShape<[f64; 2]>, String>
     builder.cubic_to([0.0, 8.0], [8.0, 8.0], [8.0, 0.0]).map_err(|e| format!("{e:?}"))?;
     builder.line_to([8.0, -2.0]).map_err(|e| format!("{e:?}"))?;
     builder.line_to([0.0, -2.0]).map_err(|e| format!("{e:?}"))?;
+    builder.close_contour().map_err(|e| format!("{e:?}"))?;
+    builder.build().map_err(|e| format!("{e:?}"))
+}
+
+/// Builds a closed full-circle or ellipse curve for the analytic arc smoke test.
+pub fn full_ellipse_shape(radius_x: f64, radius_y: f64) -> Result<i_curve::FloatCurveShape<[f64; 2]>, String> {
+    let arc = EllipticArc {
+        ellipse: Ellipse {
+            center: [0.0, 0.0],
+            radius_x,
+            radius_y,
+            rotation: 0.35,
+        },
+        start_angle: 0.0,
+        sweep_angle: std::f64::consts::TAU,
+    };
+    arc.validate().map_err(|e| format!("{e:?}"))?;
+    let mut builder = CurveBuilder::new();
+    builder.move_to(arc.start_point()).map_err(|e| format!("{e:?}"))?;
+    builder.arc_to(arc).map_err(|e| format!("{e:?}"))?;
     builder.close_contour().map_err(|e| format!("{e:?}"))?;
     builder.build().map_err(|e| format!("{e:?}"))
 }
@@ -145,6 +166,27 @@ mod tests {
         let shape = vec![vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]]];
         assert!(polygon_intersection(&shape, &shape, f64::NAN).is_err());
         assert!(polygon_intersection(&shape, &shape, 0.0).is_err());
+    }
+
+    #[test]
+    fn curve_boolean_overlay_preserves_circular_and_elliptic_arc_inputs() {
+        let clip = {
+            let mut builder = CurveBuilder::new();
+            builder.move_to([-1.0_f64, -1.0]).unwrap()
+                .line_to([1.0, -1.0]).unwrap()
+                .line_to([1.0, 1.0]).unwrap()
+                .line_to([-1.0, 1.0]).unwrap()
+                .close_contour().unwrap();
+            builder.build().unwrap()
+        };
+        for (rx, ry) in [(5.0, 5.0), (5.0, 2.5)] {
+            let subject = full_ellipse_shape(rx, ry).unwrap();
+            let (shape_count, effective_scale, has_degeneracies) =
+                curve_intersection(&subject, &clip, 10_000.0).unwrap();
+            assert!(shape_count > 0);
+            assert_eq!(effective_scale, 10_000.0);
+            assert!(!has_degeneracies);
+        }
     }
 
     #[test]

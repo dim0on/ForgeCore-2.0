@@ -575,3 +575,8 @@ The first Nesting vertical slice is governed by [NESTING_IMPLEMENTATION_PLAN.md]
 The first slice is deliberately limited to validated planar panel regions, rectangular stock, material/thickness compatibility, fixed/orthogonal orientations, explicit clearance, stable identities, deterministic results and unplaced diagnostics. Free-angle optimization, remnant reuse, void utilization and machine-specific hold-down planning are deferred. The baseline placer is a feasibility reference, not an optimality claim. No result is CAM-eligible until an independent validator confirms it against the exact immutable input snapshot.
 
 The verification matrix contains planned acceptance fixtures only; it does not claim that a nesting engine or geometry provider has been implemented or production-validated.
+
+
+## 31. Geometry provider evaluation gate
+
+Nesting N1 geometry implementation is gated by the [Geometry Provider Decision Record](GEOMETRY_PROVIDER_DECISION_RECORD.md) and [Planar Geometry Provider Evaluation](../research/GEOMETRY_PROVIDER_EVALUATION.md). No production geometry dependency has been selected. An isolated Rust iOverlay/iCurve spike is the leading experiment; its fixture, precision, determinism, deployment and license evidence must pass before dependency promotion. This planar decision does not select ForgeCore's future general-purpose 3D kernel.

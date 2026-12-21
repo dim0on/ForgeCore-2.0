@@ -4,6 +4,7 @@ use i_curve::{CurveBuilder, FillRule as CurveFillRule, FloatCurveOverlay, Overla
 use i_overlay::core::fill_rule::FillRule;
 use i_overlay::core::overlay_rule::OverlayRule;
 use i_overlay::float::scale::FixedScaleFloatOverlay;
+use i_overlay::float::relate::FloatRelate;
 
 /// Intersects two polygonal shapes using a pinned iOverlay precision scale.
 pub fn polygon_intersection(
@@ -75,6 +76,28 @@ mod tests {
         ]];
         let result = polygon_intersection(&l_shape, &square, 10_000.0).unwrap();
         assert!(result);
+    }
+
+    #[test]
+    fn hole_remains_empty_for_intersection_inside_its_void() {
+        let ringed_part = vec![
+            vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+            vec![[3.0, 3.0], [7.0, 3.0], [7.0, 7.0], [3.0, 7.0]],
+        ];
+        let inside_hole = vec![vec![
+            [4.0, 4.0], [6.0, 4.0], [6.0, 6.0], [4.0, 6.0],
+        ]];
+        let result = polygon_intersection(&ringed_part, &inside_hole, 10_000.0).unwrap();
+        assert!(!result, "a hole must not be treated as filled material");
+    }
+
+    #[test]
+    fn touching_boundaries_are_distinguished_from_interior_overlap() {
+        let left = vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]];
+        let right = vec![[10.0, 0.0], [20.0, 0.0], [20.0, 10.0], [10.0, 10.0]];
+        assert!(left.intersects(&right));
+        assert!(left.touches(&right));
+        assert!(!left.interiors_intersect(&right));
     }
 
     #[test]

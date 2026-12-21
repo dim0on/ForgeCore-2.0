@@ -9,15 +9,109 @@ use i_overlay::float::relate::FloatRelate;
 use i_overlay::mesh::float::outline::offset::OutlineOffset;
 use i_overlay::mesh::float::style::{LineJoin, OutlineStyle};
 
+
+type GridPoint = (i64, i64);
+
+fn quantize_point(point: [f64; 2], scale: f64) -> Result<GridPoint, String> {
+    let x = point[0] * scale;
+    let y = point[1] * scale;
+    if !x.is_finite() || !y.is_finite()
+        || x.abs() > i64::MAX as f64 || y.abs() > i64::MAX as f64 {
+        return Err("coordinate is non-finite or exceeds the preflight integer range".into());
+    }
+    Ok((x.round() as i64, y.round() as i64))
+}
+
+fn orient(a: GridPoint, b: GridPoint, c: GridPoint) -> i128 {
+    (b.0 as i128 - a.0 as i128) * (c.1 as i128 - a.1 as i128)
+        - (b.1 as i128 - a.1 as i128) * (c.0 as i128 - a.0 as i128)
+}
+
+fn on_segment(a: GridPoint, b: GridPoint, p: GridPoint) -> bool {
+    orient(a, b, p) == 0
+        && p.0 >= a.0.min(b.0) && p.0 <= a.0.max(b.0)
+        && p.1 >= a.1.min(b.1) && p.1 <= a.1.max(b.1)
+}
+
+fn segments_intersect(a: GridPoint, b: GridPoint, c: GridPoint, d: GridPoint) -> bool {
+    let o1 = orient(a, b, c);
+    let o2 = orient(a, b, d);
+    let o3 = orient(c, d, a);
+    let o4 = orient(c, d, b);
+    if o1 == 0 && on_segment(a, b, c) { return true; }
+    if o2 == 0 && on_segment(a, b, d) { return true; }
+    if o3 == 0 && on_segment(c, d, a) { return true; }
+    if o4 == 0 && on_segment(c, d, b) { return true; }
+    (o1 > 0) != (o2 > 0) && (o3 > 0) != (o4 > 0)
+}
+
+/// Conservative adapter preflight on the exact grid supplied to iOverlay.
+/// This is not a replacement for full CGM topology validation.
+fn validate_polygon_input(contours: &[Vec<[f64; 2]>], scale: f64) -> Result<(), String> {
+    if !scale.is_finite() || scale <= 0.0 {
+        return Err("scale must be finite and positive".into());
+    }
+    if contours.is_empty() {
+        return Err("region must contain at least one contour".into());
+    }
+    let mut quantized: Vec<Vec<GridPoint>> = Vec::with_capacity(contours.len());
+    for contour in contours {
+        if contour.len() < 3 {
+            return Err("contour must contain at least three vertices".into());
+        }
+        let points = contour.iter().map(|p| quantize_point(*p, scale)).collect::<Result<Vec<_>, _>>()?;
+        if points.first() == points.last() {
+            return Err("contour repeats its first vertex; closure is implicit and zero-length edge is forbidden".into());
+        }
+        for i in 0..points.len() {
+            let a = points[i];
+            let b = points[(i + 1) % points.len()];
+            if a == b {
+                return Err("contour contains a zero-length edge after precision-grid quantization".into());
+            }
+        }
+        let twice_area: i128 = (0..points.len()).map(|i| {
+            let a = points[i];
+            let b = points[(i + 1) % points.len()];
+            a.0 as i128 * b.1 as i128 - b.0 as i128 * a.1 as i128
+        }).sum();
+        if twice_area == 0 {
+            return Err("contour has zero signed area on the selected precision grid".into());
+        }
+        quantized.push(points);
+    }
+
+    for ci in 0..quantized.len() {
+        for ei in 0..quantized[ci].len() {
+            let a = quantized[ci][ei];
+            let b = quantized[ci][(ei + 1) % quantized[ci].len()];
+            for cj in ci..quantized.len() {
+                let start = if cj == ci { ei + 1 } else { 0 };
+                for ej in start..quantized[cj].len() {
+                    if ci == cj {
+                        let count = quantized[ci].len();
+                        if ej == ei + 1 || (ei == 0 && ej == count - 1) { continue; }
+                    }
+                    let c = quantized[cj][ej];
+                    let d = quantized[cj][(ej + 1) % quantized[cj].len()];
+                    if segments_intersect(a, b, c, d) {
+                        return Err("contours self-intersect, touch or overlap on the selected precision grid".into());
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Intersects two polygonal shapes using a pinned iOverlay precision scale.
 pub fn polygon_intersection(
     subject: &Vec<Vec<[f64; 2]>>,
     clip: &Vec<Vec<[f64; 2]>>,
     scale: f64,
 ) -> Result<bool, String> {
-    if !scale.is_finite() || scale <= 0.0 {
-        return Err("scale must be finite and positive".into());
-    }
+    validate_polygon_input(subject, scale)?;
+    validate_polygon_input(clip, scale)?;
     let result = subject
         .overlay_with_fixed_scale(clip, OverlayRule::Intersect, FillRule::EvenOdd, scale)
         .map_err(|error| format!("fixed-scale overlay rejected: {error:?}"))?;
@@ -96,6 +190,57 @@ pub fn curve_intersection(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+
+    #[test]
+    fn nested_island_is_filled_under_even_odd_topology() {
+        let nested = vec![
+            vec![[0.0, 0.0], [20.0, 0.0], [20.0, 20.0], [0.0, 20.0]],
+            vec![[4.0, 4.0], [4.0, 16.0], [16.0, 16.0], [16.0, 4.0]],
+            vec![[7.0, 7.0], [13.0, 7.0], [13.0, 13.0], [7.0, 13.0]],
+        ];
+        let in_island = vec![vec![[8.0, 8.0], [12.0, 8.0], [12.0, 12.0], [8.0, 12.0]]];
+        assert!(polygon_intersection(&nested, &in_island, 1_000.0).unwrap());
+    }
+
+    #[test]
+    fn large_translated_coordinates_remain_within_fixed_grid_budget() {
+        let shift = 100_000.0;
+        let subject = vec![vec![
+            [shift, shift], [shift + 10.0, shift],
+            [shift + 10.0, shift + 10.0], [shift, shift + 10.0],
+        ]];
+        let clip = vec![vec![
+            [shift + 5.0, shift + 5.0], [shift + 15.0, shift + 5.0],
+            [shift + 15.0, shift + 15.0], [shift + 5.0, shift + 15.0],
+        ]];
+        assert!(polygon_intersection(&subject, &clip, 10_000.0).unwrap());
+    }
+
+    #[test]
+    fn preflight_rejects_self_intersection_and_zero_area() {
+        let bow_tie = vec![vec![[0.0, 0.0], [4.0, 4.0], [0.0, 4.0], [4.0, 0.0]]];
+        assert!(validate_polygon_input(&bow_tie, 1_000.0).is_err());
+    }
+
+    #[test]
+    fn preflight_rejects_non_finite_and_grid_collapsed_edges() {
+        let non_finite = vec![vec![[0.0, 0.0], [f64::NAN, 1.0], [1.0, 0.0]]];
+        assert!(validate_polygon_input(&non_finite, 1_000.0).is_err());
+
+        let collapsed = vec![vec![
+            [0.0, 0.0], [0.0004, 0.0], [0.0004, 1.0], [0.0, 1.0],
+        ]];
+        assert!(validate_polygon_input(&collapsed, 1_000.0).is_err());
+    }
+
+    #[test]
+    fn preflight_rejects_explicit_duplicate_closure_vertex() {
+        let repeated = vec![vec![
+            [0.0, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0], [0.0, 0.0],
+        ]];
+        assert!(validate_polygon_input(&repeated, 1_000.0).is_err());
+    }
 
     #[test]
     fn concave_polygon_intersection_uses_actual_regions() {

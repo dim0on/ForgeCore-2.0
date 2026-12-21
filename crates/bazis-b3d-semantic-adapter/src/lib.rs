@@ -49,6 +49,35 @@ fn integer_value(value: &NodeValue) -> Option<i64> {
     }
 }
 
+fn value_summary(value: &NodeValue) -> Value {
+    match value {
+        NodeValue::Blob(bytes) => json!({"kind": "blob", "length_bytes": bytes.len(), "sha256": digest(bytes)}),
+        NodeValue::RawText { lossy, raw_bytes } => json!({
+            "kind": "raw_text", "lossy": lossy,
+            "raw_bytes_length": raw_bytes.len(), "raw_bytes_sha256": digest(raw_bytes)
+        }),
+        other => value_json(other),
+    }
+}
+
+fn transform_observation(node: Option<&Node>, locator: &str) -> Value {
+    let Some(node) = node else { return Value::Null };
+    let fields = node.children.iter().map(|item| json!({
+        "field_name": item.name,
+        "typed_value": value_summary(&item.value),
+        "section_offset": item.section_offset,
+        "child_count": item.children.len()
+    })).collect::<Vec<_>>();
+    json!({
+        "source_locator": locator,
+        "source_node_name": node.name,
+        "typed_value": value_summary(&node.value),
+        "section_offset": node.section_offset,
+        "child_fields": fields,
+        "semantic_status": "raw_transform_observation_no_coordinate_interpretation"
+    })
+}
+
 fn child<'a>(node: &'a Node, name: &str) -> Option<&'a Node> {
     node.children.iter().find(|item| item.name.as_deref() == Some(name))
 }
@@ -186,7 +215,7 @@ fn observe_object(node: &Node, locator: &str, furnlist: Option<&Node>) -> Value 
         "source_id": direct_field(node, "ID"),
         "source_name": direct_field(node, "Name"),
         "source_material": direct_field(node, "Mat"),
-        "source_transform": direct_field(node, "Trans"),
+        "source_transform": transform_observation(child(node, "Trans"), &format!("{locator}/Trans")),
         "raw_fields": raw_fields,
         "source_tree": node_tree(node, locator),
         "contour_observation": contour,
@@ -216,7 +245,7 @@ pub fn observe(report: &Report) -> Value {
         json!({
             "locator": format!("document/root/FurnList/children/{index}"),
             "source_key": item.name,
-            "source_tree": node_tree(item, &format!("document/root/FurnList/children/{index}")),
+            "child_count": item.children.len(),
             "semantic_status": "reusable_definition_source_observation"
         })
     }).collect::<Vec<_>>()).unwrap_or_default();
@@ -316,7 +345,7 @@ mod tests {
         assert_eq!(result["data"]["model_object_count"], 1);
         assert_eq!(result["data"]["model_objects"][0]["source_type_code"], 4002);
         assert_eq!(result["data"]["model_objects"][0]["viewer_type_interpretation"], "panel");
-        assert_eq!(result["data"]["model_objects"][0]["raw_fields"]["Mystery"]["typed_value"]["kind"], "blob");
+        assert_eq!(result["data"]["model_objects"][0]["raw_fields"]["Mystery"]["typed_value"]["kind"], "blob");\n        assert_eq!(result["data"]["model_source_tree"]["node_name"], "Model");\n        assert!(result["data"]["model_objects"][0].get("source_tree").is_none());
         assert_eq!(result["data"]["model_objects"][0]["semantic_status"], "source_observation_only");
     }
 

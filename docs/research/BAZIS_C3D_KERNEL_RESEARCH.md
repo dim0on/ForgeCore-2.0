@@ -161,7 +161,7 @@ These are C3D Toolkit capabilities. There is no evidence in the reviewed public 
 Sources:
 - https://c3dlabs.ru/c3ddoc/MODELER/C3D_FORMAT/subsections/RU/Format_for_storing_geometric_model.html
 - https://c3dlabs.ru/c3ddoc/CONVERTER/subsections/RU/C3D_Converter_plugins.html
-- https://c3dlabs.ru/blog/tech-tips/kak-opределить-состав-importированnoy-modeli-instrumentami-c3d-converter/ (2020-07-03)
+- https://c3dlabs.ru/blog/tech-tips/kak-opredelit-sostav-importirovannoy-modeli-instrumentami-c3d-converter/ (2020-07-03)
 
 ### 7.4 Updated disposition
 

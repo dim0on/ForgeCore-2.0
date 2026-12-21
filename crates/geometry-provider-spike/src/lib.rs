@@ -296,8 +296,11 @@ fn curve_intersection(
     let effective_scale = overlay.scale();
     let conversion = overlay.conversion_report();
     let has_degeneracies = conversion.has_degeneracies();
+    if has_degeneracies {
+        return Ok((0, effective_scale, true));
+    }
     let result = overlay.overlay(CurveOverlayRule::Intersect, CurveFillRule::NonZero);
-    Ok((result.len(), effective_scale, has_degeneracies))
+    Ok((result.len(), effective_scale, false))
 }
 
 

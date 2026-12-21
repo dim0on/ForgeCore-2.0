@@ -54,7 +54,16 @@ class RegistryTests(unittest.TestCase):
             root / "schemas" / "bazis-mapping-profile.schema.json",
             root / "verification" / "fixtures" / "bazis-fixtures.catalog.json",
         )
-        self.assertEqual(len(profiles), 1)
+        self.assertEqual(
+            {profile["profile_id"] for profile in profiles},
+            {"bazis.template.native-b3d", "bazis.template.bz85-semantic-observer"},
+        )
+        semantic = next(profile for profile in profiles
+                        if profile["profile_id"] == "bazis.template.bz85-semantic-observer")
+        self.assertEqual(semantic["adapter"], {
+            "id": "forgecore.bazis.bz85-semantic-observer", "version": "0.1.0"
+        })
+        self.assertEqual(semantic["rules"], [])
         with self.assertRaises(ProfileError) as ctx:
             resolve_profile(profiles, self.identity)
         self.assertEqual(ctx.exception.code, "no_exact_active_profile")

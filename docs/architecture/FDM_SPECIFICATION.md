@@ -421,6 +421,60 @@ The machine-readable draft catalog is [fdm-production-part-catalog.json](../../s
 
 The catalog is broader than the first Nesting input profile. It covers planar panel geometry and provides a representation path for 2.5D/3D features such as variable-depth pockets, curved cutouts, multiple face profiles and reverse-side machining. Nesting may consume only a validated planar subset; that consumer limitation MUST NOT narrow the canonical Part Definition or CGM.
 
+### 10.10 Part faces, face-dependent finish and machining
+
+A panel/part definition MUST distinguish its physical faces from its in-plane orientation. The initial vocabulary is neutral: `FaceA` and `FaceB` (or equivalent stable face IDs), not assumptions such as top/bottom, front/back or visible/hidden. Their physical meaning is supplied by source mapping, material definition or an explicit user decision.
+
+The model MUST support:
+- a stable face identity and a declared reference face for the part-local coordinate frame;
+- face-specific material/finish/laminate/veneer/foil/texture/appearance attributes, including unresolved or unknown values;
+- grain/texture direction expressed relative to the face and part-local frame;
+- edge attributes independently of either face;
+- manufacturing features and operations bound to a face, to both faces, to an edge, or to a through-feature;
+- source provenance and confidence for every face assignment and face-dependent property.
+
+A part with asymmetric faces MUST NOT be treated as reversible merely because its planar outline is symmetric. Missing face information is `unknown`, not `same_on_both_sides`.
+
+Each physical face MUST be able to carry an ordered stack of face-covering layers rather than a single material slot. A layer records its material/catalog reference, thickness, quantity or coverage scope where applicable, texture/grain orientation, source identity and mapping confidence. The model MUST preserve the order of layers independently for FaceA and FaceB. A source may provide a designated/visible face, numbered sides, or top/bottom layer lists; these are source-specific descriptors and MUST remain distinct until a versioned mapping rule resolves them to physical faces.
+
+Texture orientation values such as horizontal/vertical are not sufficient as a complete grain vector. Preserve the source enum and its reference frame, and normalize to a direction vector only when the source convention and transform are verified.
+
+
+#### 10.10.1 Face-bound manufacturing semantics
+
+A drilling, pocket, engraving, counterbore, recess or other operation MUST declare its access/target face where applicable. Through-holes may declare entry face, exit face and whether the operation is genuinely through. A face-specific operation is not automatically transferred to the opposite face when the part is flipped.
+
+CAM setup planning MUST resolve the relationship between part faces, sheet top/bottom, machine setup and tool access. Unsupported opposite-face operations must be reported as requiring a second setup, manual handling or an unavailable capability; they must not be silently emitted as if accessible from the current setup.
+
+#### 10.10.2 Orientation and flip are separate
+
+In-plane rotation changes the part's orientation within the sheet plane. A face flip changes which physical face is presented toward the sheet top/machine side and transforms the face/feature mapping. Mirror is a separate geometric transformation and is not a synonym for physical flipping.
+
+The FDM model MUST preserve the physical face identity through all these transformations. A display label such as "front" may be derived for a particular setup, but must not replace stable face identity.
+
+
+### 10.11 Hardware library and installation semantics
+
+The format-neutral [Hardware Library Contract](HARDWARE_LIBRARY_CONTRACT.md) defines the detailed domain boundary for reusable hardware and its installation in assemblies. FDM MUST preserve the distinction between:
+
+- reusable HardwareLibrary / HardwareDefinition / HardwareVariant catalog entities;
+- HardwareGeometry resources and their declared purpose;
+- MountingRequirementSet / MountingFeatureRequirement declarations;
+- HardwareOccurrence instances placed in an assembly;
+- HardwareInstallation relations to one or more host components;
+- host-part design/manufacturing features;
+- CAM operations and machine-specific execution plans.
+
+A hardware occurrence references exact definition and variant revisions. Placement and host association belong to the assembly/document context and MUST NOT mutate the reusable catalog definition.
+
+Mounting requirements describe design intent and compatibility constraints. They are not automatically host-part features and are not CAM instructions. A required hole, slot or recess may be represented as a requirement candidate, but it MUST NOT become a validated manufacturing feature or CAM operation until its geometry, units, coordinate frame, physical side, access direction, host association and applicable generation rule are verified.
+
+Hardware geometry resources MUST declare whether they are intended for visualization, clearance, installation templates or manufacturing. A display mesh or opaque vendor payload MUST NOT be treated as canonical manufacturing geometry. Resource identity, content hash, units, coordinate frame, transform and source provenance are required wherever available.
+
+FDM semantic relations MUST express explicit relation types and cardinality. Geometric coincidence, matching display names, equal coordinates or tree containment MUST NOT independently establish that a hardware occurrence is installed on a particular component or that a hole requirement belongs to a particular part.
+
+Unknown units, frames, physical-side mappings, hole semantics, source relationships or geometry representations remain unresolved. They may be retained for inspection with provenance, but MUST block dependent fit, installation and manufacturing eligibility. Definition, variant, requirement, geometry, occurrence and host-part revisions participate in dependency tracking and invalidate affected derived checks.
+
 ## 11. Geometry references
 
 FDM refers to geometry; it does not define the geometry data structures.
@@ -787,57 +841,3 @@ Implementation should begin only after the relevant contracts are sufficiently s
 FDM is the authoritative, kernel-independent domain model of ForgeCore 2.0. Documents own persistent entities; entity identity is stable and explicit; containment and semantic relations are separate; core properties are typed; geometry is referenced through the canonical geometry boundary; provenance and history are distinct; unknown data is preserved or loss is reported; and manufacturing output remains blocked until its semantics are validated.
 
 The exact storage technology and several domain/catalog choices remain open. This draft records the required invariants without prematurely selecting those technologies.
-
-### 10.10 Part faces, face-dependent finish and machining
-
-A panel/part definition MUST distinguish its physical faces from its in-plane orientation. The initial vocabulary is neutral: `FaceA` and `FaceB` (or equivalent stable face IDs), not assumptions such as top/bottom, front/back or visible/hidden. Their physical meaning is supplied by source mapping, material definition or an explicit user decision.
-
-The model MUST support:
-- a stable face identity and a declared reference face for the part-local coordinate frame;
-- face-specific material/finish/laminate/veneer/foil/texture/appearance attributes, including unresolved or unknown values;
-- grain/texture direction expressed relative to the face and part-local frame;
-- edge attributes independently of either face;
-- manufacturing features and operations bound to a face, to both faces, to an edge, or to a through-feature;
-- source provenance and confidence for every face assignment and face-dependent property.
-
-A part with asymmetric faces MUST NOT be treated as reversible merely because its planar outline is symmetric. Missing face information is `unknown`, not `same_on_both_sides`.
-
-Each physical face MUST be able to carry an ordered stack of face-covering layers rather than a single material slot. A layer records its material/catalog reference, thickness, quantity or coverage scope where applicable, texture/grain orientation, source identity and mapping confidence. The model MUST preserve the order of layers independently for FaceA and FaceB. A source may provide a designated/visible face, numbered sides, or top/bottom layer lists; these are source-specific descriptors and MUST remain distinct until a versioned mapping rule resolves them to physical faces.
-
-Texture orientation values such as horizontal/vertical are not sufficient as a complete grain vector. Preserve the source enum and its reference frame, and normalize to a direction vector only when the source convention and transform are verified.
-
-
-#### 10.10.1 Face-bound manufacturing semantics
-
-A drilling, pocket, engraving, counterbore, recess or other operation MUST declare its access/target face where applicable. Through-holes may declare entry face, exit face and whether the operation is genuinely through. A face-specific operation is not automatically transferred to the opposite face when the part is flipped.
-
-CAM setup planning MUST resolve the relationship between part faces, sheet top/bottom, machine setup and tool access. Unsupported opposite-face operations must be reported as requiring a second setup, manual handling or an unavailable capability; they must not be silently emitted as if accessible from the current setup.
-
-#### 10.10.2 Orientation and flip are separate
-
-In-plane rotation changes the part's orientation within the sheet plane. A face flip changes which physical face is presented toward the sheet top/machine side and transforms the face/feature mapping. Mirror is a separate geometric transformation and is not a synonym for physical flipping.
-
-The FDM model MUST preserve the physical face identity through all these transformations. A display label such as "front" may be derived for a particular setup, but must not replace stable face identity.
-
-
-### 10.11 Hardware library and installation semantics
-
-The format-neutral [Hardware Library Contract](HARDWARE_LIBRARY_CONTRACT.md) defines the detailed domain boundary for reusable hardware and its installation in assemblies. FDM MUST preserve the distinction between:
-
-- reusable HardwareLibrary / HardwareDefinition / HardwareVariant catalog entities;
-- HardwareGeometry resources and their declared purpose;
-- MountingRequirementSet / MountingFeatureRequirement declarations;
-- HardwareOccurrence instances placed in an assembly;
-- HardwareInstallation relations to one or more host components;
-- host-part design/manufacturing features;
-- CAM operations and machine-specific execution plans.
-
-A hardware occurrence references exact definition and variant revisions. Placement and host association belong to the assembly/document context and MUST NOT mutate the reusable catalog definition.
-
-Mounting requirements describe design intent and compatibility constraints. They are not automatically host-part features and are not CAM instructions. A required hole, slot or recess may be represented as a requirement candidate, but it MUST NOT become a validated manufacturing feature or CAM operation until its geometry, units, coordinate frame, physical side, access direction, host association and applicable generation rule are verified.
-
-Hardware geometry resources MUST declare whether they are intended for visualization, clearance, installation templates or manufacturing. A display mesh or opaque vendor payload MUST NOT be treated as canonical manufacturing geometry. Resource identity, content hash, units, coordinate frame, transform and source provenance are required wherever available.
-
-FDM semantic relations MUST express explicit relation types and cardinality. Geometric coincidence, matching display names, equal coordinates or tree containment MUST NOT independently establish that a hardware occurrence is installed on a particular component or that a hole requirement belongs to a particular part.
-
-Unknown units, frames, physical-side mappings, hole semantics, source relationships or geometry representations remain unresolved. They may be retained for inspection with provenance, but MUST block dependent fit, installation and manufacturing eligibility. Definition, variant, requirement, geometry, occurrence and host-part revisions participate in dependency tracking and invalidate affected derived checks.

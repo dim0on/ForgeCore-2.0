@@ -396,6 +396,27 @@ mod tests {
     }
 
     #[test]
+    fn integrates_analytic_contour_observation_without_tessellation() {
+        let mut contour = 1i32.to_le_bytes().to_vec();
+        contour.push(18);
+        for value in [5.0f64, 6.0, 7.0, 8.0, 9.0, 10.0] {
+            contour.extend_from_slice(&value.to_le_bytes());
+        }
+        contour.push(1);
+        let object = node("Obj", NodeValue::None, vec![
+            node("Type", NodeValue::I32(4002), vec![], 10),
+            node("Contour", NodeValue::Blob(contour), vec![], 11),
+        ], 9);
+        let result = observe(&report(node("Document", NodeValue::None,
+            vec![node("Model", NodeValue::None, vec![object], 8)], 7)));
+        let observation = &result["data"]["model_objects"][0]["contour_observation"];
+        assert_eq!(observation["decode_status"], "decoded_observed_record_layout");
+        assert_eq!(observation["segment_count"], 1);
+        assert_eq!(observation["segments"][0]["kind"], "circular_arc");
+        assert_eq!(observation["segments"][0]["direction_flag_raw"], 1);
+    }
+
+    #[test]
     fn resolves_fastener_definition_only_by_observed_key_convention() {
         let fastener = node("Obj", NodeValue::None, vec![
             node("Type", NodeValue::I32(3001), vec![], 10),

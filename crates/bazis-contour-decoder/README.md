@@ -5,7 +5,7 @@ This crate decodes the observed binary contour record family used by the inspect
 Supported records:
 - tag 16: line segment with two 2D endpoints;
 - tag 18: circular arc with center, start, end, and an uninterpreted direction byte;
-- tags 17 and 20: full-circle records with center and radius, matching the inspected viewer's decoder path.
+- tags 17 and 20: full-circle records with center and a signed radius parameter, matching the inspected viewer's decoder path. The original signed parameter is retained; geometric validity is evaluated by a later layer.
 
 The decoder retains each exact record and the full source blob. It does not sample arcs, join fragments, classify outer/inner loops, assign units, infer physical sides, or assign manufacturing meaning.
 

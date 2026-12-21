@@ -124,7 +124,6 @@ fn contour_observation(blob: &[u8]) -> Value {
                 "decode_status": "decoded_observed_record_layout",
                 "source_blob_length_bytes": blob.len(),
                 "source_blob_sha256": digest(blob),
-                "source_blob_base64": STANDARD.encode(blob),
                 "segment_count": segments.len(),
                 "segments": segments,
                 "limitations": [

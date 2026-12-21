@@ -224,7 +224,52 @@
                 ]
               },
               "raw_fields": {
-                "type": "object"
+                "type": "object",
+                "required": [
+                  "node_name",
+                  "typed_value",
+                  "section_offset",
+                  "section_offset_basis",
+                  "child_count",
+                  "source_branch"
+                ],
+                "properties": {
+                  "node_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "typed_value": {
+                    "type": "object",
+                    "required": [
+                      "kind"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "section_offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "section_offset_basis": {
+                    "const": "decoded_section_bytes"
+                  },
+                  "child_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "source_branch": {
+                    "enum": [
+                      "Header",
+                      "Document"
+                    ]
+                  }
+                }
               },
               "relationships": {
                 "type": "array",

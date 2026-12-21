@@ -109,7 +109,9 @@
               "locator",
               "source_key",
               "semantic_status",
-              "child_count"
+              "child_count",
+              "raw_fields",
+              "source_collections"
             ],
             "properties": {
               "locator": {
@@ -127,6 +129,20 @@
               "child_count": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "raw_fields": {
+                "type": "object"
+              },
+              "source_collections": {
+                "type": "object",
+                "required": [
+                  "Holes"
+                ],
+                "properties": {
+                  "Holes": {
+                    "$ref": "#/$defs/sourceCollection"
+                  }
+                }
               }
             }
           }

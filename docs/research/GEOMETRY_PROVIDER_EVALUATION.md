@@ -127,3 +127,16 @@ The isolated spike now adds a conservative fixed-grid preflight before iOverlay 
 The current 23-test suite additionally covers bounds, area using explicit outer/inner loop roles, exact quarter-turn transforms, region containment across holes, nested outer/hole/island fill behavior, very large absolute translations with small local extent, coordinate-range rejection, grid-collapsed features, self-intersecting contours, duplicate closure, a narrow concave neck whose outward clearance expansion conservatively blocks a candidate in the neck, rejection of open curve contours, and explicit rejection of curve precision-conversion degeneracies. The 23-test revision has passed on both Ubuntu and Windows in the immediately preceding CI run; the current identical test revision is being re-run against the latest commit.
 
 **Important boundary:** this spike preflight is not a replacement for CGM topology validation. It cannot infer whether a source loop was open before serialization because iOverlay treats each contour as implicitly closed. CGM must carry and validate explicit closure state and containment hierarchy before provider invocation. This preflight also does not establish exact minimum distance, robust inward offsets, all offset-collapse cases, or production performance. Positive offset/intersection is currently only a conservative clearance experiment, not a certified distance oracle.
+
+## 11. Polygonal separation interval experiment — 2026-12-21
+
+The spike now includes a polygonal minimum-separation interval and a three-way clearance decision:
+- `Meets` only when the conservative lower bound proves the requested clearance;
+- `Violates` when the upper bound is below the requirement or filled regions overlap;
+- `Indeterminate` when the error interval straddles the requirement or grid-quantized boundaries may only be touching.
+
+The interval combines a conservative two-grid-step quantization allowance, floating arithmetic allowance and caller-supplied source approximation bounds. A region wholly inside another region's hole is treated as disjoint material and its separation is measured to the hole boundary. Grid-ambiguous near-touching geometry is not silently accepted at zero clearance. Offsetting now has a role-aware entry point requiring explicit outer/inner loop roles and winding (outer CCW, inner CW).
+
+The 30-test revision passed on both Ubuntu and Windows; the latest role-aware-offset revision is undergoing its own cross-platform CI run.
+
+**Limits remain significant:** this distance experiment operates on polygonal line segments only. It is not an analytic-curve distance solver or a formal exact-distance certificate. Curved source geometry must retain its CGM authority and provide a bounded polygonal approximation whose deviation is added to the interval. Round-offset accuracy, acute-corner behavior, inward-offset collapse, large-scale performance and a broad adversarial corpus remain open. No production provider is selected.

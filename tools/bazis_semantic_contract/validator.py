@@ -106,6 +106,16 @@ def validate_consistency(payload: dict[str, Any]) -> None:
     if resolved_links != data["resolved_fastener_definition_links"]:
         raise ValidationError("resolved_link_count_mismatch", "resolved_fastener_definition_links does not match resolved links")
 
+    for entry in entries:
+        holes = entry["source_collections"]["Holes"]
+        if holes is None:
+            continue
+        if holes["entry_count"] != len(holes["entries"]):
+            raise ValidationError("furnlist_hole_count_mismatch", f"{entry['locator']} has inconsistent Holes entry_count")
+        hole_locators = [hole["entry_locator"] for hole in holes["entries"]]
+        if len(hole_locators) != len(set(hole_locators)):
+            raise ValidationError("duplicate_furnlist_hole_locator", f"{entry['locator']} contains duplicate Hole locators")
+
     for item in objects:
         collections = item["source_collections"]
         for name in ("Butts", "Plastics"):

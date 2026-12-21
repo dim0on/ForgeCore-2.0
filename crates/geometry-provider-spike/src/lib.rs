@@ -179,6 +179,11 @@ pub fn minimum_separation_interval(
         return Ok(SeparationInterval { lower_bound: 0.0, upper_bound: 0.0, relation: RegionRelation::InteriorOverlap });
     }
     let (qa, qb) = quantize_pair(a, b, scale)?;
+    let max_extent = qa.iter().chain(qb.iter()).flatten()
+        .flat_map(|p| [p.0.abs() as f64, p.1.abs() as f64])
+        .fold(1.0_f64, f64::max);
+    let floating_error = 32.0 * f64::EPSILON * max_extent / scale;
+    let error = 2.0 / scale + source_error_a + source_error_b + floating_error;
     let mut minimum_sq = f64::INFINITY;
     for ca in &qa {
         for ia in 0..ca.len() {
@@ -187,7 +192,7 @@ pub fn minimum_separation_interval(
                 for ib in 0..cb.len() {
                     let b0 = cb[ib]; let b1 = cb[(ib + 1) % cb.len()];
                     if segments_intersect(a0, a1, b0, b1) {
-                        return Ok(SeparationInterval { lower_bound: 0.0, upper_bound: 0.0, relation: RegionRelation::BoundaryTouch });
+                        return Ok(SeparationInterval { lower_bound: 0.0, upper_bound: error, relation: RegionRelation::BoundaryTouch });
                     }
                     minimum_sq = minimum_sq.min(point_segment_distance_sq(a0, b0, b1));
                     minimum_sq = minimum_sq.min(point_segment_distance_sq(a1, b0, b1));
@@ -201,11 +206,6 @@ pub fn minimum_separation_interval(
         return Err("minimum separation could not be determined".into());
     }
     let distance = minimum_sq.sqrt() / scale;
-    let max_extent = qa.iter().chain(qb.iter()).flatten()
-        .flat_map(|p| [p.0.abs() as f64, p.1.abs() as f64])
-        .fold(1.0_f64, f64::max);
-    let floating_error = 32.0 * f64::EPSILON * max_extent / scale;
-    let error = 2.0 / scale + source_error_a + source_error_b + floating_error;
     Ok(SeparationInterval {
         lower_bound: (distance - error).max(0.0),
         upper_bound: distance + error,
@@ -219,9 +219,15 @@ pub fn assess_clearance(interval: SeparationInterval, required: f64) -> Result<C
     }
     match interval.relation {
         RegionRelation::InteriorOverlap => Ok(ClearanceDecision::Violates),
-        RegionRelation::BoundaryTouch => {
-            if required == 0.0 { Ok(ClearanceDecision::Meets) } else { Ok(ClearanceDecision::Violates) }
-        }
+        RegionRelation::BoundaryTouch if required == 0.0 && interval.upper_bound == 0.0 =>
+            Ok(ClearanceDecision::Meets),
+        RegionRelation::BoundaryTouch if interval.upper_bound < required =>
+            Ok(ClearanceDecision::Violates),
+        RegionRelation::BoundaryTouch => Ok(ClearanceDecision::Indeterminate),
+        RegionRelation::Disjoint if required == 0.0 && interval.lower_bound > 0.0 =>
+            Ok(ClearanceDecision::Meets),
+        RegionRelation::Disjoint if required == 0.0 =>
+            Ok(ClearanceDecision::Indeterminate),
         RegionRelation::Disjoint if interval.lower_bound >= required => Ok(ClearanceDecision::Meets),
         RegionRelation::Disjoint if interval.upper_bound < required => Ok(ClearanceDecision::Violates),
         RegionRelation::Disjoint => Ok(ClearanceDecision::Indeterminate),
@@ -484,6 +490,27 @@ mod tests {
 
 
 
+
+
+    #[test]
+    fn zero_clearance_requires_proven_positive_separation_or_exact_contact() {
+        let a = vec![vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]];
+        let b = vec![vec![[1.0001, 0.0], [2.0001, 0.0], [2.0001, 1.0], [1.0001, 1.0]]];
+        let interval = minimum_separation_interval(&a, &b, 1_000.0, 0.0, 0.0).unwrap();
+        assert_eq!(assess_clearance(interval, 0.0).unwrap(), ClearanceDecision::Indeterminate);
+
+        let exact_gap = minimum_separation_interval(&a, b.as_slice(), 1_000.0, 0.0, 0.0).unwrap();
+        assert_eq!(assess_clearance(exact_gap, 0.0).unwrap(), ClearanceDecision::Indeterminate);
+    }
+
+    #[test]
+    fn touching_with_source_error_is_indeterminate_even_at_zero_clearance() {
+        let a = vec![vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]];
+        let b = vec![vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0]]];
+        let interval = minimum_separation_interval(&a, &b, 1_000.0, 0.1, 0.1).unwrap();
+        assert_eq!(interval.relation, RegionRelation::BoundaryTouch);
+        assert_eq!(assess_clearance(interval, 0.0).unwrap(), ClearanceDecision::Indeterminate);
+    }
 
     #[test]
     fn separation_interval_drives_conservative_clearance_decisions() {

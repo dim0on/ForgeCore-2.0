@@ -1,0 +1,12 @@
+[package]
+name = "forgecore-geometry-provider-spike"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+license = "MIT"
+description = "Non-production geometry provider conformance spike for ForgeCore 2.0"
+
+[dependencies]
+i_overlay = "=9.3.0"
+i_curve = "=0.2.2"

@@ -1,0 +1,357 @@
+{
+  "catalog_id": "forgecore.fdm.production-part",
+  "catalog_version": "0.1.0",
+  "status": "draft",
+  "namespace": "forgecore.fdm",
+  "authority": "docs/architecture/PRODUCTION_PART_MODEL.md",
+  "entity_types": [
+    {
+      "type_id": "forgecore.fdm.part-definition",
+      "name": "part_definition",
+      "description": "Reusable manufactured/design part definition."
+    },
+    {
+      "type_id": "forgecore.fdm.part-occurrence",
+      "name": "part_occurrence",
+      "description": "A specific use of a Part Definition in a production context."
+    },
+    {
+      "type_id": "forgecore.fdm.production-job",
+      "name": "production_job",
+      "description": "Manufacturing batch/order and release boundary."
+    },
+    {
+      "type_id": "forgecore.fdm.material-definition",
+      "name": "material_definition",
+      "description": "Typed substrate/core or material identity."
+    },
+    {
+      "type_id": "forgecore.fdm.stock-definition",
+      "name": "stock_definition",
+      "description": "Available physical sheet, blank or stock resource."
+    },
+    {
+      "type_id": "forgecore.fdm.finish-layer-definition",
+      "name": "finish_layer_definition",
+      "description": "Material or treatment layer applied to a physical face or edge."
+    },
+    {
+      "type_id": "forgecore.fdm.part-geometry-set",
+      "name": "part_geometry_set",
+      "description": "Named grouping of CGM resources by manufacturing role."
+    },
+    {
+      "type_id": "forgecore.fdm.physical-face-assignment",
+      "name": "physical_face_assignment",
+      "description": "Manufacturing identity and semantics for Face A or Face B."
+    },
+    {
+      "type_id": "forgecore.fdm.boundary-loop-assignment",
+      "name": "boundary_loop_assignment",
+      "description": "Manufacturing interpretation of an outer or inner boundary loop."
+    },
+    {
+      "type_id": "forgecore.fdm.edge-assignment",
+      "name": "edge_assignment",
+      "description": "Material/treatment assignment to explicit boundary segments or ranges."
+    },
+    {
+      "type_id": "forgecore.fdm.manufacturing-feature",
+      "name": "manufacturing_feature",
+      "description": "Recognized or authored workpiece characteristic."
+    },
+    {
+      "type_id": "forgecore.fdm.manufacturing-operation",
+      "name": "manufacturing_operation",
+      "description": "Intended process action targeting features or geometry."
+    },
+    {
+      "type_id": "forgecore.fdm.manufacturing-setup-reference",
+      "name": "manufacturing_setup_reference",
+      "description": "Machine-neutral access/orientation/workholding context."
+    }
+  ],
+  "property_groups": {
+    "identity": [
+      "entity_id",
+      "entity_revision",
+      "display_name",
+      "source_identity"
+    ],
+    "geometry": [
+      "geometry_resource_id",
+      "geometry_revision",
+      "geometry_role",
+      "coordinate_frame_id",
+      "geometry_quality"
+    ],
+    "dimensions": [
+      "nominal_length",
+      "nominal_width",
+      "nominal_thickness",
+      "actual_bounds",
+      "manufacturing_envelope"
+    ],
+    "physical_side": [
+      "physical_side",
+      "face_local_frame",
+      "face_normal",
+      "face_state",
+      "grain_direction"
+    ],
+    "materials": [
+      "material_id",
+      "material_source_identity",
+      "finish_stack",
+      "layer_order",
+      "thickness",
+      "edge_treatment"
+    ],
+    "boundary": [
+      "boundary_loop_id",
+      "boundary_segment_ids",
+      "curve_parameter_range",
+      "loop_role"
+    ],
+    "feature": [
+      "feature_family",
+      "feature_status",
+      "depth",
+      "axis_direction",
+      "entry_side",
+      "through_blind_state"
+    ],
+    "operation": [
+      "operation_family",
+      "process_intent",
+      "target_feature_ids",
+      "setup_reference_id",
+      "tool_requirement"
+    ],
+    "lineage": [
+      "source_locator",
+      "source_fingerprint",
+      "adapter_id",
+      "adapter_version",
+      "mapping_rule_id",
+      "confidence",
+      "diagnostics"
+    ],
+    "production_job": [
+      "job_id",
+      "job_revision",
+      "snapshot_id",
+      "snapshot_revision",
+      "job_state",
+      "orientation_policy",
+      "grain_policy",
+      "geometry_error_budget"
+    ],
+    "part_occurrence": [
+      "occurrence_id",
+      "part_definition_id",
+      "part_revision",
+      "quantity",
+      "material_id",
+      "orientation_policy",
+      "grain_policy",
+      "face_up_policy"
+    ],
+    "material": [
+      "material_id",
+      "material_revision",
+      "material_class",
+      "nominal_thickness",
+      "grain_direction",
+      "texture_direction"
+    ],
+    "stock": [
+      "stock_id",
+      "stock_revision",
+      "material_id",
+      "thickness",
+      "length",
+      "width",
+      "available_quantity",
+      "face_state",
+      "face_mapping_state",
+      "grain_direction",
+      "usable_boundary_resource"
+    ]
+  },
+  "relation_types": [
+    {
+      "relation_type_id": "forgecore.fdm.rel.part-has-geometry-set",
+      "source_type": "forgecore.fdm.part-definition",
+      "target_type": "forgecore.fdm.part-geometry-set",
+      "cardinality": "one-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.part-has-occurrence",
+      "source_type": "forgecore.fdm.part-definition",
+      "target_type": "forgecore.fdm.part-occurrence",
+      "cardinality": "one-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.occurrence-in-job",
+      "source_type": "forgecore.fdm.part-occurrence",
+      "target_type": "forgecore.fdm.production-job",
+      "cardinality": "many-to-one"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.part-has-face-assignment",
+      "source_type": "forgecore.fdm.part-definition",
+      "target_type": "forgecore.fdm.physical-face-assignment",
+      "cardinality": "one-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.part-has-boundary-assignment",
+      "source_type": "forgecore.fdm.part-definition",
+      "target_type": "forgecore.fdm.boundary-loop-assignment",
+      "cardinality": "one-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.boundary-has-edge-assignment",
+      "source_type": "forgecore.fdm.boundary-loop-assignment",
+      "target_type": "forgecore.fdm.edge-assignment",
+      "cardinality": "one-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.part-has-feature",
+      "source_type": "forgecore.fdm.part-definition",
+      "target_type": "forgecore.fdm.manufacturing-feature",
+      "cardinality": "one-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.feature-targets-geometry",
+      "source_type": "forgecore.fdm.manufacturing-feature",
+      "target_type": "CGM.GeometryResource",
+      "cardinality": "many-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.operation-targets-feature",
+      "source_type": "forgecore.fdm.manufacturing-operation",
+      "target_type": "forgecore.fdm.manufacturing-feature",
+      "cardinality": "many-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.operation-requires-setup",
+      "source_type": "forgecore.fdm.manufacturing-operation",
+      "target_type": "forgecore.fdm.manufacturing-setup-reference",
+      "cardinality": "many-to-one"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.job-has-occurrence",
+      "source_type": "forgecore.fdm.production-job",
+      "target_type": "forgecore.fdm.part-occurrence",
+      "cardinality": "one-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.job-has-stock",
+      "source_type": "forgecore.fdm.production-job",
+      "target_type": "forgecore.fdm.stock-definition",
+      "cardinality": "one-to-many"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.occurrence-uses-part-revision",
+      "source_type": "forgecore.fdm.part-occurrence",
+      "target_type": "forgecore.fdm.part-definition",
+      "cardinality": "many-to-one"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.part-uses-material",
+      "source_type": "forgecore.fdm.part-definition",
+      "target_type": "forgecore.fdm.material-definition",
+      "cardinality": "many-to-one"
+    },
+    {
+      "relation_type_id": "forgecore.fdm.rel.stock-uses-material",
+      "source_type": "forgecore.fdm.stock-definition",
+      "target_type": "forgecore.fdm.material-definition",
+      "cardinality": "many-to-one"
+    }
+  ],
+  "enum_domains": {
+    "physical_side": [
+      "face-a",
+      "face-b",
+      "unknown",
+      "not-applicable"
+    ],
+    "face_state": [
+      "known",
+      "unknown",
+      "equivalent",
+      "asymmetric"
+    ],
+    "feature_status": [
+      "authored",
+      "imported-explicit",
+      "recognized",
+      "inferred",
+      "ambiguous",
+      "opaque",
+      "invalid"
+    ],
+    "confidence": [
+      "verified",
+      "observed",
+      "inferred",
+      "opaque",
+      "invalid"
+    ],
+    "boundary_loop_role": [
+      "outer",
+      "inner",
+      "edge-open-cutout",
+      "unknown"
+    ],
+    "feature_family": [
+      "hole",
+      "slot",
+      "groove",
+      "pocket",
+      "cutout",
+      "profile",
+      "relief",
+      "chamfer",
+      "fillet",
+      "edge-treatment",
+      "machining-allowance",
+      "thread-insert-preparation",
+      "other"
+    ],
+    "operation_family": [
+      "drilling",
+      "boring",
+      "pocket-milling",
+      "contour-milling",
+      "face-profiling",
+      "engraving",
+      "sawing",
+      "edge-trimming",
+      "finishing",
+      "other"
+    ],
+    "through_blind_state": [
+      "through",
+      "blind",
+      "open",
+      "unknown"
+    ]
+  },
+  "invariants": [
+    "CAD kernel face/edge ordinals are never persistent FDM identity.",
+    "Bounding containers are derived and never replace manufacturing contours or exact geometry.",
+    "Face A/B are physical blank sides, not arbitrary CAD faces or screen directions.",
+    "Physical flip is distinct from in-plane rotation and mirror.",
+    "Manufacturing Features are distinct from Manufacturing Operations and CAM Toolpaths.",
+    "Unknown or opaque source semantics never authorize manufacturing execution.",
+    "Every derived value identifies source geometry revision, frame, units and derivation method.",
+    "Topology changes explicitly remap or invalidate semantic references; no ordinal or nearest-neighbor rebinding.",
+    "Every Part Occurrence resolves an exact Part Definition revision; no name-based or latest-revision fallback is permitted.",
+    "Material Definition identity is distinct from physical Stock Definition identity and availability.",
+    "A Nesting input snapshot pins exact FDM/CGM resource revisions and content fingerprints.",
+    "Blocking input diagnostics and unresolved stock/part face or grain semantics prevent N0 eligibility."
+  ]
+}

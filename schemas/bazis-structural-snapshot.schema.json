@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/bazis-structural-snapshot.schema.json",
+  "title": "ForgeCore BAZIS Structural Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "snapshot_schema_version",
+    "snapshot_id",
+    "created_at_utc",
+    "source",
+    "adapter",
+    "source_identity",
+    "profile_resolution",
+    "records",
+    "opaque_payloads",
+    "diagnostics",
+    "limitations",
+    "structural_index"
+  ],
+  "properties": {
+    "snapshot_schema_version": {
+      "const": "1.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_name",
+        "size_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "file_name": {
+          "type": "string"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter_id",
+        "adapter_version"
+      ],
+      "properties": {
+        "adapter_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapter_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vendor",
+        "product",
+        "build",
+        "format_revision",
+        "identity_status"
+      ],
+      "properties": {
+        "vendor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "product": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "build": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "identity_status": {
+          "enum": [
+            "verified",
+            "declared",
+            "unresolved",
+            "conflicting"
+          ]
+        }
+      }
+    },
+    "profile_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "profile_id",
+        "profile_revision"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_attempted",
+            "exact_match",
+            "no_exact_profile",
+            "rejected"
+          ]
+        },
+        "profile_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profile_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "locator",
+          "record_type",
+          "raw_fields",
+          "relationships"
+        ],
+        "properties": {
+          "locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "record_type": {},
+          "parent_locator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_fields": {
+            "type": "object"
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "relation_type",
+                "target_locator",
+                "raw_value"
+              ],
+              "properties": {
+                "relation_type": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "target_locator": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "raw_value": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "opaque_payloads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "locator",
+          "offset_bytes",
+          "length_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "offset_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "length_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "source_locator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "container_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format_candidate",
+        "file_bytes",
+        "marker_offset",
+        "compressed_document_bytes",
+        "decompressed_document_bytes",
+        "header_node_count",
+        "document_node_count",
+        "limitations"
+      ],
+      "properties": {
+        "format_candidate": {
+          "type": "string"
+        },
+        "file_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "marker_offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compressed_document_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decompressed_document_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "header_node_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "document_node_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "structural_index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index_version",
+        "grouping_basis",
+        "groups",
+        "limitations"
+      ],
+      "properties": {
+        "index_version": {
+          "const": "1.1"
+        },
+        "grouping_basis": {
+          "const": [
+            "parent.raw_fields.node_name",
+            "raw_fields.node_name",
+            "raw_fields.typed_value.kind"
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "parent_node_name",
+              "node_name",
+              "typed_value_kind",
+              "occurrence_count",
+              "source_locators",
+              "classification_status",
+              "semantic_mapping_status"
+            ],
+            "properties": {
+              "node_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "typed_value_kind": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "occurrence_count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "source_locators": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "classification_status": {
+                "const": "unclassified_source_structure"
+              },
+              "semantic_mapping_status": {
+                "const": "not_attempted"
+              },
+              "parent_node_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

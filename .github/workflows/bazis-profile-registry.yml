@@ -1,0 +1,171 @@
+name: BAZIS intake validation
+
+on:
+  push:
+    paths:
+      - "schemas/bazis-mapping-profile.schema.json"
+      - "schemas/bazis-fixture-catalog.schema.json"
+      - "schemas/bazis-fixture-manifest.schema.json"
+      - "schemas/bazis-fixture-run-record.schema.json"
+      - "schemas/bazis-adapter-observations.schema.json"
+      - "schemas/bazis-b3d-semantic-observations.schema.json"
+      - "schemas/bazis-structural-snapshot.schema.json"
+      - "schemas/bazis-decoded-structure-observations.schema.json"
+      - "schemas/bazis-assembly-plan.schema.json"
+      - "verification/fixtures/bazis-fixtures.catalog.json"
+      - "profiles/bazis/**"
+      - "tools/bazis_profile_registry/**"
+      - "tools/bazis_source_probe/**"
+      - "tools/bazis_fixture_runner/**"
+      - "tools/bazis_intake_snapshot/**"
+      - "tools/bazis_semantic_contract/**"
+      - "tools/bazis_fdm_assembler/**"
+      - "crates/bazis-native-reader/**"
+      - "crates/bazis-contour-decoder/**"
+      - "crates/bazis-b3d-semantic-adapter/**"
+      - "crates/bazis-inspector-model/**"
+      - "crates/geometry-provider-spike/**"
+      - ".github/workflows/geometry-provider-spike.yml"
+      - "schemas/fdm-production-part.schema.json"
+      - "schemas/fdm-production-part-catalog.json"
+      - "schemas/fdm-production-job-input.schema.json"
+      - "schemas/cgm-panel-2d-resource.schema.json"
+      - "schemas/forgecore-diagnostic.schema.json"
+      - "schemas/nesting-eligibility-report.schema.json"
+      - "verification/fixtures/fdm-production-part/**"
+      - "verification/fixtures/fdm-production-job-input/**"
+      - "verification/fixtures/cgm-panel-2d/**"
+      - "verification/fixtures/nesting-n0/**"
+      - "tools/fdm_contract/**"
+      - ".github/workflows/fdm-production-part.yml"
+      - ".github/workflows/bazis-profile-registry.yml"
+  pull_request:
+    paths:
+      - "schemas/bazis-mapping-profile.schema.json"
+      - "schemas/bazis-fixture-catalog.schema.json"
+      - "schemas/bazis-fixture-manifest.schema.json"
+      - "schemas/bazis-fixture-run-record.schema.json"
+      - "schemas/bazis-adapter-observations.schema.json"
+      - "schemas/bazis-structural-snapshot.schema.json"
+      - "schemas/bazis-decoded-structure-observations.schema.json"
+      - "schemas/bazis-assembly-plan.schema.json"
+      - "verification/fixtures/bazis-fixtures.catalog.json"
+      - "profiles/bazis/**"
+      - "tools/bazis_profile_registry/**"
+      - "tools/bazis_source_probe/**"
+      - "tools/bazis_fixture_runner/**"
+      - "tools/bazis_intake_snapshot/**"
+      - "tools/bazis_fdm_assembler/**"
+      - "crates/bazis-native-reader/**"
+      - "crates/bazis-contour-decoder/**"
+      - "crates/geometry-provider-spike/**"
+      - "schemas/fdm-production-part.schema.json"
+      - "schemas/fdm-production-part-catalog.json"
+      - "schemas/fdm-production-job-input.schema.json"
+      - "schemas/cgm-panel-2d-resource.schema.json"
+      - "schemas/forgecore-diagnostic.schema.json"
+      - "schemas/nesting-eligibility-report.schema.json"
+      - "verification/fixtures/fdm-production-part/**"
+      - "verification/fixtures/fdm-production-job-input/**"
+      - "verification/fixtures/cgm-panel-2d/**"
+      - "verification/fixtures/nesting-n0/**"
+      - "tools/fdm_contract/**"
+      - ".github/workflows/fdm-production-part.yml"
+      - ".github/workflows/bazis-profile-registry.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install validator dependencies
+        run: |
+          python -m pip install -r tools/bazis_profile_registry/requirements.txt
+          python -m pip install -r tools/fdm_contract/requirements.txt
+      - name: Run BAZIS profile registry tests
+        run: python -m unittest discover -s tools/bazis_profile_registry/tests -v
+      - name: Run BAZIS source probe tests
+        run: python -m unittest discover -s tools/bazis_source_probe/tests -v
+      - name: Run BAZIS fixture runner tests
+        run: python -m unittest discover -s tools/bazis_fixture_runner/tests -v
+      - name: Run BAZIS intake snapshot tests
+        run: python -m unittest discover -s tools/bazis_intake_snapshot/tests -v
+      - name: Validate BAZIS semantic observation schema
+        run: python -m unittest discover -s tools/bazis_semantic_contract/tests -v
+      - name: Run FDM, CGM and Nesting contract tests
+        run: python -m unittest discover -s tools/fdm_contract/tests -v
+      - name: Run BAZIS FDM assembly planner tests
+        run: python -m unittest discover -s tools/bazis_fdm_assembler/tests -v
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Test BAZIS native reader
+        run: cargo test --manifest-path crates/bazis-native-reader/Cargo.toml --all-targets
+      - name: Test BAZIS contour decoder
+        run: cargo test --manifest-path crates/bazis-contour-decoder/Cargo.toml --all-targets
+      - name: Test BAZIS B3D semantic adapter
+        run: cargo test --manifest-path crates/bazis-b3d-semantic-adapter/Cargo.toml --all-targets
+      - name: Test BAZIS inspector presentation model
+        run: cargo test --manifest-path crates/bazis-inspector-model/Cargo.toml --all-targets
+      - name: Test isolated geometry provider spike
+        run: cargo test --locked --manifest-path crates/geometry-provider-spike/Cargo.toml --all-targets
+
+
+  windows-semantic-cli:
+    name: Build local Windows x64 BAZIS CLI bundle
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test BAZIS semantic adapter
+        run: cargo test --manifest-path crates/bazis-b3d-semantic-adapter/Cargo.toml --all-targets
+
+      - name: Build release CLI
+        run: cargo build --release --manifest-path crates/bazis-b3d-semantic-adapter/Cargo.toml --bin bazis-semantic-observe
+
+      - name: Assemble local validation bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/bazis-semantic-cli | Out-Null
+          Copy-Item crates/bazis-b3d-semantic-adapter/target/release/bazis-semantic-observe.exe dist/bazis-semantic-cli/
+          Copy-Item tools/bazis_semantic_contract/validator.py dist/bazis-semantic-cli/
+          Copy-Item schemas/bazis-b3d-semantic-observations.schema.json dist/bazis-semantic-cli/
+          @'
+          # BAZIS semantic observation CLI — Windows x64
+
+          This bundle runs locally against your own BAZIS B3D file. The source file is not uploaded by this workflow.
+
+          ## Generate observations
+
+          ```powershell
+          $source = "C:\path\to\project.b3d"
+          $command = '.\bazis-semantic-observe.exe "' + $source + '" > observations.json'
+          cmd.exe /d /c $command
+          if ($LASTEXITCODE -ne 0) { throw "BAZIS observation failed with exit code $LASTEXITCODE" }
+          ```
+
+          ## Validate observations
+
+          Python 3.10+ and jsonschema are required:
+
+          ```powershell
+          py -m pip install jsonschema
+          py .\validator.py --source "C:\path\to\project.b3d" --observations .\observations.json --schema .\bazis-b3d-semantic-observations.schema.json
+          ```
+
+          The source B3D is never uploaded by this workflow. The observations JSON may contain proprietary model properties and geometry blobs; review it before sharing.
+          '@ | Set-Content -Encoding utf8 dist/bazis-semantic-cli/README.txt
+
+      - name: Upload Windows x64 bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: bazis-semantic-cli-windows-x64
+          path: dist/bazis-semantic-cli/
+          if-no-files-found: error
+          retention-days: 14

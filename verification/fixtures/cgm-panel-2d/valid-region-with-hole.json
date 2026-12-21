@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "geometry_id": "cgm:door-01-nesting",
+  "revision_id": "geomrev:12",
+  "geometry_kind": "planar-region",
+  "representation": {
+    "kind": "exact-analytic",
+    "payload": {
+      "resource_id": "payload:door-01-region",
+      "revision": "payloadrev:12",
+      "content_fingerprint": "sha256:synthetic-region-payload"
+    },
+    "encoding": "forgecore-cgm-json-v1"
+  },
+  "unit_context": {
+    "length_unit": "mm",
+    "angle_unit": "rad"
+  },
+  "coordinate_frame": {
+    "frame_id": "frame:panel-plane",
+    "revision": "framerev:1",
+    "handedness": "right",
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "u_axis": [
+      1,
+      0,
+      0
+    ],
+    "v_axis": [
+      0,
+      1,
+      0
+    ],
+    "normal": [
+      0,
+      0,
+      1
+    ]
+  },
+  "plane": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "normal": [
+      0,
+      0,
+      1
+    ],
+    "planarity_tolerance": {
+      "value": 0.01,
+      "unit": "mm",
+      "dimension": "length"
+    },
+    "maximum_observed_deviation": {
+      "value": 0,
+      "unit": "mm",
+      "dimension": "length"
+    }
+  },
+  "topology": {
+    "validation_state": "valid",
+    "fill_rule": "non-zero",
+    "loops": [
+      {
+        "loop_id": "loop:outer-01",
+        "role": "outer",
+        "orientation": "counter-clockwise",
+        "closure_state": "closed",
+        "segments": [
+          {
+            "segment_id": "seg:outer-01-1",
+            "geometry": {
+              "resource_id": "curve:outer-01-1",
+              "revision": "geomrev:12",
+              "content_fingerprint": "sha256:segment-1"
+            },
+            "curve_kind": "line",
+            "direction": "forward",
+            "confidence": "verified"
+          },
+          {
+            "segment_id": "seg:outer-01-2",
+            "geometry": {
+              "resource_id": "curve:outer-01-2",
+              "revision": "geomrev:12",
+              "content_fingerprint": "sha256:segment-2"
+            },
+            "curve_kind": "circular-arc",
+            "direction": "forward",
+            "confidence": "verified"
+          },
+          {
+            "segment_id": "seg:outer-01-3",
+            "geometry": {
+              "resource_id": "curve:outer-01-3",
+              "revision": "geomrev:12",
+              "content_fingerprint": "sha256:segment-3"
+            },
+            "curve_kind": "line",
+            "direction": "forward",
+            "confidence": "verified"
+          }
+        ]
+      },
+      {
+        "loop_id": "loop:inner-01",
+        "role": "inner",
+        "orientation": "clockwise",
+        "closure_state": "closed",
+        "containment_parent_loop_id": "loop:outer-01",
+        "segments": [
+          {
+            "segment_id": "seg:inner-01-1",
+            "geometry": {
+              "resource_id": "curve:inner-01-1",
+              "revision": "geomrev:12",
+              "content_fingerprint": "sha256:segment-4"
+            },
+            "curve_kind": "line",
+            "direction": "forward",
+            "confidence": "verified"
+          }
+        ]
+      }
+    ]
+  },
+  "quality": {
+    "state": "exact",
+    "semantic_confidence": "verified"
+  },
+  "provenance": {
+    "origin": "derived",
+    "source_format": "synthetic-fixture",
+    "source_fingerprint": "sha256:synthetic-source",
+    "activity_id": "activity:fixture-generation"
+  },
+  "diagnostics": []
+}

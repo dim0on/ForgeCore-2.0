@@ -1,0 +1,500 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/bazis-mapping-profile.schema.json",
+  "title": "ForgeCore BAZIS Mapping Profile",
+  "description": "Versioned, evidence-bearing mapping profile. A template profile is not eligible for runtime selection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_revision",
+    "profile_status",
+    "source",
+    "adapter",
+    "fixture_set",
+    "evidence_manifest",
+    "rules"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^bazis\\.[a-z0-9][a-z0-9._-]*$"
+    },
+    "profile_revision": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "profile_status": {
+      "enum": [
+        "template",
+        "draft",
+        "active",
+        "deprecated"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vendor",
+        "product",
+        "build",
+        "path",
+        "format_revision",
+        "api_revision",
+        "exporter_revision"
+      ],
+      "properties": {
+        "vendor": {
+          "const": "BAZIS"
+        },
+        "product": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "build": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Exact application build; null is permitted only for template/draft profiles."
+        },
+        "path": {
+          "enum": [
+            "native_b3d",
+            "native_fr3d",
+            "script_api",
+            "production_xml"
+          ]
+        },
+        "format_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "api_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exporter_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "fixture_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "fixture_ids"
+      ],
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fixture_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(BZ-F|BZ-XML-|BZ-MP-|CI-F)[A-Z0-9.-]*$"
+          }
+        }
+      }
+    },
+    "evidence_manifest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "kind",
+          "reference",
+          "summary"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "fixture_run",
+              "controlled_observation",
+              "official_documentation",
+              "code_inspection",
+              "review_record"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "supersedes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "source_namespace",
+        "source_locator",
+        "source_type",
+        "target_field",
+        "transform",
+        "evidence_status",
+        "evidence_refs",
+        "supported_builds",
+        "conflict_policy",
+        "missing_policy",
+        "loss_policy"
+      ],
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9._-]+$"
+        },
+        "source_namespace": {
+          "enum": [
+            "bazis.b3d",
+            "bazis.fr3d",
+            "bazis.script_api",
+            "bazis.production_xml"
+          ]
+        },
+        "source_locator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "record_path",
+                "xml_path",
+                "api_member",
+                "api_argument",
+                "binary_field"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "raw_locator_template": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "source_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_value_match": {
+          "type": [
+            "object",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "target_field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transform": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "preserve_raw",
+                "identity",
+                "scalar_cast",
+                "unit_conversion",
+                "enum_map",
+                "coordinate_transform",
+                "ordered_collection",
+                "relation",
+                "geometry_decode",
+                "opaque_preserve"
+              ]
+            },
+            "parameters": {
+              "type": "object"
+            }
+          }
+        },
+        "source_frame": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target_frame": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target_unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_status": {
+          "enum": [
+            "verified",
+            "observed",
+            "inferred",
+            "opaque",
+            "unsupported",
+            "conflicting",
+            "invalid"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "confidence_note": {
+          "type": "string"
+        },
+        "supported_builds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "conflict_policy": {
+          "enum": [
+            "fail_closed",
+            "preserve_all_and_mark_conflict",
+            "reject_entity"
+          ]
+        },
+        "missing_policy": {
+          "enum": [
+            "leave_unset",
+            "preserve_absence",
+            "mark_unavailable",
+            "reject_entity"
+          ]
+        },
+        "loss_policy": {
+          "enum": [
+            "lossless",
+            "preserve_raw_with_diagnostic",
+            "opaque_only",
+            "reject_loss"
+          ]
+        },
+        "introduced_in": {
+          "type": "string"
+        },
+        "deprecated_in": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "evidence_status": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "evidence_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_refs": {
+                "minItems": 1
+              },
+              "confidence_note": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "transform": {
+                "properties": {
+                  "kind": {
+                    "const": "coordinate_transform"
+                  }
+                }
+              }
+            },
+            "required": [
+              "transform"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_frame": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target_frame": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "profile_status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "profile_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "build": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "rules": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile_status": {
+            "enum": [
+              "active",
+              "deprecated"
+            ]
+          }
+        },
+        "required": [
+          "profile_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fixture_set": {
+            "properties": {
+              "fixture_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

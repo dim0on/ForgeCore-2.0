@@ -1,0 +1,368 @@
+{
+  "schema_version": "1.0",
+  "catalog_version": "0.1.0",
+  "part_definition": {
+    "entity_id": "part:door-front-001",
+    "revision": "rev:4",
+    "display_name": "MDF carved front 720x396",
+    "identity_state": "resolved",
+    "material_id": "mat:mdf-19",
+    "material_source_identity": "BAZIS:МДФ 19",
+    "nominal_dimensions": {
+      "length": {
+        "value": 720,
+        "unit": "mm",
+        "dimension": "length"
+      },
+      "width": {
+        "value": 396,
+        "unit": "mm",
+        "dimension": "length"
+      },
+      "thickness": {
+        "value": 19,
+        "unit": "mm",
+        "dimension": "length"
+      }
+    },
+    "actual_bounds": {
+      "geometry_revision": "geomrev:12",
+      "coordinate_frame_id": "frame:part-local",
+      "calculation_method": "exact-brep-bounds-v1",
+      "min": [
+        0,
+        0,
+        0
+      ],
+      "max": [
+        720,
+        396,
+        19
+      ],
+      "unit": "mm"
+    },
+    "manufacturing_envelope": {
+      "resource_id": "geom:blank-envelope",
+      "revision": "geomrev:12",
+      "role": "manufacturing-envelope",
+      "coordinate_frame_id": "frame:part-local",
+      "confidence": "verified"
+    },
+    "grain_direction": [
+      1,
+      0
+    ],
+    "source_identity": {
+      "source_format": "BAZIS-B3D",
+      "source_document_id": "source:demo-project",
+      "source_part_locator": "/Project/Panels/Front-001",
+      "source_fingerprint": "sha256:example-only"
+    }
+  },
+  "geometry_sets": [
+    {
+      "geometry_set_id": "gs:primary",
+      "role": "primary-shape",
+      "resources": [
+        {
+          "resource_id": "geom:solid",
+          "revision": "geomrev:12",
+          "role": "finished-solid",
+          "coordinate_frame_id": "frame:part-local",
+          "confidence": "verified"
+        }
+      ]
+    },
+    {
+      "geometry_set_id": "gs:nesting",
+      "role": "nesting-profile",
+      "resources": [
+        {
+          "resource_id": "geom:outer-region",
+          "revision": "geomrev:12",
+          "role": "planar-manufacturing-region",
+          "coordinate_frame_id": "frame:part-local",
+          "confidence": "verified"
+        },
+        {
+          "resource_id": "geom:inner-cutout",
+          "revision": "geomrev:12",
+          "role": "inner-loop",
+          "coordinate_frame_id": "frame:part-local",
+          "confidence": "verified"
+        }
+      ]
+    },
+    {
+      "geometry_set_id": "gs:profiles",
+      "role": "face-profile",
+      "resources": [
+        {
+          "resource_id": "geom:face-a-profile-1",
+          "revision": "geomrev:12",
+          "role": "face-a-relief-surface",
+          "coordinate_frame_id": "frame:face-a",
+          "confidence": "observed"
+        },
+        {
+          "resource_id": "geom:face-a-profile-2",
+          "revision": "geomrev:12",
+          "role": "face-a-detail-surface",
+          "coordinate_frame_id": "frame:face-a",
+          "confidence": "observed"
+        }
+      ]
+    }
+  ],
+  "physical_faces": [
+    {
+      "side": "face-a",
+      "state": "asymmetric",
+      "surface_refs": [
+        {
+          "resource_id": "geom:face-a",
+          "revision": "geomrev:12",
+          "role": "physical-face-a",
+          "coordinate_frame_id": "frame:face-a",
+          "confidence": "verified"
+        }
+      ],
+      "local_frame_id": "frame:face-a",
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "grain_direction": [
+        1,
+        0
+      ],
+      "finish_stack": [
+        {
+          "layer_id": "finish:veneer-a",
+          "layer_order": 0,
+          "material_id": "mat:oak-veneer",
+          "thickness": {
+            "value": 0.6,
+            "unit": "mm",
+            "dimension": "length"
+          },
+          "identity_state": "resolved"
+        }
+      ],
+      "features": [
+        "feature:profile-a-1",
+        "feature:profile-a-2"
+      ],
+      "source_side_token": "source-face-1",
+      "mapping_confidence": "observed"
+    },
+    {
+      "side": "face-b",
+      "state": "known",
+      "surface_refs": [
+        {
+          "resource_id": "geom:face-b",
+          "revision": "geomrev:12",
+          "role": "physical-face-b",
+          "coordinate_frame_id": "frame:face-b",
+          "confidence": "verified"
+        }
+      ],
+      "local_frame_id": "frame:face-b",
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "finish_stack": [],
+      "features": [
+        "feature:hinge-cup-b"
+      ],
+      "source_side_token": "source-face-2",
+      "mapping_confidence": "observed"
+    }
+  ],
+  "boundary_assignments": [
+    {
+      "loop_id": "loop:outer",
+      "loop_role": "outer",
+      "geometry": {
+        "resource_id": "geom:outer-region",
+        "revision": "geomrev:12",
+        "role": "outer-boundary-loop",
+        "coordinate_frame_id": "frame:part-local",
+        "confidence": "verified"
+      },
+      "edge_segments": [
+        {
+          "segment_id": "edge:top",
+          "geometry": {
+            "resource_id": "geom:edge-top",
+            "revision": "geomrev:12",
+            "role": "boundary-curve",
+            "coordinate_frame_id": "frame:part-local",
+            "confidence": "verified"
+          },
+          "treatments": [
+            {
+              "treatment_id": "edge-treatment:top",
+              "material_id": "mat:oak-edge",
+              "thickness": {
+                "value": 1,
+                "unit": "mm",
+                "dimension": "length"
+              },
+              "width": {
+                "value": 22,
+                "unit": "mm",
+                "dimension": "length"
+              },
+              "overhang": {
+                "value": 0.5,
+                "unit": "mm",
+                "dimension": "length"
+              },
+              "allowance": {
+                "value": 0.2,
+                "unit": "mm",
+                "dimension": "length"
+              },
+              "layer_order": 0
+            }
+          ]
+        },
+        {
+          "segment_id": "edge:right-arc",
+          "geometry": {
+            "resource_id": "geom:edge-right-arc",
+            "revision": "geomrev:12",
+            "role": "curved-boundary-curve",
+            "coordinate_frame_id": "frame:part-local",
+            "confidence": "observed"
+          },
+          "curve_parameter_range": [
+            0,
+            1
+          ],
+          "treatments": []
+        }
+      ]
+    },
+    {
+      "loop_id": "loop:inner-cutout",
+      "loop_role": "inner",
+      "geometry": {
+        "resource_id": "geom:inner-cutout",
+        "revision": "geomrev:12",
+        "role": "inner-boundary-loop",
+        "coordinate_frame_id": "frame:part-local",
+        "confidence": "verified"
+      },
+      "edge_segments": []
+    }
+  ],
+  "manufacturing_features": [
+    {
+      "feature_id": "feature:profile-a-1",
+      "family": "profile",
+      "status": "imported-explicit",
+      "geometry_refs": [
+        {
+          "resource_id": "geom:face-a-profile-1",
+          "revision": "geomrev:12",
+          "role": "face-profile",
+          "coordinate_frame_id": "frame:face-a",
+          "confidence": "observed"
+        }
+      ],
+      "physical_side": "face-a",
+      "source_confidence": "observed"
+    },
+    {
+      "feature_id": "feature:profile-a-2",
+      "family": "relief",
+      "status": "recognized",
+      "geometry_refs": [
+        {
+          "resource_id": "geom:face-a-profile-2",
+          "revision": "geomrev:12",
+          "role": "carved-relief",
+          "coordinate_frame_id": "frame:face-a",
+          "confidence": "observed"
+        }
+      ],
+      "physical_side": "face-a",
+      "depth": {
+        "value": 2.4,
+        "unit": "mm",
+        "dimension": "length"
+      },
+      "source_confidence": "observed"
+    },
+    {
+      "feature_id": "feature:hinge-cup-b",
+      "family": "hole",
+      "status": "imported-explicit",
+      "geometry_refs": [
+        {
+          "resource_id": "geom:hinge-cup",
+          "revision": "geomrev:12",
+          "role": "blind-bore",
+          "coordinate_frame_id": "frame:part-local",
+          "confidence": "verified"
+        }
+      ],
+      "physical_side": "face-b",
+      "depth": {
+        "value": 13,
+        "unit": "mm",
+        "dimension": "length"
+      },
+      "axis_direction": [
+        0,
+        0,
+        -1
+      ],
+      "entry_side": "face-b",
+      "through_blind_state": "blind",
+      "source_confidence": "verified"
+    }
+  ],
+  "manufacturing_operations": [
+    {
+      "operation_id": "operation:mill-profile-a",
+      "family": "face-profiling",
+      "status": "source-intent",
+      "target_feature_ids": [
+        "feature:profile-a-1",
+        "feature:profile-a-2"
+      ],
+      "physical_side": "face-a",
+      "setup_reference_id": "setup:face-a",
+      "tool_requirement": "router-bit-profile",
+      "origin": "imported"
+    },
+    {
+      "operation_id": "operation:drill-hinge-b",
+      "family": "boring",
+      "status": "source-intent",
+      "target_feature_ids": [
+        "feature:hinge-cup-b"
+      ],
+      "physical_side": "face-b",
+      "setup_reference_id": "setup:face-b",
+      "tool_requirement": "hinge-cup-bit",
+      "origin": "imported"
+    }
+  ],
+  "provenance": {
+    "source_format": "BAZIS-B3D",
+    "adapter_id": "forgecore.adapter.bazis.b3d",
+    "adapter_version": "0.1.0",
+    "source_fingerprint": "sha256:example-only",
+    "mapping_profile_id": "bazis.profile.demo",
+    "mapping_profile_revision": "1"
+  },
+  "diagnostics": []
+}

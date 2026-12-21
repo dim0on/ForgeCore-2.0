@@ -1,0 +1,25 @@
+name: Geometry provider spike
+
+on:
+  push:
+    paths:
+      - "crates/geometry-provider-spike/**"
+      - ".github/workflows/geometry-provider-spike.yml"
+  pull_request:
+    paths:
+      - "crates/geometry-provider-spike/**"
+      - ".github/workflows/geometry-provider-spike.yml"
+
+jobs:
+  provider-spike:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run isolated provider conformance smoke tests
+        run: |
+          cargo test --locked --manifest-path crates/geometry-provider-spike/Cargo.toml --all-targets

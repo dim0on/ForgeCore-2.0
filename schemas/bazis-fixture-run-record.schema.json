@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgecore.dev/schemas/bazis-fixture-run-record.schema.json",
+  "title": "ForgeCore BAZIS Fixture Run Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_record_schema_version",
+    "run_id",
+    "fixture_id",
+    "fixture_manifest_revision",
+    "runner",
+    "adapter",
+    "source",
+    "executed_at_utc",
+    "status",
+    "assertions",
+    "limitations"
+  ],
+  "properties": {
+    "run_record_schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "fixture_id": {
+      "type": "string",
+      "pattern": "^BZ-(F[0-9]{2}|XML-[0-9]{2}|MP-[0-9]{2})$"
+    },
+    "fixture_manifest_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "forgecore-bazis-fixture-runner"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_name",
+        "size_bytes",
+        "sha256",
+        "identity"
+      ],
+      "properties": {
+        "file_name": {
+          "type": "string"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "identity": {
+          "type": "object"
+        }
+      }
+    },
+    "executed_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed"
+      ]
+    },
+    "assertions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assertion_index",
+          "pointer",
+          "expected",
+          "actual",
+          "status"
+        ],
+        "properties": {
+          "assertion_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pointer": {
+            "type": "string"
+          },
+          "expected": {},
+          "actual": {},
+          "status": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

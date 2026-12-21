@@ -1,0 +1,362 @@
+{
+  "catalog_schema_version": "1.0",
+  "catalog_revision": "0.1.0",
+  "status": "draft",
+  "fixtures": [
+    {
+      "id": "BZ-F01",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F02",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F03",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F04",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F05",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F06",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F07",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F08",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F09",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F10",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F11",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-F12",
+      "source_path": "native_b3d",
+      "capability": "bazis.face_and_machining_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-XML-01",
+      "source_path": "production_xml",
+      "capability": "bazis.xml_differential_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-XML-02",
+      "source_path": "production_xml",
+      "capability": "bazis.xml_differential_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-XML-03",
+      "source_path": "production_xml",
+      "capability": "bazis.xml_differential_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-XML-04",
+      "source_path": "production_xml",
+      "capability": "bazis.xml_differential_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-XML-05",
+      "source_path": "production_xml",
+      "capability": "bazis.xml_differential_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-XML-06",
+      "source_path": "production_xml",
+      "capability": "bazis.xml_differential_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-XML-07",
+      "source_path": "production_xml",
+      "capability": "bazis.xml_differential_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-XML-08",
+      "source_path": "production_xml",
+      "capability": "bazis.xml_differential_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-XML-09",
+      "source_path": "production_xml",
+      "capability": "bazis.xml_differential_semantics",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-01",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-02",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-03",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-04",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-05",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-06",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-07",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-08",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-09",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-10",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-11",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-12",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-13",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-14",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-15",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-16",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-17",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-18",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-19",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-20",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-21",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-22",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-23",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-24",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-25",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-26",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-27",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-28",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    },
+    {
+      "id": "BZ-MP-29",
+      "source_path": "registry",
+      "capability": "bazis.mapping_profile_governance",
+      "status": "unverified",
+      "evidence_refs": []
+    }
+  ],
+  "notes": [
+    "Fixture definitions are sourced from CAD_IMPORT_VERIFICATION_MATRIX.md.",
+    "All entries are unverified until controlled fixture runs are recorded and reviewed.",
+    "No active BAZIS profile may rely on a planned or unverified fixture."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "bazis.template.bz85-semantic-observer",
+  "profile_revision": "0.1.0",
+  "profile_status": "template",
+  "source": {
+    "vendor": "BAZIS",
+    "product": null,
+    "build": null,
+    "path": "native_b3d",
+    "format_revision": null,
+    "api_revision": null,
+    "exporter_revision": null
+  },
+  "adapter": {
+    "id": "forgecore.bazis.bz85-semantic-observer",
+    "version": "0.1.0"
+  },
+  "fixture_set": {
+    "revision": "unassigned",
+    "fixture_ids": []
+  },
+  "evidence_manifest": [
+    {
+      "evidence_id": "BZ85-VIEWER-CODE-REVIEW",
+      "kind": "code_inspection",
+      "reference": "docs/research/BAZIS_B3D_VIEWER_SOURCE_REVIEW.md",
+      "summary": "Viewer-derived type labels and BZ85 contour record layouts are observations only; no manufacturing semantics are promoted by this template."
+    },
+    {
+      "evidence_id": "BZ85-REAL-SAMPLE-AGGREGATES",
+      "kind": "controlled_observation",
+      "reference": "docs/research/BAZIS_REAL_B3D_SAMPLE_VALIDATION.md",
+      "summary": "A real BZ85 sample establishes structural counts and field presence; exact build compatibility and FaceA/FaceB, transform, units and machining semantics remain unverified."
+    }
+  ],
+  "rules": [],
+  "notes": [
+    "NON-LOADABLE TEMPLATE: exact BAZIS source build/format compatibility has not been established.",
+    "Adapter identity/version is pinned to forgecore.bazis.bz85-semantic-observer 0.1.0.",
+    "No semantic mapping rules are verified. The template must not be used for manufacturing import.",
+    "The adapter emits flat source records compatible with Mapping Profile Runtime, but record compatibility does not imply semantic verification.",
+    "FaceA/FaceB, TexDir, units, transforms, edge treatments, drilling intent and operation semantics remain unresolved."
+  ]
+}

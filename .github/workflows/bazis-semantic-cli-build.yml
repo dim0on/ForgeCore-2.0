@@ -1,6 +1,16 @@
 name: BAZIS semantic CLI artifact
 
 on:
+  push:
+    branches:
+      - product/manufacturing-first-workflow
+    paths:
+      - "crates/bazis-native-reader/**"
+      - "crates/bazis-contour-decoder/**"
+      - "crates/bazis-b3d-semantic-adapter/**"
+      - "schemas/bazis-b3d-semantic-observations.schema.json"
+      - "tools/bazis_semantic_contract/**"
+      - ".github/workflows/bazis-semantic-cli-build.yml"
   workflow_dispatch:
   pull_request:
     paths:

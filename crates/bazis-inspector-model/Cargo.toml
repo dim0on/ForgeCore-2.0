@@ -1,0 +1,10 @@
+[package]
+name = "forgecore-bazis-inspector-model"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "UI-independent, paginated presentation model for BAZIS source observations"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

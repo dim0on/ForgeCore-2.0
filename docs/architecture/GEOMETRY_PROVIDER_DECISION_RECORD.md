@@ -47,3 +47,10 @@ See [Planar Geometry Provider Evaluation](../research/GEOMETRY_PROVIDER_EVALUATI
 
 
 The provider spike has progressed beyond overlay smoke tests: it now exercises bounds, area, rigid quarter-turn transforms, hole-aware containment, winding-aware offsets, and conservative polygonal separation intervals with explicit Meets/Violates/Indeterminate outcomes. The current 30-test revision passes on Ubuntu and Windows, including fixed-scale hole-aware containment. This remains a non-production candidate evaluation, not approval of iOverlay/iCurve for production.
+
+
+## BAZIS / C3D evidence boundary — 2026-12-21
+
+Public C3D Labs material identifies C3D Modeler and C3D Converter as deployed products at BAZIS-Center. The BAZIS-Mebelshchik 2025 manual documents a configurable **Use C3D kernel** option for the module, affecting groove construction, 3D boolean operations, intersection accuracy and performance. C3D's 2026 developer manual documents B-rep geometry, topology, element attributes and construction history. These facts justify a separate C3D/BAZIS geometry-intake research track, but do not establish that all BAZIS modules/files use C3D, that BAZIS native files are raw C3D files, or that ForgeCore can reuse the BAZIS-licensed SDK.
+
+The C3D research disposition is therefore separate from the N1 planar provider choice: keep iOverlay/iCurve isolated for N1 adversarial testing; evaluate C3D only as a future optional 3D provider after licensing, SDK access, BAZIS representation compatibility, deployment, precision, and independent verification gates. See [BAZIS and C3D Modeler research](../research/BAZIS_C3D_KERNEL_RESEARCH.md).

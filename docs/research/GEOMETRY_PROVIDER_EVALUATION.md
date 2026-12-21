@@ -119,3 +119,11 @@ This establishes that both crates compile together and that the documented APIs 
 CI run: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50841838164 (11 provider tests on Ubuntu and Windows); full intake pipeline: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50841838179; full intake pipeline: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50840101352
 
 The production provider decision remains open. Continue with the complete fixture matrix, including offset collapse, narrow necks, near-threshold clearance, circular/elliptic arcs, nested islands, coordinate-range limits, resource limits and repeated runs.
+
+## 10. Adversarial preflight evidence — 2026-12-21
+
+The isolated spike now adds a conservative fixed-grid preflight before iOverlay polygon operations. It normalizes coordinates against a common local origin, applies the declared scale, and rejects non-finite coordinates, insufficient contours, repeated explicit closure vertices, zero-length edges after quantization, zero-area contours, self-intersections/touches/overlaps on the selected grid, and normalized extents beyond the conservative i32 budget. Segment predicates use integer-grid coordinates and i128 orientation arithmetic. The preflight does not silently repair input.
+
+The expanded 18-test suite includes nested outer/hole/island fill behavior, very large absolute translations with small local extent, coordinate-range rejection, grid-collapsed features, self-intersecting contours, duplicate closure, and a narrow concave neck whose outward clearance expansion conservatively blocks a candidate in the neck. The 17-test revision passed on both Ubuntu and Windows; the current 18-test revision has passed Ubuntu, with Windows verification pending at the time of this update.
+
+**Important boundary:** this spike preflight is not a replacement for CGM topology validation. It cannot infer whether a source loop was open before serialization because iOverlay treats each contour as implicitly closed. CGM must carry and validate explicit closure state and containment hierarchy before provider invocation. This preflight also does not establish exact minimum distance, robust inward offsets, all offset-collapse cases, or production performance. Positive offset/intersection is currently only a conservative clearance experiment, not a certified distance oracle.

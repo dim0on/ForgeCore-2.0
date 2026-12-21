@@ -138,8 +138,7 @@ impl<'a> Reader<'a> {
 
         let value = match tag {
             0 => NodeValue::None,
-            1 => NodeValue::Bool(true),
-            2 => NodeValue::Bool(false),
+            1 | 2 | 8 => NodeValue::Bool(tag == 2),
             3 => NodeValue::I8(self.u8("i8 value")? as i8),
             4 => NodeValue::I32(self.i32("i32 value")?),
             5 | 9 => NodeValue::F64(self.f64("f64 value")?),
@@ -167,7 +166,6 @@ impl<'a> Reader<'a> {
                 }
                 NodeValue::Blob(self.take(len, "blob bytes")?.to_vec())
             }
-            8 => NodeValue::Unknown,
             other => return Err(format!("Unknown value tag {other} at offset {section_offset}")),
         };
 
@@ -387,6 +385,15 @@ mod tests {
     fn rejects_unknown_value_tag() {
         let raw = section(&["Root"], node(0, 0, 42, &[]));
         assert!(parse_section(&raw, "test").unwrap_err().contains("Unknown value tag"));
+    }
+
+    #[test]
+    fn matches_viewer_boolean_tag_mapping() {
+        for (tag, expected) in [(1, false), (2, true), (8, false)] {
+            let raw = section(&["Bool"], node(0, 0, tag, &[]));
+            let parsed = parse_section(&raw, "boolean").unwrap();
+            assert_eq!(parsed.root.value, NodeValue::Bool(expected), "tag {tag}");
+        }
     }
 
     #[test]

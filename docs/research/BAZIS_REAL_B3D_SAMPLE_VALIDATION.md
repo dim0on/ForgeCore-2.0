@@ -102,6 +102,8 @@ The native reader was corrected to map `1 | 2 | 8` to `Bool(tag == 2)`, and a re
 
 **Correction commit:** `cd86ca83e2da0833469915f3903db08887d59175`.
 
+The correction passed GitHub Actions run `50887207720` (workflow `BAZIS intake validation`): native-reader unit tests **13/13**, CLI observation integration test **1/1**, and the complete workflow concluded successfully. The isolated geometry provider suite also passed **32/32** in the same run. This CI run validates the code change and regression tests; it did not ingest the user's private sample as a CI fixture.
+
 ## 7. What this sample validates — and what it does not
 
 Validated by direct inspection of this sample:

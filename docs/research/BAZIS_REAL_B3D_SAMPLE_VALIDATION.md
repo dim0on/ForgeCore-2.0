@@ -75,7 +75,7 @@ Observed panel field coverage:
 | `FrontFace` | 11 |
 | `Plastics` | 4 |
 
-The sample demonstrates real edge-band records under `Butts`, including `Mat`, `Thick`, `Elem`, `Sign`, `Overhung`, `Allowance`, and `Clip`. Four panels have a `Plastics` entry containing `Mat`, `Thick`, `TexDir`, and `TexAngle`.
+The sample contains **284 `Butt` entries across 116 panels**. These real edge-band records include `Mat`, `Thick`, `Elem`, `Sign`, `Overhung`, `Allowance`, and `Clip`. Four panels have one `Plastics` entry each, containing `Mat`, `Thick`, `TexDir`, and `TexAngle`.
 
 Eleven panels contain `FrontFace`, observed with integer value 0. This is evidence that the field occurs in real projects; it does **not** establish its mapping to ForgeCore FaceA/FaceB. Do not infer physical side orientation from this value without controlled BAZIS-side comparison.
 
@@ -84,7 +84,7 @@ Eleven panels contain `FrontFace`, observed with integer value 0. This is eviden
 - 653 model objects have type 3001 and a `FastID` value.
 - All **653 of 653** references resolve to a matching `F{FastID}` entry in `FurnList`.
 - Those instances reference 336 distinct FastID values.
-- The 389 `FurnList` entries contain 899 nested hole-definition records in total.
+- Of the 389 `FurnList` entries, 384 contain a `Holes` collection; together they contain **899 `Hole` records**. The definitions also expose raw bounds, `ParamType`, `TriData`, `Edges`, and rotation-index fields on applicable entries.
 
 This provides a useful real-file fixture for checking the viewer's `FastID` lookup strategy and the separation between placed fastener instances and reusable fastener definitions. It does not establish that every nested hole record is a manufacturing drilling operation on a board.
 

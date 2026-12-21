@@ -32,13 +32,10 @@
       "required": [
         "records",
         "format_candidate",
-        "header",
         "document_root",
         "model_object_count",
-        "model_source_tree",
         "model_type_code_counts",
         "model_objects",
-        "furnlist_source_tree",
         "furnlist_entry_count",
         "furnlist_entries",
         "resolved_fastener_definition_links",
@@ -49,9 +46,6 @@
       "properties": {
         "format_candidate": {
           "const": "bazis_bz85_container"
-        },
-        "header": {
-          "$ref": "#/$defs/sourceNode"
         },
         "document_root": {
           "type": "object",
@@ -204,26 +198,6 @@
           "items": {
             "type": "string"
           }
-        },
-        "model_source_tree": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/sourceNode"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "furnlist_source_tree": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/sourceNode"
-            },
-            {
-              "type": "null"
-            }
-          ]
         },
         "records": {
           "type": "array",

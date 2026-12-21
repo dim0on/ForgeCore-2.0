@@ -156,7 +156,7 @@ mod tests {
     fn offset_expands_material_into_holes_without_filling_the_safe_core() {
         let ringed_part = vec![
             vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
-            vec![[3.0, 3.0], [7.0, 3.0], [7.0, 7.0], [3.0, 7.0]],
+            vec![[3.0, 3.0], [3.0, 7.0], [7.0, 7.0], [7.0, 3.0]],
         ];
         let safe_core = vec![vec![
             [4.5, 4.5], [5.5, 4.5], [5.5, 5.5], [4.5, 5.5],

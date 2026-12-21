@@ -188,7 +188,7 @@ fn observe_object(node: &Node, locator: &str, furnlist: Option<&Node>) -> Value 
     for item in &node.children {
         let name = item.name.clone().unwrap_or_else(|| "<unnamed>".into());
         let value = json!({
-            "typed_value": value_json(&item.value),
+            "typed_value": value_summary(&item.value),
             "section_offset": item.section_offset,
             "child_count": item.children.len()
         });
@@ -215,9 +215,11 @@ fn observe_object(node: &Node, locator: &str, furnlist: Option<&Node>) -> Value 
         "source_id": direct_field(node, "ID"),
         "source_name": direct_field(node, "Name"),
         "source_material": direct_field(node, "Mat"),
-        "source_transform": transform_observation(child(node, "Trans"), &format!("{locator}/Trans")),
+        "source_transform": node.children.iter().enumerate()
+            .find(|(_, item)| item.name.as_deref() == Some("Trans"))
+            .map(|(index, item)| transform_observation(Some(item), &format!("{locator}/children/{index}")))
+            .unwrap_or(Value::Null),
         "raw_fields": raw_fields,
-        "source_tree": node_tree(node, locator),
         "contour_observation": contour,
         "fastener_definition_link": if type_code == Some(3001) {
             json!({

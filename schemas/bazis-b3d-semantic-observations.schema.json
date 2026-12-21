@@ -270,7 +270,8 @@
         "raw_fields",
         "contour_observation",
         "fastener_definition_link",
-        "semantic_status"
+        "semantic_status",
+        "source_collections"
       ],
       "properties": {
         "locator": {
@@ -318,8 +319,129 @@
         },
         "semantic_status": {
           "const": "source_observation_only"
+        },
+        "source_collections": {
+          "type": "object",
+          "required": [
+            "Butts",
+            "Plastics"
+          ],
+          "properties": {
+            "Butts": {
+              "$ref": "#/$defs/sourceCollection"
+            },
+            "Plastics": {
+              "$ref": "#/$defs/sourceCollection"
+            }
+          }
         }
       }
+    },
+    "sourceCollection": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "collection_locator",
+            "source_collection_name",
+            "entry_count",
+            "entries",
+            "semantic_status"
+          ],
+          "properties": {
+            "collection_locator": {
+              "type": "string"
+            },
+            "source_collection_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "entry_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "entry_locator",
+                  "source_node_name",
+                  "typed_value",
+                  "section_offset",
+                  "child_count",
+                  "direct_fields"
+                ],
+                "properties": {
+                  "entry_locator": {
+                    "type": "string"
+                  },
+                  "source_node_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "typed_value": {
+                    "type": "object"
+                  },
+                  "section_offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "child_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "direct_fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "field_locator",
+                        "field_name",
+                        "typed_value",
+                        "section_offset",
+                        "child_count"
+                      ],
+                      "properties": {
+                        "field_locator": {
+                          "type": "string"
+                        },
+                        "field_name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "typed_value": {
+                          "type": "object"
+                        },
+                        "section_offset": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "child_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "semantic_status": {
+              "const": "raw_collection_observation_no_manufacturing_mapping"
+            }
+          }
+        }
+      ]
     }
   }
 }

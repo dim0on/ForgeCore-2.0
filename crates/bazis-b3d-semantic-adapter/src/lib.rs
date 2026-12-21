@@ -246,13 +246,13 @@ fn flatten_records(node: &Node, locator: &str, parent: Option<&str>, source_bran
     }
 }
 
-fn observe_object(node: &Node, locator: &str, furnlist: Option<&Node>) -> Value {
+fn observe_object(node: &Node, locator: &str, furnlist: Option<&Node>, furnlist_locator: Option<&str>) -> Value {
     let type_code = child(node, "Type").and_then(|n| integer_value(&n.value));
     let fast_id = child(node, "FastID").and_then(|n| integer_value(&n.value));
     let fastener_locator = fast_id.and_then(|id| {
         let key = format!("F{id}");
         furnlist.and_then(|list| list.children.iter().position(|item| item.name.as_deref() == Some(&key)))
-            .map(|index| format!("document/root/FurnList/children/{index}"))
+            .and_then(|index| furnlist_locator.map(|base| format!("{base}/children/{index}")))
     });
 
     let contour = child(node, "Contour").and_then(|item| match &item.value {
@@ -297,18 +297,24 @@ pub fn observe(report: &Report) -> Value {
     let document = &report.document.root;
     let model = child(document, "Model");
     let furnlist = child(document, "FurnList");
+    let model_locator = document.children.iter().enumerate()
+        .find(|(_, item)| item.name.as_deref() == Some("Model"))
+        .map(|(index, _)| format!("document/root/children/{index}"));
+    let furnlist_locator = document.children.iter().enumerate()
+        .find(|(_, item)| item.name.as_deref() == Some("FurnList"))
+        .map(|(index, _)| format!("document/root/children/{index}"));
 
     let mut object_nodes = Vec::new();
-    if let Some(model_node) = model {
-        collect_named(model_node, "Obj", "document/root/Model", &mut object_nodes);
+    if let (Some(model_node), Some(locator)) = (model, model_locator.as_deref()) {
+        collect_named(model_node, "Obj", locator, &mut object_nodes);
     }
     let mut records = Vec::new();
     flatten_records(&report.header.root, "header/root", None, "Header", None, &mut records);
     flatten_records(document, "document/root", None, "Document", furnlist, &mut records);
-    let objects = object_nodes.iter().map(|(node, locator)| observe_object(node, locator, furnlist)).collect::<Vec<_>>();
+    let objects = object_nodes.iter().map(|(node, locator)| observe_object(node, locator, furnlist, furnlist_locator.as_deref())).collect::<Vec<_>>();
 
     let furnlist_entries = furnlist.map(|list| list.children.iter().enumerate().map(|(index, item)| {
-        let locator = format!("document/root/FurnList/children/{index}");
+        let locator = format!("{}/children/{index}", furnlist_locator.as_deref().unwrap_or("document/root/children/unknown"));
         json!({
             "locator": locator,
             "source_key": item.name,
@@ -476,11 +482,11 @@ mod tests {
         let document = node("Document", NodeValue::None, vec![model, furnlist], 7);
         let result = observe(&report(document));
         let records = result["data"]["records"].as_array().unwrap();
-        let object_record = records.iter().find(|item| item["locator"] == "document/root/Model/children/0").unwrap();
+        let object_record = records.iter().find(|item| item["locator"] == "document/root/children/0/children/0").unwrap();
         assert_eq!(object_record["raw_fields"]["typed_value"]["kind"], "none");
         assert_eq!(object_record["relationships"][0]["relation_type"], "viewer_fast_id_lookup");
-        assert_eq!(object_record["relationships"][0]["target_locator"], "document/root/FurnList/children/0");
-        assert!(records.iter().any(|item| item["locator"] == "document/root/Model/children/0/children/1"));
+        assert_eq!(object_record["relationships"][0]["target_locator"], "document/root/children/1/children/0");
+        assert!(records.iter().any(|item| item["locator"] == "document/root/children/0/children/0/children/1"));
     }
 
     #[test]

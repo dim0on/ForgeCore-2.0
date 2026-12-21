@@ -588,3 +588,10 @@ The verification matrix contains planned acceptance fixtures only; it does not c
 ## 31. Geometry provider evaluation gate
 
 Nesting N1 geometry implementation is gated by the [Geometry Provider Decision Record](GEOMETRY_PROVIDER_DECISION_RECORD.md) and [Planar Geometry Provider Evaluation](../research/GEOMETRY_PROVIDER_EVALUATION.md). No production geometry dependency has been selected. An isolated Rust iOverlay/iCurve spike is the leading experiment; its fixture, precision, determinism, deployment and license evidence must pass before dependency promotion. This planar decision does not select ForgeCore's future general-purpose 3D kernel.
+
+
+## 32. First executable application prototypes
+
+The application track is governed by [FIRST_EXECUTABLE_PROTOTYPES_PLAN.md](../product/FIRST_EXECUTABLE_PROTOTYPES_PLAN.md). It establishes an explicit sequence: (P0) real-file Rust BAZIS CLI integration, (P1) BAZIS Viewer alpha, (P2) Nesting MVP alpha, and (P3) CAM Toolpath Inspector alpha. These are executable vertical slices, not claims that the complete product areas are implemented.
+
+The first visible application is the read-only BAZIS Viewer. Its UI framework remains subject to a Windows x64 viewport/docking/large-tree spike and ADR. UI code must consume validated adapter/service outputs and must not parse B3D directly. The Viewer is not a manufacturing validation tool; unresolved units, transforms, FaceA/FaceB and machining semantics remain explicit diagnostics.

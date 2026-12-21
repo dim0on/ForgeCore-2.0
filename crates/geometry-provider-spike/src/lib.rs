@@ -334,6 +334,30 @@ mod tests {
         assert!(builder.build().is_err());
     }
 
+
+    #[test]
+    fn curve_conversion_degeneracy_is_not_accepted_as_success() {
+        let mut tiny_builder = CurveBuilder::new();
+        tiny_builder.move_to([0.0_f64, 0.0]).unwrap()
+            .line_to([0.00004, 0.0]).unwrap()
+            .line_to([0.00004, 0.00004]).unwrap()
+            .line_to([0.0, 0.00004]).unwrap()
+            .close_contour().unwrap();
+        let tiny = tiny_builder.build().unwrap();
+
+        let mut clip_builder = CurveBuilder::new();
+        clip_builder.move_to([-1.0_f64, -1.0]).unwrap()
+            .line_to([1.0, -1.0]).unwrap()
+            .line_to([1.0, 1.0]).unwrap()
+            .line_to([-1.0, 1.0]).unwrap()
+            .close_contour().unwrap();
+        let clip = clip_builder.build().unwrap();
+
+        let (_, _, has_degeneracies) = curve_intersection(&tiny, &clip, 1_000.0).unwrap();
+        assert!(has_degeneracies);
+        assert!(curve_intersection_checked(&tiny, &clip, 1_000.0).is_err());
+    }
+
     #[test]
     fn bounds_and_area_respect_explicit_outer_and_hole_roles() {
         let contours = vec![

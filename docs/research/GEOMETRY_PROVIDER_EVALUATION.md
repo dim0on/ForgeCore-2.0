@@ -105,12 +105,13 @@ The six smoke tests currently pass in GitHub Actions:
 - concave U-shaped void: a candidate rectangle inside the open void does not intersect the actual region;
 - concave L-shape: true region overlap is detected;
 - a polygon with a hole: a candidate wholly inside the hole is not treated as material;
+- fixed-grid outward offset: too-close parts are rejected while a larger gap passes the tested clearance predicate;
 - touching boundaries: intersects/touches are distinguished from interior overlap;
 - invalid fixed scale is rejected before provider invocation;
 - cubic Bézier region boolean intersection works with an explicit scale and reports no conversion degeneracy for the tested geometry.
 
 This establishes that both crates compile together and that the documented APIs can perform a small set of useful operations. It does **not** establish exact curve intersection, robust offsets, minimum distance, general self-intersection repair, all fill-rule/hole nesting cases, cross-platform determinism, performance at production scale or manufacturing readiness.
 
-CI run: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50839905170
+CI run: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50840101325 (7 provider tests); full intake pipeline: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50840101352
 
 The production provider decision remains open. Continue with the complete fixture matrix, including offset collapse, narrow necks, near-threshold clearance, circular/elliptic arcs, nested islands, coordinate-range limits, resource limits and repeated runs.

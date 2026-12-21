@@ -141,7 +141,7 @@ jobs:
           ## Generate observations
 
           ```powershell
-          $json = & .\\bazis-semantic-observe.exe "C:\\path\\to\\project.b3d"
+          $json = & .\bazis-semantic-observe.exe "C:\path\to\project.b3d"
           if ($LASTEXITCODE -ne 0) { throw "BAZIS observation failed with exit code $LASTEXITCODE" }
           $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
           [System.IO.File]::WriteAllText((Join-Path $PWD "observations.json"), (($json -join [Environment]::NewLine) + [Environment]::NewLine), $utf8NoBom)
@@ -153,7 +153,7 @@ jobs:
 
           ```powershell
           py -m pip install jsonschema
-          py .\\validator.py --source "C:\\path\\to\\project.b3d" --observations .\\observations.json --schema .\\bazis-b3d-semantic-observations.schema.json
+          py .\validator.py --source "C:\path\to\project.b3d" --observations .\observations.json --schema .\bazis-b3d-semantic-observations.schema.json
           ```
 
           The source B3D is never uploaded by this workflow. The observations JSON may contain proprietary model properties and geometry blobs; review it before sharing.

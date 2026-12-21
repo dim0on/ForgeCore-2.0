@@ -217,6 +217,40 @@ fn validate_polygon_input(contours: &[Vec<[f64; 2]>], scale: f64) -> Result<(), 
     Ok(())
 }
 
+
+/// Adds the winding precondition required by the candidate offset implementation.
+/// Outer loops must be counter-clockwise; holes must be clockwise.
+pub fn validate_polygon_input_with_roles(
+    contours: &[Vec<[f64; 2]>],
+    roles: &[LoopRole],
+    scale: f64,
+) -> Result<(), String> {
+    validate_polygon_input(contours, scale)?;
+    if roles.len() != contours.len() {
+        return Err("every contour must have an explicit outer/inner role".into());
+    }
+    for (contour, role) in contours.iter().zip(roles) {
+        let min_x = contour.iter().map(|p| p[0]).fold(f64::INFINITY, f64::min);
+        let min_y = contour.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
+        let points = contour.iter()
+            .map(|p| quantize_point(*p, [min_x, min_y], scale))
+            .collect::<Result<Vec<_>, _>>()?;
+        let twice_area: i128 = (0..points.len()).map(|i| {
+            let a = points[i];
+            let b = points[(i + 1) % points.len()];
+            a.0 as i128 * b.1 as i128 - b.0 as i128 * a.1 as i128
+        }).sum();
+        match role {
+            LoopRole::Outer if twice_area <= 0 =>
+                return Err("outer loop must be counter-clockwise on the selected precision grid".into()),
+            LoopRole::Inner if twice_area >= 0 =>
+                return Err("inner loop must be clockwise on the selected precision grid".into()),
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 /// Intersects two polygonal shapes using a pinned iOverlay precision scale.
 pub fn polygon_intersection(
     subject: &Vec<Vec<[f64; 2]>>,
@@ -324,6 +358,20 @@ mod tests {
 
 
 
+
+
+    #[test]
+    fn offset_preflight_requires_explicit_loop_roles_and_winding() {
+        let outer = vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]];
+        let hole_clockwise = vec![[3.0, 3.0], [3.0, 7.0], [7.0, 7.0], [7.0, 3.0]];
+        let hole_wrong_winding = vec![[3.0, 3.0], [7.0, 3.0], [7.0, 7.0], [3.0, 7.0]];
+        assert!(validate_polygon_input_with_roles(
+            &[outer.clone(), hole_clockwise], &[LoopRole::Outer, LoopRole::Inner], 1_000.0
+        ).is_ok());
+        assert!(validate_polygon_input_with_roles(
+            &[outer, hole_wrong_winding], &[LoopRole::Outer, LoopRole::Inner], 1_000.0
+        ).is_err());
+    }
 
     #[test]
     fn curve_builder_rejects_open_contours() {

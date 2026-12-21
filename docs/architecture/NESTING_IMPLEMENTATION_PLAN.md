@@ -70,6 +70,9 @@ Output: eligible instances plus structured rejected/quarantined instances and di
 
 ### Stage N1 — Deterministic geometry primitives
 
+**Provider selection gate:** follow [Geometry Provider Decision Record](GEOMETRY_PROVIDER_DECISION_RECORD.md) and [Planar Geometry Provider Evaluation](../research/GEOMETRY_PROVIDER_EVALUATION.md). The first experiment is an isolated Rust spike for iOverlay/iCurve; it is not a production dependency decision. N1 implementation starts only after the provider passes the documented fixture, precision, determinism, deployment and license gates.
+
+
 Implement and verify the minimum CGM-Panel-2D operations needed by Nesting:
 - bounds and area;
 - rigid planar transform;

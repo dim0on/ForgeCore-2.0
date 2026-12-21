@@ -149,7 +149,7 @@ Required boundaries:
 
 The current Master Plan deliberately leaves the UI framework open. Do not silently make a permanent framework choice inside the parser or domain crates.
 
-Before P1 implementation, run a small time-boxed desktop-shell spike against the actual Windows x64 target. Evaluate at least two viable approaches against:
+The current candidate research and comparative workload are recorded in [DESKTOP_UI_FRAMEWORK_SPIKE.md](../research/DESKTOP_UI_FRAMEWORK_SPIKE.md). Before P1 implementation, run a small time-boxed desktop-shell spike against the actual Windows x64 target. Evaluate at least two viable approaches against:
 - native Windows packaging and deployment;
 - stable 2D/3D viewport integration;
 - docking and multi-panel layouts;
@@ -194,3 +194,11 @@ These labels are not interchangeable.
 6. Start P3 when the Toolpath IR has a concrete serializable fixture and validator.
 
 The application track must not wait for all future 3D CAD, hardware, CAM and postprocessor decisions. Conversely, a visible preview must not be presented as proof of manufacturing correctness.
+
+
+## 7. P0 local execution support
+
+A Windows x64 GitHub Actions workflow is added at `.github/workflows/bazis-semantic-cli-build.yml`. It builds the standalone `bazis-semantic-observe` CLI, runs the adapter tests, and packages the executable together with the source-bound Python validator and JSON Schema as a short-lived workflow artifact.
+
+This artifact is intended to let the owner run the real B3D sample locally without installing Rust. The source B3D file is not uploaded to GitHub by the workflow. The artifact is not considered available until a successful workflow run publishes it. The generated observations may contain proprietary model properties and geometry blobs; they must be reviewed before sharing.
+

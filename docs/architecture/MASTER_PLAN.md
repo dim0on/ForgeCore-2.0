@@ -508,7 +508,7 @@ A second Rust layer now navigates the observed `Document.Model` and `Document.Fu
 
 A real user-supplied BZ85 sample has been inspected independently: 1,197 Model objects, 142 panels, 653 Type 3001 instances, 389 FurnList entries, 653/653 observed FastID links resolved, and 142 panel contours containing 572 lines plus 2 analytic arcs; 284 Butt records, 4 Plastics entries, and 899 Hole records in 384 FurnList definitions. The source file is not committed. These observations provide a real-file differential target, but the Rust CLI has not yet been run against the private sample as an integration fixture. See [BAZIS B3D Semantic Adapter Specification](BAZIS_B3D_SEMANTIC_ADAPTER_SPECIFICATION.md) and [real sample validation](../research/BAZIS_REAL_B3D_SAMPLE_VALIDATION.md).
 
-The adapter and schema tests compile and run in BAZIS intake CI. This milestone establishes a structured observation path; it does not establish a verified BAZIS Mapping Profile or production FDM import.
+A zero-rule, non-loadable Mapping Profile template now pins the semantic adapter ID/version; it is not eligible for runtime selection. The adapter and schema tests compile and run in BAZIS intake CI. This milestone establishes a structured observation path; it does not establish a verified BAZIS Mapping Profile or production FDM import.
 
 
 ### BAZIS Mapping Profile Runtime milestone

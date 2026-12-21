@@ -52,7 +52,7 @@ Minimum user workflow:
 8. Mark unknown, unsupported and viewer-derived interpretations visibly; never label them as verified manufacturing facts.
 
 Required panels:
-- Model tree / FurnList tree.
+- Model tree / FurnList tree (backed by the UI-independent paginated presentation model in [BAZIS_INSPECTOR_PRESENTATION_MODEL.md](../architecture/BAZIS_INSPECTOR_PRESENTATION_MODEL.md)).
 - Object properties and raw source fields.
 - 2D contour inspection.
 - 3D viewport (initially capability-gated).
@@ -202,3 +202,10 @@ The existing `.github/workflows/bazis-profile-registry.yml` validation workflow 
 
 This artifact is intended to let the owner run the real B3D sample locally without installing Rust. The source B3D file is not uploaded to GitHub by the workflow. The artifact is not considered available until a successful workflow run publishes it. The generated observations may contain proprietary model properties and geometry blobs; they must be reviewed before sharing.
 
+
+
+## 8. P1 presentation-model foundation
+
+A UI-independent Rust crate now provides the first Viewer-facing presentation boundary: `crates/bazis-inspector-model/`. It indexes source locators, validates parent/relationship integrity and declared child counts, and serves bounded tree pages. Ordinary row summaries do not copy blob base64 payloads; raw values are available only by explicit locator request.
+
+This is not yet a graphical Viewer. It removes the need for the UI framework to parse B3D or eagerly materialize the full 200k-node source hierarchy. The crate's CI test gate is included in the BAZIS intake workflow and must pass before it is marked fixture-verified.

@@ -301,49 +301,6 @@
     }
   },
   "$defs": {
-    "sourceNode": {
-      "type": "object",
-      "required": [
-        "locator",
-        "node_name",
-        "typed_value",
-        "section_offset",
-        "section_offset_basis",
-        "child_count",
-        "children"
-      ],
-      "properties": {
-        "locator": {
-          "type": "string"
-        },
-        "node_name": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "typed_value": {
-          "type": "object"
-        },
-        "section_offset": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "section_offset_basis": {
-          "const": "decoded_section_bytes"
-        },
-        "child_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "children": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/sourceNode"
-          }
-        }
-      }
-    },
     "modelObject": {
       "type": "object",
       "required": [

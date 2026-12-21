@@ -1,4 +1,4 @@
-//! Isolated, non-production provider spike. No provider-native types escape this crate.
+//! Isolated, non-production provider spike. Curve-kernel types stay internal to this experiment.
 
 use i_curve::{CurveBuilder, FillRule as CurveFillRule, FloatCurveOverlay, OverlayRule as CurveOverlayRule};
 use i_curve::float::arc::{Ellipse, EllipticArc};
@@ -142,7 +142,7 @@ pub fn expanded_region_intersects(
 }
 
 /// Builds a small closed curve shape for the analytic-curve provider smoke tests.
-pub fn cubic_lobed_shape() -> Result<i_curve::FloatCurveShape<[f64; 2]>, String> {
+fn cubic_lobed_shape() -> Result<i_curve::FloatCurveShape<[f64; 2]>, String> {
     let mut builder = CurveBuilder::new();
     builder.move_to([0.0_f64, 0.0]).map_err(|e| format!("{e:?}"))?;
     builder.cubic_to([0.0, 8.0], [8.0, 8.0], [8.0, 0.0]).map_err(|e| format!("{e:?}"))?;
@@ -153,7 +153,7 @@ pub fn cubic_lobed_shape() -> Result<i_curve::FloatCurveShape<[f64; 2]>, String>
 }
 
 /// Builds a closed full-circle or ellipse curve for the analytic arc smoke test.
-pub fn full_ellipse_shape(radius_x: f64, radius_y: f64) -> Result<i_curve::FloatCurveShape<[f64; 2]>, String> {
+fn full_ellipse_shape(radius_x: f64, radius_y: f64) -> Result<i_curve::FloatCurveShape<[f64; 2]>, String> {
     let arc = EllipticArc {
         ellipse: Ellipse {
             center: [0.0, 0.0],
@@ -173,7 +173,7 @@ pub fn full_ellipse_shape(radius_x: f64, radius_y: f64) -> Result<i_curve::Float
 }
 
 /// Performs a curve-preserving boolean intersection at an explicit conversion scale.
-pub fn curve_intersection(
+fn curve_intersection(
     subject: &i_curve::FloatCurveShape<[f64; 2]>,
     clip: &i_curve::FloatCurveShape<[f64; 2]>,
     scale: f64,

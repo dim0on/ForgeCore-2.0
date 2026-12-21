@@ -27,17 +27,6 @@ def minimal_observation():
         "data": {
             "format_candidate": "bazis_bz85_container",
             "records": [],
-            "header": source_node,
-            "model_source_tree": {
-                **source_node,
-                "locator": "document/root/Model",
-                "node_name": "Model",
-            },
-            "furnlist_source_tree": {
-                **source_node,
-                "locator": "document/root/FurnList",
-                "node_name": "FurnList",
-            },
             "document_root": {
                 "locator": "document/root",
                 "node_name": "Document",

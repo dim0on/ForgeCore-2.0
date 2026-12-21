@@ -143,28 +143,13 @@ fn direct_field_summaries(node: &Node) -> Map<String, Value> {
     fields
 }
 
-fn node_tree(node: &Node, locator: &str) -> Value {
-    let children = node.children.iter().enumerate().map(|(index, item)| {
-        node_tree(item, &format!("{locator}/children/{index}"))
-    }).collect::<Vec<_>>();
-    json!({
-        "locator": locator,
-        "node_name": node.name,
-        "typed_value": value_json(&node.value),
-        "section_offset": node.section_offset,
-        "section_offset_basis": "decoded_section_bytes",
-        "child_count": node.children.len(),
-        "children": children
-    })
-}
-
 fn contour_observation(blob: &[u8]) -> Value {
     match decode_contour(blob) {
         Ok(contour) => {
             let segments = contour.segments.iter().map(|segment| match segment {
                 ContourSegment::Line { start, end, source_tag, raw_record } => json!({
                     "kind": "line", "source_tag": source_tag, "start": start, "end": end,
-                    "raw_record_base64": STANDARD.encode(raw_record), "raw_record_sha256": digest(raw_record)
+                    "raw_record_sha256": digest(raw_record)
                 }),
                 ContourSegment::CircularArc { center, start, end, direction_flag, source_tag, raw_record } => json!({
                     "kind": "circular_arc", "source_tag": source_tag, "center": center,
@@ -248,7 +233,7 @@ fn flatten_records(node: &Node, locator: &str, parent: Option<&str>, source_bran
         "parent_locator": parent,
         "raw_fields": {
             "node_name": node.name,
-            "typed_value": value_summary(&node.value),
+            "typed_value": value_json(&node.value),
             "section_offset": node.section_offset,
             "section_offset_basis": "decoded_section_bytes",
             "child_count": node.children.len(),
@@ -318,16 +303,9 @@ pub fn observe(report: &Report) -> Value {
         collect_named(model_node, "Obj", "document/root/Model", &mut object_nodes);
     }
     let mut records = Vec::new();
-    if let Some(model_node) = model {
-        flatten_records(model_node, "document/root/Model", None, "Model", furnlist, &mut records);
-    }
-    if let Some(furnlist_node) = furnlist {
-        flatten_records(furnlist_node, "document/root/FurnList", None, "FurnList", None, &mut records);
-    }
+    flatten_records(&report.header.root, "header/root", None, "Header", None, &mut records);
+    flatten_records(document, "document/root", None, "Document", furnlist, &mut records);
     let objects = object_nodes.iter().map(|(node, locator)| observe_object(node, locator, furnlist)).collect::<Vec<_>>();
-
-    let model_source_tree = model.map(|node| node_tree(node, "document/root/Model")).unwrap_or(Value::Null);
-    let furnlist_source_tree = furnlist.map(|node| node_tree(node, "document/root/FurnList")).unwrap_or(Value::Null);
 
     let furnlist_entries = furnlist.map(|list| list.children.iter().enumerate().map(|(index, item)| {
         let locator = format!("document/root/FurnList/children/{index}");
@@ -364,18 +342,15 @@ pub fn observe(report: &Report) -> Value {
         "data": {
             "format_candidate": report.format_candidate,
             "records": records,
-            "header": node_tree(&report.header.root, "header/root"),
             "document_root": {
                 "locator": "document/root",
                 "node_name": document.name,
                 "immediate_child_names": document.children.iter().map(|n| n.name.clone()).collect::<Vec<_>>()
             },
             "model_object_count": objects.len(),
-            "model_source_tree": model_source_tree,
             "model_type_code_counts": type_counts,
             "model_objects": objects,
             "furnlist_entry_count": furnlist_entries.len(),
-            "furnlist_source_tree": furnlist_source_tree,
             "furnlist_entries": furnlist_entries,
             "resolved_fastener_definition_links": resolved_fastener_links,
             "container_report": {
@@ -442,8 +417,6 @@ mod tests {
         assert_eq!(result["data"]["model_objects"][0]["source_type_code"], 4002);
         assert_eq!(result["data"]["model_objects"][0]["viewer_type_interpretation"], "panel");
         assert_eq!(result["data"]["model_objects"][0]["raw_fields"]["Mystery"]["typed_value"]["kind"], "blob");
-        assert_eq!(result["data"]["model_source_tree"]["node_name"], "Model");
-        assert!(result["data"]["model_objects"][0].get("source_tree").is_none());
         assert_eq!(result["data"]["model_objects"][0]["semantic_status"], "source_observation_only");
     }
 

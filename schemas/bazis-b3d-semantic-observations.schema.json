@@ -34,8 +34,10 @@
         "header",
         "document_root",
         "model_object_count",
+        "model_source_tree",
         "model_type_code_counts",
         "model_objects",
+        "furnlist_source_tree",
         "furnlist_entry_count",
         "furnlist_entries",
         "resolved_fastener_definition_links",
@@ -106,8 +108,8 @@
             "required": [
               "locator",
               "source_key",
-              "source_tree",
-              "semantic_status"
+              "semantic_status",
+              "child_count"
             ],
             "properties": {
               "locator": {
@@ -119,11 +121,12 @@
                   "null"
                 ]
               },
-              "source_tree": {
-                "$ref": "#/$defs/sourceNode"
-              },
               "semantic_status": {
                 "const": "reusable_definition_source_observation"
+              },
+              "child_count": {
+                "type": "integer",
+                "minimum": 0
               }
             }
           }
@@ -184,6 +187,26 @@
           "items": {
             "type": "string"
           }
+        },
+        "model_source_tree": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sourceNode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "furnlist_source_tree": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sourceNode"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     }
@@ -245,7 +268,6 @@
         "source_material",
         "source_transform",
         "raw_fields",
-        "source_tree",
         "contour_observation",
         "fastener_definition_link",
         "semantic_status"
@@ -281,9 +303,6 @@
         "source_transform": {},
         "raw_fields": {
           "type": "object"
-        },
-        "source_tree": {
-          "$ref": "#/$defs/sourceNode"
         },
         "contour_observation": {
           "type": [

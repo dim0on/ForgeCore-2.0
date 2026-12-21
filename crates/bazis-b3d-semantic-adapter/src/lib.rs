@@ -78,6 +78,39 @@ fn transform_observation(node: Option<&Node>, locator: &str) -> Value {
     })
 }
 
+fn collection_observation(parent: &Node, collection_name: &str, parent_locator: &str) -> Value {
+    let Some((collection_index, collection)) = parent.children.iter().enumerate()
+        .find(|(_, item)| item.name.as_deref() == Some(collection_name)) else {
+            return Value::Null;
+        };
+    let collection_locator = format!("{parent_locator}/children/{collection_index}");
+    let entries = collection.children.iter().enumerate().map(|(entry_index, entry)| {
+        let entry_locator = format!("{collection_locator}/children/{entry_index}");
+        let fields = entry.children.iter().enumerate().map(|(field_index, field)| json!({
+            "field_locator": format!("{entry_locator}/children/{field_index}"),
+            "field_name": field.name,
+            "typed_value": value_summary(&field.value),
+            "section_offset": field.section_offset,
+            "child_count": field.children.len()
+        })).collect::<Vec<_>>();
+        json!({
+            "entry_locator": entry_locator,
+            "source_node_name": entry.name,
+            "typed_value": value_summary(&entry.value),
+            "section_offset": entry.section_offset,
+            "child_count": entry.children.len(),
+            "direct_fields": fields
+        })
+    }).collect::<Vec<_>>();
+    json!({
+        "collection_locator": collection_locator,
+        "source_collection_name": collection.name,
+        "entry_count": entries.len(),
+        "entries": entries,
+        "semantic_status": "raw_collection_observation_no_manufacturing_mapping"
+    })
+}
+
 fn child<'a>(node: &'a Node, name: &str) -> Option<&'a Node> {
     node.children.iter().find(|item| item.name.as_deref() == Some(name))
 }
@@ -182,6 +215,10 @@ fn observe_object(node: &Node, locator: &str, furnlist: Option<&Node>) -> Value 
         NodeValue::Blob(bytes) => Some(contour_observation(bytes)),
         _ => None
     });
+    let source_collections = json!({
+        "Butts": collection_observation(node, "Butts", locator),
+        "Plastics": collection_observation(node, "Plastics", locator)
+    });
 
     let mut raw_fields = Map::new();
     for item in &node.children {
@@ -219,6 +256,7 @@ fn observe_object(node: &Node, locator: &str, furnlist: Option<&Node>) -> Value 
             .map(|(index, item)| transform_observation(Some(item), &format!("{locator}/children/{index}")))
             .unwrap_or(Value::Null),
         "raw_fields": raw_fields,
+        "source_collections": source_collections,
         "contour_observation": contour,
         "fastener_definition_link": if type_code == Some(3001) {
             json!({
@@ -371,6 +409,32 @@ mod tests {
         assert_eq!(result["data"]["resolved_fastener_definition_links"], 1);
         assert_eq!(result["data"]["model_objects"][0]["fastener_definition_link"]["resolution_status"],
                    "resolved_by_viewer_observed_f_key_convention");
+    }
+
+    #[test]
+    fn exposes_edge_and_face_covering_collections_as_raw_observations() {
+        let butt = node("Butt", NodeValue::None, vec![
+            node("Mat", NodeValue::Text("Edge material".into()), vec![], 40),
+            node("Thick", NodeValue::F64(1.0), vec![], 41),
+            node("Elem", NodeValue::I32(2), vec![], 42),
+        ], 39);
+        let plastic = node("Plastic", NodeValue::None, vec![
+            node("Mat", NodeValue::Text("Veneer".into()), vec![], 50),
+            node("Thick", NodeValue::F64(0.6), vec![], 51),
+        ], 49);
+        let object = node("Obj", NodeValue::None, vec![
+            node("Type", NodeValue::I32(4002), vec![], 10),
+            node("Butts", NodeValue::None, vec![butt], 38),
+            node("Plastics", NodeValue::None, vec![plastic], 48),
+        ], 9);
+        let result = observe(&report(node("Document", NodeValue::None,
+            vec![node("Model", NodeValue::None, vec![object], 8)], 7)));
+        let item = &result["data"]["model_objects"][0];
+        assert_eq!(item["source_collections"]["Butts"]["entry_count"], 1);
+        assert_eq!(item["source_collections"]["Butts"]["entries"][0]["direct_fields"][0]["field_name"], "Mat");
+        assert_eq!(item["source_collections"]["Plastics"]["entry_count"], 1);
+        assert_eq!(item["source_collections"]["Plastics"]["semantic_status"],
+                   "raw_collection_observation_no_manufacturing_mapping");
     }
 
     #[test]

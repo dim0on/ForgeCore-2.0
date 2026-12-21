@@ -212,17 +212,17 @@ fn collect_named<'a>(node: &'a Node, name: &str, locator: &str, out: &mut Vec<(&
 }
 
 fn flatten_records(node: &Node, locator: &str, parent: Option<&str>, source_branch: &str,
-                   furnlist: Option<&Node>, records: &mut Vec<Value>) {
+                   furnlist: Option<&Node>, furnlist_locator: Option<&str>, records: &mut Vec<Value>) {
     let type_code = child(node, "Type").and_then(|item| integer_value(&item.value));
     let relationships = if type_code == Some(3001) {
         child(node, "FastID").and_then(|item| integer_value(&item.value)).and_then(|fast_id| {
             let key = format!("F{fast_id}");
             furnlist.and_then(|list| list.children.iter().position(|item| item.name.as_deref() == Some(&key)))
-                .map(|index| vec![json!({
+                .and_then(|index| furnlist_locator.map(|base| vec![json!({
                     "relation_type": "viewer_fast_id_lookup",
-                    "target_locator": format!("document/root/FurnList/children/{index}"),
+                    "target_locator": format!("{base}/children/{index}"),
                     "raw_value": value_summary(&child(node, "FastID").expect("FastID exists").value)
-                })])
+                })]))
         }).unwrap_or_default()
     } else {
         Vec::new()
@@ -247,7 +247,7 @@ fn flatten_records(node: &Node, locator: &str, parent: Option<&str>, source_bran
         } else {
             source_branch
         };
-        flatten_records(item, &format!("{locator}/children/{index}"), Some(locator), child_branch, furnlist, records);
+        flatten_records(item, &format!("{locator}/children/{index}"), Some(locator), child_branch, furnlist, furnlist_locator, records);
     }
 }
 
@@ -314,8 +314,8 @@ pub fn observe(report: &Report) -> Value {
         collect_named(model_node, "Obj", locator, &mut object_nodes);
     }
     let mut records = Vec::new();
-    flatten_records(&report.header.root, "header/root", None, "Header", None, &mut records);
-    flatten_records(document, "document/root", None, "Document", furnlist, &mut records);
+    flatten_records(&report.header.root, "header/root", None, "Header", None, None, &mut records);
+    flatten_records(document, "document/root", None, "Document", furnlist, furnlist_locator.as_deref(), &mut records);
     let objects = object_nodes.iter().map(|(node, locator)| observe_object(node, locator, furnlist, furnlist_locator.as_deref())).collect::<Vec<_>>();
 
     let furnlist_entries = furnlist.map(|list| list.children.iter().enumerate().map(|(index, item)| {

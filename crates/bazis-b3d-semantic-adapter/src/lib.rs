@@ -484,7 +484,12 @@ mod tests {
         let model = node("Model", NodeValue::None, vec![fastener], 8);
         let definition = node("F42", NodeValue::None, vec![], 12);
         let furnlist = node("FurnList", NodeValue::None, vec![definition], 13);
-        let document = node("Document", NodeValue::None, vec![model, furnlist], 7);
+        let other_data = node("Data", NodeValue::None, vec![
+            node("Type", NodeValue::I32(3001), vec![], 14),
+            node("FastID", NodeValue::I32(42), vec![], 15),
+        ], 13);
+        let other = node("Other", NodeValue::None, vec![other_data], 12);
+        let document = node("Document", NodeValue::None, vec![model, furnlist, other], 7);
         let result = observe(&report(document));
         let records = result["data"]["records"].as_array().unwrap();
         let object_record = records.iter().find(|item| item["locator"] == "document/root/children/0/children/0").unwrap();
@@ -494,6 +499,8 @@ mod tests {
         assert_eq!(object_record["relationships"][0]["relation_type"], "viewer_fast_id_lookup");
         assert_eq!(object_record["relationships"][0]["target_locator"], "document/root/children/1/children/0");
         assert!(records.iter().any(|item| item["locator"] == "document/root/children/0/children/0/children/1"));
+        let other_record = records.iter().find(|item| item["locator"] == "document/root/children/2/children/0").unwrap();
+        assert_eq!(other_record["relationships"].as_array().unwrap().len(), 0);
     }
 
     #[test]

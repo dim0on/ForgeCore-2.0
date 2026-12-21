@@ -142,7 +142,7 @@ Not validated by this sample alone:
 
 ## 7.1 Semantic observation adapter
 
-A Rust semantic observation adapter is now implemented in `crates/bazis-b3d-semantic-adapter/`, with CLI `bazis-semantic-observe`. It navigates Model and FurnList, enumerates `Obj` nodes, records viewer-derived type labels, extracts source field summaries, resolves FastID references using the observed `F{FastID}` key convention, and decodes direct Contour blobs.
+A Rust semantic observation adapter is now implemented in `crates/bazis-b3d-semantic-adapter/`, with CLI `bazis-semantic-observe`. It navigates Model and FurnList, enumerates `Obj` nodes, records viewer-derived type labels, extracts source field summaries, resolves FastID references using the observed `F{FastID}` key convention, and decodes direct Contour blobs. It also exposes `Butts` and `Plastics` as raw locator-bearing collection observations with direct field summaries; these are not yet mapped to edge-treatment or face-finish entities.
 
 The adapter preserves the complete Model and FurnList source trees exactly once. Per-object records reference stable source locators and contain compact direct-field summaries, avoiding repeated serialization of nested subtrees. Raw contour bytes remain preserved in the Model source tree; contour observations expose analytic segment parameters and raw record hashes.
 

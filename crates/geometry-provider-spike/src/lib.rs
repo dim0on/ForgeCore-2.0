@@ -12,9 +12,9 @@ use i_overlay::mesh::float::style::{LineJoin, OutlineStyle};
 
 type GridPoint = (i64, i64);
 
-fn quantize_point(point: [f64; 2], scale: f64) -> Result<GridPoint, String> {
-    let x = point[0] * scale;
-    let y = point[1] * scale;
+fn quantize_point(point: [f64; 2], origin: [f64; 2], scale: f64) -> Result<GridPoint, String> {
+    let x = (point[0] - origin[0]) * scale;
+    let y = (point[1] - origin[1]) * scale;
     if !x.is_finite() || !y.is_finite()
         || x.abs() > i64::MAX as f64 || y.abs() > i64::MAX as f64 {
         return Err("coordinate is non-finite or exceeds the preflight integer range".into());
@@ -54,12 +54,32 @@ fn validate_polygon_input(contours: &[Vec<[f64; 2]>], scale: f64) -> Result<(), 
     if contours.is_empty() {
         return Err("region must contain at least one contour".into());
     }
+    let mut min_x = f64::INFINITY;
+    let mut min_y = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut max_y = f64::NEG_INFINITY;
+    for point in contours.iter().flatten() {
+        if !point[0].is_finite() || !point[1].is_finite() {
+            return Err("coordinates must be finite".into());
+        }
+        min_x = min_x.min(point[0]);
+        min_y = min_y.min(point[1]);
+        max_x = max_x.max(point[0]);
+        max_y = max_y.max(point[1]);
+    }
+    let origin = [min_x, min_y];
+    let scaled_width = (max_x - min_x) * scale;
+    let scaled_height = (max_y - min_y) * scale;
+    if !scaled_width.is_finite() || !scaled_height.is_finite()
+        || scaled_width > i32::MAX as f64 || scaled_height > i32::MAX as f64 {
+        return Err("normalized coordinate extent exceeds the conservative i32 precision budget".into());
+    }
     let mut quantized: Vec<Vec<GridPoint>> = Vec::with_capacity(contours.len());
     for contour in contours {
         if contour.len() < 3 {
             return Err("contour must contain at least three vertices".into());
         }
-        let points = contour.iter().map(|p| quantize_point(*p, scale)).collect::<Result<Vec<_>, _>>()?;
+        let points = contour.iter().map(|p| quantize_point(*p, origin, scale)).collect::<Result<Vec<_>, _>>()?;
         if points.first() == points.last() {
             return Err("contour repeats its first vertex; closure is implicit and zero-length edge is forbidden".into());
         }
@@ -205,7 +225,7 @@ mod tests {
 
     #[test]
     fn large_translated_coordinates_remain_within_fixed_grid_budget() {
-        let shift = 100_000.0;
+        let shift = 1_000_000_000_000.0;
         let subject = vec![vec![
             [shift, shift], [shift + 10.0, shift],
             [shift + 10.0, shift + 10.0], [shift, shift + 10.0],
@@ -215,6 +235,16 @@ mod tests {
             [shift + 15.0, shift + 15.0], [shift + 5.0, shift + 15.0],
         ]];
         assert!(polygon_intersection(&subject, &clip, 10_000.0).unwrap());
+    }
+
+
+    #[test]
+    fn normalized_extent_overflow_is_rejected_before_provider_call() {
+        let huge = vec![vec![
+            [0.0, 0.0], [1_000_000.0, 0.0],
+            [1_000_000.0, 1_000_000.0], [0.0, 1_000_000.0],
+        ]];
+        assert!(validate_polygon_input(&huge, 10_000.0).is_err());
     }
 
     #[test]

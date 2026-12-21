@@ -95,3 +95,22 @@ No production dependency is approved until exact version/source/license are reco
 ## 8. Next action
 
 Create an isolated, non-production Rust spike for iOverlay and iCurve. Keep dependencies confined to that spike until fixtures establish API coverage, precision behavior, build footprint and curve coverage. Do not add either crate to the BAZIS reader or shared production runtime merely because it compiles.
+
+
+## 9. Initial isolated spike result — 2026-12-21
+
+The first non-production Rust spike is committed under crates/geometry-provider-spike. It pins iOverlay 9.3.0 and iCurve 0.2.2, with a committed Cargo.lock and --locked CI execution. The crate's declared MSRV is Rust 1.88; the observed CI runner used Rust 1.100.1.
+
+The six smoke tests currently pass in GitHub Actions:
+- concave U-shaped void: a candidate rectangle inside the open void does not intersect the actual region;
+- concave L-shape: true region overlap is detected;
+- a polygon with a hole: a candidate wholly inside the hole is not treated as material;
+- touching boundaries: intersects/touches are distinguished from interior overlap;
+- invalid fixed scale is rejected before provider invocation;
+- cubic Bézier region boolean intersection works with an explicit scale and reports no conversion degeneracy for the tested geometry.
+
+This establishes that both crates compile together and that the documented APIs can perform a small set of useful operations. It does **not** establish exact curve intersection, robust offsets, minimum distance, general self-intersection repair, all fill-rule/hole nesting cases, cross-platform determinism, performance at production scale or manufacturing readiness.
+
+CI run: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50839905170
+
+The production provider decision remains open. Continue with the complete fixture matrix, including offset collapse, narrow necks, near-threshold clearance, circular/elliptic arcs, nested islands, coordinate-range limits, resource limits and repeated runs.

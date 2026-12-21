@@ -1,0 +1,353 @@
+//! BAZIS BZ85 semantic observation adapter.
+//!
+//! This layer projects selected viewer-observed object structure from the
+//! native reader. It is not a production FDM mapper: source fields remain
+//! observations, unknown values remain opaque, and no physical side,
+//! coordinate convention, or machining intent is inferred.
+
+use base64::{engine::general_purpose::STANDARD, Engine as _};
+use forgecore_bazis_contour_decoder::{decode_contour, ContourSegment};
+use forgecore_bazis_native_reader::{Node, NodeValue, Report};
+use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
+
+pub const ADAPTER_ID: &str = "forgecore.bazis.bz85-semantic-observer";
+pub const ADAPTER_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+fn digest(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+fn value_json(value: &NodeValue) -> Value {
+    match value {
+        NodeValue::None => json!({"kind": "none"}),
+        NodeValue::Bool(v) => json!({"kind": "bool", "value": v}),
+        NodeValue::I8(v) => json!({"kind": "i8", "value": v}),
+        NodeValue::I32(v) => json!({"kind": "i32", "value": v}),
+        NodeValue::F64(v) if v.is_finite() => json!({"kind": "f64", "value": v}),
+        NodeValue::F64(v) => json!({"kind": "f64_non_finite", "raw_bits_hex": format!("{:016x}", v.to_bits())}),
+        NodeValue::Text(v) => json!({"kind": "text", "value": v}),
+        NodeValue::RawText { lossy, raw_bytes } => json!({
+            "kind": "raw_text", "lossy": lossy,
+            "raw_bytes_base64": STANDARD.encode(raw_bytes),
+            "raw_bytes_sha256": digest(raw_bytes)
+        }),
+        NodeValue::Blob(bytes) => json!({
+            "kind": "blob", "length_bytes": bytes.len(),
+            "bytes_base64": STANDARD.encode(bytes), "sha256": digest(bytes)
+        }),
+        NodeValue::Unknown => json!({"kind": "unknown"}),
+    }
+}
+
+fn integer_value(value: &NodeValue) -> Option<i64> {
+    match value {
+        NodeValue::I8(v) => Some(*v as i64),
+        NodeValue::I32(v) => Some(*v as i64),
+        NodeValue::F64(v) if v.is_finite() && v.fract() == 0.0 && *v >= i64::MIN as f64 && *v <= i64::MAX as f64 => Some(*v as i64),
+        _ => None,
+    }
+}
+
+fn child<'a>(node: &'a Node, name: &str) -> Option<&'a Node> {
+    node.children.iter().find(|item| item.name.as_deref() == Some(name))
+}
+
+fn direct_field(node: &Node, name: &str) -> Value {
+    child(node, name).map(|item| value_json(&item.value)).unwrap_or(Value::Null)
+}
+
+fn node_tree(node: &Node, locator: &str) -> Value {
+    let children = node.children.iter().enumerate().map(|(index, item)| {
+        node_tree(item, &format!("{locator}/children/{index}"))
+    }).collect::<Vec<_>>();
+    json!({
+        "locator": locator,
+        "node_name": node.name,
+        "typed_value": value_json(&node.value),
+        "section_offset": node.section_offset,
+        "section_offset_basis": "decoded_section_bytes",
+        "child_count": node.children.len(),
+        "children": children
+    })
+}
+
+fn contour_observation(blob: &[u8]) -> Value {
+    match decode_contour(blob) {
+        Ok(contour) => {
+            let segments = contour.segments.iter().map(|segment| match segment {
+                ContourSegment::Line { start, end, source_tag, raw_record } => json!({
+                    "kind": "line", "source_tag": source_tag, "start": start, "end": end,
+                    "raw_record_base64": STANDARD.encode(raw_record), "raw_record_sha256": digest(raw_record)
+                }),
+                ContourSegment::CircularArc { center, start, end, direction_flag, source_tag, raw_record } => json!({
+                    "kind": "circular_arc", "source_tag": source_tag, "center": center,
+                    "start": start, "end": end, "direction_flag_raw": direction_flag,
+                    "raw_record_base64": STANDARD.encode(raw_record), "raw_record_sha256": digest(raw_record)
+                }),
+                ContourSegment::FullCircle { center, radius_parameter, source_tag, raw_record } => json!({
+                    "kind": "full_circle_record", "source_tag": source_tag,
+                    "center": center, "radius_parameter_raw": radius_parameter,
+                    "raw_record_base64": STANDARD.encode(raw_record), "raw_record_sha256": digest(raw_record)
+                }),
+            }).collect::<Vec<_>>();
+            json!({
+                "decode_status": "decoded_observed_record_layout",
+                "source_blob_length_bytes": blob.len(),
+                "source_blob_sha256": digest(blob),
+                "source_blob_base64": STANDARD.encode(blob),
+                "segment_count": segments.len(),
+                "segments": segments,
+                "limitations": [
+                    "No contour joining or loop closure inference is performed.",
+                    "No outer/inner loop role, units, plane, coordinate frame, or physical side is inferred.",
+                    "Arc direction byte and signed circle radius parameter remain raw source parameters."
+                ]
+            })
+        }
+        Err(error) => json!({
+            "decode_status": "rejected",
+            "source_blob_length_bytes": blob.len(),
+            "source_blob_sha256": digest(blob),
+            "diagnostic": {"code": error.code, "offset_bytes": error.offset, "message": error.message}
+        })
+    }
+}
+
+fn viewer_type_label(code: i64) -> Option<&'static str> {
+    match code {
+        1001 => Some("bounding_frame"),
+        1002 => Some("layer"),
+        1005 => Some("assembly"),
+        2001 => Some("body_by_trajectory"),
+        2002 => Some("revolved_body"),
+        2004 => Some("profile"),
+        3001 => Some("fastener_or_hole_instance"),
+        4001 | 4004 => Some("hardware"),
+        4002 => Some("panel"),
+        4006 => Some("cutout_label_observed"),
+        9000 => Some("dimension"),
+        10000 => Some("polygonal_model"),
+        _ => None
+    }
+}
+
+fn collect_named<'a>(node: &'a Node, name: &str, locator: &str, out: &mut Vec<(&'a Node, String)>) {
+    if node.name.as_deref() == Some(name) {
+        out.push((node, locator.to_string()));
+    }
+    for (index, item) in node.children.iter().enumerate() {
+        collect_named(item, name, &format!("{locator}/children/{index}"), out);
+    }
+}
+
+fn observe_object(node: &Node, locator: &str, furnlist: Option<&Node>) -> Value {
+    let type_code = child(node, "Type").and_then(|n| integer_value(&n.value));
+    let fast_id = child(node, "FastID").and_then(|n| integer_value(&n.value));
+    let fastener_locator = fast_id.and_then(|id| {
+        let key = format!("F{id}");
+        furnlist.and_then(|list| list.children.iter().position(|item| item.name.as_deref() == Some(&key)))
+            .map(|index| format!("document/root/FurnList/children/{index}"))
+    });
+
+    let contour = child(node, "Contour").and_then(|item| match &item.value {
+        NodeValue::Blob(bytes) => Some(contour_observation(bytes)),
+        _ => None
+    });
+
+    let mut raw_fields = Map::new();
+    for item in &node.children {
+        let name = item.name.clone().unwrap_or_else(|| "<unnamed>".into());
+        let value = json!({
+            "typed_value": value_json(&item.value),
+            "section_offset": item.section_offset,
+            "child_count": item.children.len()
+        });
+        // Preserve repeated names rather than silently overwriting one.
+        match raw_fields.remove(&name) {
+            None => { raw_fields.insert(name, value); }
+            Some(previous) => {
+                let mut values = match previous {
+                    Value::Array(values) => values,
+                    other => vec![other]
+                };
+                values.push(value);
+                raw_fields.insert(name, Value::Array(values));
+            }
+        }
+    }
+
+    json!({
+        "locator": locator,
+        "source_node_name": node.name,
+        "source_type_code": type_code,
+        "viewer_type_interpretation": type_code.and_then(viewer_type_label),
+        "viewer_type_interpretation_evidence": "inspected_b3d_viewer_source_not_official_registry",
+        "source_id": direct_field(node, "ID"),
+        "source_name": direct_field(node, "Name"),
+        "source_material": direct_field(node, "Mat"),
+        "source_transform": direct_field(node, "Trans"),
+        "raw_fields": raw_fields,
+        "source_tree": node_tree(node, locator),
+        "contour_observation": contour,
+        "fastener_definition_link": if type_code == Some(3001) {
+            json!({
+                "fast_id": fast_id,
+                "target_locator": fastener_locator,
+                "resolution_status": if fast_id.is_none() { "missing_fast_id" } else if fastener_locator.is_some() { "resolved_by_viewer_observed_f_key_convention" } else { "unresolved" }
+            })
+        } else { Value::Null },
+        "semantic_status": "source_observation_only"
+    })
+}
+
+pub fn observe(report: &Report) -> Value {
+    let document = &report.document.root;
+    let model = child(document, "Model");
+    let furnlist = child(document, "FurnList");
+
+    let mut object_nodes = Vec::new();
+    if let Some(model_node) = model {
+        collect_named(model_node, "Obj", "document/root/Model", &mut object_nodes);
+    }
+    let objects = object_nodes.iter().map(|(node, locator)| observe_object(node, locator, furnlist)).collect::<Vec<_>>();
+
+    let furnlist_entries = furnlist.map(|list| list.children.iter().enumerate().map(|(index, item)| {
+        json!({
+            "locator": format!("document/root/FurnList/children/{index}"),
+            "source_key": item.name,
+            "source_tree": node_tree(item, &format!("document/root/FurnList/children/{index}")),
+            "semantic_status": "reusable_definition_source_observation"
+        })
+    }).collect::<Vec<_>>()).unwrap_or_default();
+
+    let mut type_counts = Map::new();
+    for object in &objects {
+        if let Some(code) = object.get("source_type_code").and_then(Value::as_i64) {
+            let key = code.to_string();
+            let count = type_counts.get(&key).and_then(Value::as_u64).unwrap_or(0) + 1;
+            type_counts.insert(key, json!(count));
+        }
+    }
+    let resolved_fastener_links = objects.iter().filter(|item| {
+        item.get("fastener_definition_link").and_then(|v| v.get("resolution_status")).and_then(Value::as_str)
+            == Some("resolved_by_viewer_observed_f_key_convention")
+    }).count();
+
+    json!({
+        "observation_schema_version": "1.0",
+        "adapter_id": ADAPTER_ID,
+        "adapter_version": ADAPTER_VERSION,
+        "source_sha256": report.source_sha256,
+        "data": {
+            "format_candidate": report.format_candidate,
+            "header": node_tree(&report.header.root, "header/root"),
+            "document_root": {
+                "locator": "document/root",
+                "node_name": document.name,
+                "immediate_child_names": document.children.iter().map(|n| n.name.clone()).collect::<Vec<_>>()
+            },
+            "model_object_count": objects.len(),
+            "model_type_code_counts": type_counts,
+            "model_objects": objects,
+            "furnlist_entry_count": furnlist_entries.len(),
+            "furnlist_entries": furnlist_entries,
+            "resolved_fastener_definition_links": resolved_fastener_links,
+            "container_report": {
+                "file_bytes": report.file_bytes,
+                "marker_offset": report.marker_offset,
+                "compressed_document_bytes": report.compressed_document_bytes,
+                "decompressed_document_bytes": report.decompressed_document_bytes,
+                "header_node_count": report.header.node_count,
+                "document_node_count": report.document.node_count,
+                "limitations": report.limitations
+            },
+            "diagnostics": [],
+            "semantic_boundary": [
+                "Object type labels are viewer-observed interpretations, not a complete official BAZIS type registry.",
+                "Fields and relationships are source observations; no physical FaceA/FaceB mapping is inferred.",
+                "No transform order, units, axis convention, topology ownership, or machining intent is inferred.",
+                "FastID linkage uses the viewer-observed FurnList key convention F{FastID}; it is not asserted as a universal format rule.",
+                "Contour records preserve analytic source parameters; no tessellation, loop joining, or manufacturing classification is performed."
+            ]
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use forgecore_bazis_native_reader::{Node, NodeValue, Report, Section};
+    use std::collections::BTreeMap;
+
+    fn node(name: &str, value: NodeValue, children: Vec<Node>, offset: usize) -> Node {
+        Node { name: Some(name.into()), value, children, section_offset: offset }
+    }
+
+    fn section(root: Node) -> Section {
+        Section { strings: vec![], root, node_count: 1, max_depth: 1, tag_counts: BTreeMap::new() }
+    }
+
+    fn report(document: Node) -> Report {
+        Report {
+            format_candidate: "bazis_bz85_container".into(),
+            file_name: "synthetic.b3d".into(),
+            file_bytes: 10,
+            source_sha256: "a".repeat(64),
+            header: section(node("Header", NodeValue::None, vec![], 0)),
+            document: section(document),
+            compressed_document_bytes: 1,
+            decompressed_document_bytes: 1,
+            marker_offset: 9,
+            limitations: vec![],
+        }
+    }
+
+    #[test]
+    fn locates_model_objects_and_preserves_unmapped_fields() {
+        let object = node("Obj", NodeValue::None, vec![
+            node("Type", NodeValue::I32(4002), vec![], 10),
+            node("ID", NodeValue::I32(77), vec![], 20),
+            node("Mystery", NodeValue::Blob(vec![1, 2, 3]), vec![], 30),
+        ], 9);
+        let model = node("Model", NodeValue::None, vec![object], 8);
+        let document = node("Document", NodeValue::None, vec![model], 7);
+        let result = observe(&report(document));
+        assert_eq!(result["data"]["model_object_count"], 1);
+        assert_eq!(result["data"]["model_objects"][0]["source_type_code"], 4002);
+        assert_eq!(result["data"]["model_objects"][0]["viewer_type_interpretation"], "panel");
+        assert_eq!(result["data"]["model_objects"][0]["raw_fields"]["Mystery"]["typed_value"]["kind"], "blob");
+        assert_eq!(result["data"]["model_objects"][0]["semantic_status"], "source_observation_only");
+    }
+
+    #[test]
+    fn resolves_fastener_definition_only_by_observed_key_convention() {
+        let fastener = node("Obj", NodeValue::None, vec![
+            node("Type", NodeValue::I32(3001), vec![], 10),
+            node("FastID", NodeValue::I32(42), vec![], 11),
+        ], 9);
+        let model = node("Model", NodeValue::None, vec![fastener], 8);
+        let definition = node("F42", NodeValue::None, vec![], 12);
+        let furnlist = node("FurnList", NodeValue::None, vec![definition], 13);
+        let document = node("Document", NodeValue::None, vec![model, furnlist], 7);
+        let result = observe(&report(document));
+        assert_eq!(result["data"]["resolved_fastener_definition_links"], 1);
+        assert_eq!(result["data"]["model_objects"][0]["fastener_definition_link"]["resolution_status"],
+                   "resolved_by_viewer_observed_f_key_convention");
+    }
+
+    #[test]
+    fn does_not_invent_face_mapping_or_transform_semantics() {
+        let object = node("Obj", NodeValue::None, vec![
+            node("Type", NodeValue::I32(4002), vec![], 10),
+            node("FrontFace", NodeValue::I32(0), vec![], 11),
+            node("Trans", NodeValue::Blob(vec![9, 8, 7]), vec![], 12),
+        ], 9);
+        let result = observe(&report(node("Document", NodeValue::None,
+            vec![node("Model", NodeValue::None, vec![object], 8)], 7)));
+        let item = &result["data"]["model_objects"][0];
+        assert_eq!(item["raw_fields"]["FrontFace"]["typed_value"]["value"], 0);
+        assert!(item.get("physical_face_assignment").is_none());
+        assert!(item.get("transform_semantics").is_none());
+    }
+}

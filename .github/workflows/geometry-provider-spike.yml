@@ -18,6 +18,4 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Run isolated provider conformance smoke tests
         run: |
-          cargo test --manifest-path crates/geometry-provider-spike/Cargo.toml --all-targets
-          echo '--- GENERATED GEOMETRY SPIKE CARGO LOCK ---'
-          cat crates/geometry-provider-spike/Cargo.lock
+          cargo test --locked --manifest-path crates/geometry-provider-spike/Cargo.toml --all-targets

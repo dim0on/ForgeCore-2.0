@@ -26,6 +26,7 @@ def minimal_observation():
         "source_sha256": "a" * 64,
         "data": {
             "format_candidate": "bazis_bz85_container",
+            "records": [],
             "header": source_node,
             "model_source_tree": {
                 **source_node,

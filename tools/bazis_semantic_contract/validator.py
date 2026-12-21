@@ -73,6 +73,23 @@ def validate_consistency(payload: dict[str, Any]) -> None:
     if data["furnlist_entry_count"] != len(entries):
         raise ValidationError("furnlist_entry_count_mismatch", "furnlist_entry_count does not match furnlist_entries length")
 
+    records = data["records"]
+    record_locators = [record["locator"] for record in records]
+    if len(record_locators) != len(set(record_locators)):
+        raise ValidationError("duplicate_record_locator", "records contains duplicate source locators")
+    record_locator_set = set(record_locators)
+    for record in records:
+        parent = record["parent_locator"]
+        if parent is not None and parent not in record_locator_set:
+            raise ValidationError("dangling_parent_locator", f"{record['locator']} references missing parent {parent}")
+        for relation in record["relationships"]:
+            if relation["target_locator"] not in record_locator_set:
+                raise ValidationError("dangling_relationship_target", f"{record['locator']} references missing target {relation['target_locator']}")
+    if any(locator not in record_locator_set for locator in [item["locator"] for item in objects]):
+        raise ValidationError("model_object_record_missing", "A model object locator is absent from flat records")
+    if any(locator not in record_locator_set for locator in [item["locator"] for item in entries]):
+        raise ValidationError("furnlist_record_missing", "A FurnList entry locator is absent from flat records")
+
     type_counts: dict[str, int] = {}
     for item in objects:
         code = item.get("source_type_code")
@@ -105,6 +122,13 @@ def validate_consistency(payload: dict[str, Any]) -> None:
             raise ValidationError("invalid_unresolved_fastener_link", f"{item['locator']} has a target despite unresolved status")
     if resolved_links != data["resolved_fastener_definition_links"]:
         raise ValidationError("resolved_link_count_mismatch", "resolved_fastener_definition_links does not match resolved links")
+
+    observed_fastid_relations = sum(
+        1 for record in records for relation in record["relationships"]
+        if relation["relation_type"] == "viewer_fast_id_lookup"
+    )
+    if observed_fastid_relations != resolved_links:
+        raise ValidationError("fastid_relationship_count_mismatch", "flat FastID relationships do not match resolved object links")
 
     for entry in entries:
         holes = entry["source_collections"]["Holes"]

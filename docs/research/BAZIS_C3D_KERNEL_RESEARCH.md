@@ -126,3 +126,43 @@ This research does not establish:
 ## 6. Architecture disposition
 
 **No change to the current geometry-provider decision:** no production geometry kernel is selected. Continue the isolated planar N1 validation work. Add C3D as a separately evaluated future 3D/provider and BAZIS geometry-intake research track. The canonical FDM/CGM contracts remain kernel-independent.
+
+
+## 7. Additional technical and licensing evidence — 2026-12-21
+
+### 7.1 Published BAZIS integration architecture (2024 article)
+
+The 2024 integration article gives unusually useful implementation detail:
+- BAZIS was written in Delphi while C3D Modeler is a set of C++ classes and global algorithms describing B-rep models.
+- BAZIS-Center developed an intermediate C++ interface DLL. The article describes abstract classes used from Delphi through a VMT-compatible interface and exports a single function to obtain the main interface.
+- The described geometry workflow builds base solids in C3D from input data, triangulates them for visualization, and uses the C3D operations `ExtrusionSolid`, `EvolutionSolid`, and `BooleanResult` in the documented integration path.
+- The article also notes historical integration issues: API organization and dispersed 2D functions, among other engineering concerns.
+
+Source: https://www.sapr.ru/article/26701 and the reproduced 2024 article PDF: https://cdn.bazissoft.ru/web/static/images/Statji/sapr/2024/2024_06_sapr.pdf#page=8
+
+This confirms that a dedicated application bridge existed; it does **not** make that bridge a public ForgeCore API. Do not bind ForgeCore to undocumented DLL exports, compiler-specific VMT layout, or BAZIS-private interfaces.
+
+### 7.2 C3D licensing is a material product constraint
+
+C3D Labs' current developer licensing page describes annual commercial and corporate licenses. The commercial-product model includes a base annual fee and royalties; the published typical range is 2–7% of end-product sales, with 25–30% stated for products/modules whose functionality is effectively based almost entirely on C3D Toolkit. Corporate licensing is separately negotiated and can be structured without sales royalties. The agreement and activation key govern use.
+
+The 2025 C3D Labs FAQ says Toolkit is delivered as dynamic libraries plus C++ headers/link files; it also describes C++ as the native API and C# wrappers. It distinguishes the kernel from application-level business logic. Thus C3D is technically plausible but not a free drop-in dependency, and commercial viability must be reviewed before any provider selection.
+
+Sources:
+- https://c3dlabs.ru/company/licensing/
+- https://c3dlabs.ru/blog/products/otvety-na-samye-populyarnye-voprosy-potentsialnykh-polzovateley-c3d-toolkit/ (2025-10-02)
+
+### 7.3 C3D serialization formats are not proof of BAZIS file compatibility
+
+The C3D developer documentation describes its own serialized model format with compact and extended variants. Compact storage is read as a whole; extended storage includes a model tree/index and allows selective object access. The C3D Converter documentation describes importing external formats into C3D model objects.
+
+These are C3D Toolkit capabilities. There is no evidence in the reviewed public sources that BAZIS `.b3d`, `.f3d`, or other native project files are byte-for-byte C3D compact/extended files. The BAZIS native readers must continue to be treated as BAZIS-specific formats unless controlled binary evidence proves otherwise.
+
+Sources:
+- https://c3dlabs.ru/c3ddoc/MODELER/C3D_FORMAT/subsections/RU/Format_for_storing_geometric_model.html
+- https://c3dlabs.ru/c3ddoc/CONVERTER/subsections/RU/C3D_Converter_plugins.html
+- https://c3dlabs.ru/blog/tech-tips/kak-opределить-состав-importированnoy-modeli-instrumentami-c3d-converter/ (2020-07-03)
+
+### 7.4 Updated disposition
+
+C3D should be tracked as a credible optional 3D geometry provider and as a likely component of some BAZIS geometry workflows. It is not currently a selected dependency. The immediate ForgeCore priority remains independent canonical geometry contracts and the isolated N1 planar spike. A future C3D feasibility spike should start only with a valid evaluation license and a representative, legally shareable BAZIS geometry case.

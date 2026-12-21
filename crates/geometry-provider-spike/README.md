@@ -7,6 +7,8 @@ This isolated crate evaluates candidate Rust planar geometry libraries for Forge
 
 The crate is intentionally not a dependency of the BAZIS reader or any production runtime. Passing these smoke tests does not establish manufacturing correctness, full N1 coverage, independent validation, or production suitability.
 
+The initial six smoke tests pass in CI. This remains a provider experiment, not a production approval.
+
 Run:
 
     cargo test --manifest-path crates/geometry-provider-spike/Cargo.toml --all-targets

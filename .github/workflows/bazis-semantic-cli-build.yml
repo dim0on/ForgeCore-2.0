@@ -35,7 +35,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist/bazis-semantic-cli | Out-Null
-          Copy-Item target/release/bazis-semantic-observe.exe dist/bazis-semantic-cli/
+          Copy-Item crates/bazis-b3d-semantic-adapter/target/release/bazis-semantic-observe.exe dist/bazis-semantic-cli/
           Copy-Item tools/bazis_semantic_contract/validator.py dist/bazis-semantic-cli/
           Copy-Item schemas/bazis-b3d-semantic-observations.schema.json dist/bazis-semantic-cli/
           @'

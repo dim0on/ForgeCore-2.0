@@ -788,7 +788,7 @@ FDM is the authoritative, kernel-independent domain model of ForgeCore 2.0. Docu
 
 The exact storage technology and several domain/catalog choices remain open. This draft records the required invariants without prematurely selecting those technologies.
 
-## 18. Part faces, face-dependent finish and machining
+### 10.10 Part faces, face-dependent finish and machining
 
 A panel/part definition MUST distinguish its physical faces from its in-plane orientation. The initial vocabulary is neutral: `FaceA` and `FaceB` (or equivalent stable face IDs), not assumptions such as top/bottom, front/back or visible/hidden. Their physical meaning is supplied by source mapping, material definition or an explicit user decision.
 
@@ -807,20 +807,20 @@ Each physical face MUST be able to carry an ordered stack of face-covering layer
 Texture orientation values such as horizontal/vertical are not sufficient as a complete grain vector. Preserve the source enum and its reference frame, and normalize to a direction vector only when the source convention and transform are verified.
 
 
-### 18.1 Face-bound manufacturing semantics
+#### 10.10.1 Face-bound manufacturing semantics
 
 A drilling, pocket, engraving, counterbore, recess or other operation MUST declare its access/target face where applicable. Through-holes may declare entry face, exit face and whether the operation is genuinely through. A face-specific operation is not automatically transferred to the opposite face when the part is flipped.
 
 CAM setup planning MUST resolve the relationship between part faces, sheet top/bottom, machine setup and tool access. Unsupported opposite-face operations must be reported as requiring a second setup, manual handling or an unavailable capability; they must not be silently emitted as if accessible from the current setup.
 
-### 18.2 Orientation and flip are separate
+#### 10.10.2 Orientation and flip are separate
 
 In-plane rotation changes the part's orientation within the sheet plane. A face flip changes which physical face is presented toward the sheet top/machine side and transforms the face/feature mapping. Mirror is a separate geometric transformation and is not a synonym for physical flipping.
 
 The FDM model MUST preserve the physical face identity through all these transformations. A display label such as "front" may be derived for a particular setup, but must not replace stable face identity.
 
 
-## 19. Hardware library and installation semantics
+### 10.11 Hardware library and installation semantics
 
 The format-neutral [Hardware Library Contract](HARDWARE_LIBRARY_CONTRACT.md) defines the detailed domain boundary for reusable hardware and its installation in assemblies. FDM MUST preserve the distinction between:
 

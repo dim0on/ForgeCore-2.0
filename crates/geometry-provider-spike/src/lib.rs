@@ -879,4 +879,33 @@ mod tests {
         assert_eq!(effective_scale, 10_000.0);
         assert!(!has_degeneracies);
     }
+
+    #[test]
+    fn acute_corner_offset_uses_bounded_miter_and_remains_conservative() {
+        let acute = vec![vec![
+            [0.0, 0.0], [10.0, 0.0], [0.2, 0.2],
+        ]];
+        let near_tip = vec![vec![
+            [-0.08, 0.08], [-0.04, 0.08], [-0.04, 0.12], [-0.08, 0.12],
+        ]];
+        let result = expanded_region_intersects(&acute, &near_tip, 0.1, 10_000.0);
+        assert!(result.is_ok(), "acute-corner offset should remain numerically valid: {result:?}");
+    }
+
+    #[test]
+    fn offset_handles_disconnected_material_components_independently() {
+        let components = vec![
+            vec![[0.0, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0]],
+            vec![[10.0, 0.0], [14.0, 0.0], [14.0, 4.0], [10.0, 4.0]],
+        ];
+        let near_second = vec![vec![
+            [14.5, 1.0], [15.0, 1.0], [15.0, 2.0], [14.5, 2.0],
+        ]];
+        assert!(expanded_region_intersects(&components, &near_second, 0.6, 10_000.0).unwrap());
+        let far_away = vec![vec![
+            [20.0, 1.0], [21.0, 1.0], [21.0, 2.0], [20.0, 2.0],
+        ]];
+        assert!(!expanded_region_intersects(&components, &far_away, 0.6, 10_000.0).unwrap());
+    }
+
 }

@@ -1,6 +1,6 @@
 # ForgeCore 2.0 — Geometry Provider Decision Record
 
-**Status:** Open / evaluation in progress  
+**Status:** Open / evaluation in progress; initial smoke spike passed  
 **Decision scope:** Initial N1 planar geometry provider  
 **Last updated:** 2026-12-21
 
@@ -26,7 +26,7 @@ The experiment is isolated from production crates and must not alter CGM's provi
 - iOverlay documents polygon boolean operations, holes/multiple contours, predicates, offsets and explicit integer/floating precision APIs under MIT OR Apache-2.0.
 - iCurve documents closed paths made from lines, Bézier curves and rational elliptic arcs, with curve-preserving boolean results and configurable approximation for topology.
 - These libraries have complementary scopes: iCurve is not assumed to replace polygon offset/distance services; iOverlay is not assumed to preserve analytic curves.
-- Neither crate has yet been proven against ForgeCore's complete N1 acceptance corpus. Pin versions and run conformance tests before adoption.
+- The isolated smoke spike now compiles pinned iOverlay 9.3.0 and iCurve 0.2.2 and passes six basic tests. This is only an API/compile smoke result; neither crate has been proven against ForgeCore's complete N1 acceptance corpus. Keep the decision open.
 - A full 3D CAD kernel is not required to establish the first planar Nesting result.
 
 ## Consequences

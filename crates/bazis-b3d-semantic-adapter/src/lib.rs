@@ -214,7 +214,7 @@ fn collect_named<'a>(node: &'a Node, name: &str, locator: &str, out: &mut Vec<(&
 fn flatten_records(node: &Node, locator: &str, parent: Option<&str>, source_branch: &str,
                    furnlist: Option<&Node>, furnlist_locator: Option<&str>, records: &mut Vec<Value>) {
     let type_code = child(node, "Type").and_then(|item| integer_value(&item.value));
-    let relationships = if type_code == Some(3001) {
+    let relationships = if source_branch == "Model" && node.name.as_deref() == Some("Obj") && type_code == Some(3001) {
         child(node, "FastID").and_then(|item| integer_value(&item.value)).and_then(|fast_id| {
             let key = format!("F{fast_id}");
             furnlist.and_then(|list| list.children.iter().position(|item| item.name.as_deref() == Some(&key)))

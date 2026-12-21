@@ -27,6 +27,8 @@ cargo run --manifest-path crates/bazis-b3d-semantic-adapter/Cargo.toml --bin baz
 The command reads the source file without modifying it and emits a source-SHA-bound observation envelope.
 
 The adapter currently:
+- emits a flat `data.records` view with stable locators, structural parent links, typed-value summaries and explicit relationship observations. Its shape is compatible with the existing Mapping Profile Runtime input contract; the adapter identity/version remains distinct from the structural reader.
+
 - emits raw, locator-bearing collection observations for panel `Butts` and `Plastics` entries, including their direct source fields, without assigning edge-treatment or face-finish semantics;
 - exposes FurnList definition fields and nested `Holes` records as raw locator-bearing observations, while leaving drilling meaning and manufacturing-operation classification unresolved;
 - locates the immediate `Document.Model` and `Document.FurnList` branches;

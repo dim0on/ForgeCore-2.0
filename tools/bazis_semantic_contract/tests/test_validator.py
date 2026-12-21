@@ -84,7 +84,7 @@ def envelope(digest):
         "source_sha256": digest,
         "data": {
             "format_candidate": "bazis_bz85_container",
-            "records": flatten_source_tree(model_tree, branch="Model") + flatten_source_tree(furn_tree, branch="FurnList"),
+            "records": flatten_source_tree(model_tree, branch="Document") + flatten_source_tree(furn_tree, branch="Document"),
             "document_root": {"locator": "document/root", "node_name": "Document", "immediate_child_names": ["Model", "FurnList"]},
             "model_object_count": 1,
             "model_type_code_counts": {"4002": 1},

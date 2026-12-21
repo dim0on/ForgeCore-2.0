@@ -105,6 +105,130 @@ pub fn transform_quarter_turn(
 
 type GridPoint = (i64, i64);
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RegionRelation { InteriorOverlap, BoundaryTouch, Disjoint }
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SeparationInterval {
+    pub lower_bound: f64,
+    pub upper_bound: f64,
+    pub relation: RegionRelation,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClearanceDecision { Meets, Violates, Indeterminate }
+
+fn quantize_pair(
+    a: &[Vec<[f64; 2]>],
+    b: &[Vec<[f64; 2]>],
+    scale: f64,
+) -> Result<(Vec<Vec<GridPoint>>, Vec<Vec<GridPoint>>), String> {
+    let mut min_x = f64::INFINITY;
+    let mut min_y = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut max_y = f64::NEG_INFINITY;
+    for point in a.iter().chain(b).flatten() {
+        if !point[0].is_finite() || !point[1].is_finite() {
+            return Err("distance input contains non-finite coordinates".into());
+        }
+        min_x = min_x.min(point[0]); min_y = min_y.min(point[1]);
+        max_x = max_x.max(point[0]); max_y = max_y.max(point[1]);
+    }
+    let origin = [min_x, min_y];
+    let extent = ((max_x - min_x).max(max_y - min_y)) * scale;
+    if !extent.is_finite() || extent > i32::MAX as f64 {
+        return Err("combined distance coordinate extent exceeds conservative i32 precision budget".into());
+    }
+    let convert = |contours: &[Vec<[f64; 2]>]| -> Result<Vec<Vec<GridPoint>>, String> {
+        contours.iter().map(|contour| {
+            contour.iter().map(|point| quantize_point(*point, origin, scale)).collect()
+        }).collect()
+    };
+    Ok((convert(a)?, convert(b)?))
+}
+
+fn point_segment_distance_sq(p: GridPoint, a: GridPoint, b: GridPoint) -> f64 {
+    let px = p.0 as f64; let py = p.1 as f64;
+    let ax = a.0 as f64; let ay = a.1 as f64;
+    let dx = (b.0 - a.0) as f64; let dy = (b.1 - a.1) as f64;
+    let length_sq = dx * dx + dy * dy;
+    if length_sq == 0.0 {
+        return (px - ax) * (px - ax) + (py - ay) * (py - ay);
+    }
+    let t = (((px - ax) * dx + (py - ay) * dy) / length_sq).clamp(0.0, 1.0);
+    let qx = ax + t * dx; let qy = ay + t * dy;
+    (px - qx) * (px - qx) + (py - qy) * (py - qy)
+}
+
+/// Polygonal boundary separation with an explicit conservative error interval.
+/// It is not an analytic-curve distance solver.
+pub fn minimum_separation_interval(
+    a: &[Vec<[f64; 2]>],
+    b: &[Vec<[f64; 2]>],
+    scale: f64,
+    source_error_a: f64,
+    source_error_b: f64,
+) -> Result<SeparationInterval, String> {
+    validate_polygon_input(a, scale)?;
+    validate_polygon_input(b, scale)?;
+    if !source_error_a.is_finite() || source_error_a < 0.0
+        || !source_error_b.is_finite() || source_error_b < 0.0 {
+        return Err("source approximation errors must be finite and non-negative".into());
+    }
+    if polygon_intersection(&a.to_vec(), &b.to_vec(), scale)? {
+        return Ok(SeparationInterval { lower_bound: 0.0, upper_bound: 0.0, relation: RegionRelation::InteriorOverlap });
+    }
+    let (qa, qb) = quantize_pair(a, b, scale)?;
+    let mut minimum_sq = f64::INFINITY;
+    for ca in &qa {
+        for ia in 0..ca.len() {
+            let a0 = ca[ia]; let a1 = ca[(ia + 1) % ca.len()];
+            for cb in &qb {
+                for ib in 0..cb.len() {
+                    let b0 = cb[ib]; let b1 = cb[(ib + 1) % cb.len()];
+                    if segments_intersect(a0, a1, b0, b1) {
+                        return Ok(SeparationInterval { lower_bound: 0.0, upper_bound: 0.0, relation: RegionRelation::BoundaryTouch });
+                    }
+                    minimum_sq = minimum_sq.min(point_segment_distance_sq(a0, b0, b1));
+                    minimum_sq = minimum_sq.min(point_segment_distance_sq(a1, b0, b1));
+                    minimum_sq = minimum_sq.min(point_segment_distance_sq(b0, a0, a1));
+                    minimum_sq = minimum_sq.min(point_segment_distance_sq(b1, a0, a1));
+                }
+            }
+        }
+    }
+    if !minimum_sq.is_finite() {
+        return Err("minimum separation could not be determined".into());
+    }
+    let distance = minimum_sq.sqrt() / scale;
+    let max_extent = qa.iter().chain(qb.iter()).flatten()
+        .flat_map(|p| [p.0.abs() as f64, p.1.abs() as f64])
+        .fold(1.0_f64, f64::max);
+    let floating_error = 32.0 * f64::EPSILON * max_extent / scale;
+    let error = 2.0 / scale + source_error_a + source_error_b + floating_error;
+    Ok(SeparationInterval {
+        lower_bound: (distance - error).max(0.0),
+        upper_bound: distance + error,
+        relation: RegionRelation::Disjoint,
+    })
+}
+
+pub fn assess_clearance(interval: SeparationInterval, required: f64) -> Result<ClearanceDecision, String> {
+    if !required.is_finite() || required < 0.0 {
+        return Err("required clearance must be finite and non-negative".into());
+    }
+    match interval.relation {
+        RegionRelation::InteriorOverlap => Ok(ClearanceDecision::Violates),
+        RegionRelation::BoundaryTouch => {
+            if required == 0.0 { Ok(ClearanceDecision::Meets) } else { Ok(ClearanceDecision::Violates) }
+        }
+        RegionRelation::Disjoint if interval.lower_bound >= required => Ok(ClearanceDecision::Meets),
+        RegionRelation::Disjoint if interval.upper_bound < required => Ok(ClearanceDecision::Violates),
+        RegionRelation::Disjoint => Ok(ClearanceDecision::Indeterminate),
+    }
+}
+
+
 fn quantize_point(point: [f64; 2], origin: [f64; 2], scale: f64) -> Result<GridPoint, String> {
     let x = (point[0] - origin[0]) * scale;
     let y = (point[1] - origin[1]) * scale;
@@ -359,6 +483,56 @@ mod tests {
 
 
 
+
+
+    #[test]
+    fn separation_interval_drives_conservative_clearance_decisions() {
+        let a = vec![vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]]];
+        let b = vec![vec![[12.0, 0.0], [22.0, 0.0], [22.0, 10.0], [12.0, 10.0]]];
+        let interval = minimum_separation_interval(&a, &b, 1_000.0, 0.0, 0.0).unwrap();
+        assert_eq!(interval.relation, RegionRelation::Disjoint);
+        assert!(interval.lower_bound < 2.0 && interval.upper_bound > 2.0);
+        assert_eq!(assess_clearance(interval, 1.9).unwrap(), ClearanceDecision::Meets);
+        assert_eq!(assess_clearance(interval, 2.1).unwrap(), ClearanceDecision::Violates);
+        assert_eq!(assess_clearance(interval, 2.0).unwrap(), ClearanceDecision::Indeterminate);
+    }
+
+    #[test]
+    fn separation_inside_a_hole_measures_to_the_hole_wall() {
+        let ringed = vec![
+            vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+            vec![[3.0, 3.0], [3.0, 7.0], [7.0, 7.0], [7.0, 3.0]],
+        ];
+        let in_hole = vec![vec![[4.0, 4.0], [6.0, 4.0], [6.0, 6.0], [4.0, 6.0]]];
+        let interval = minimum_separation_interval(&ringed, &in_hole, 1_000.0, 0.0, 0.0).unwrap();
+        assert_eq!(interval.relation, RegionRelation::Disjoint);
+        assert!(interval.lower_bound < 1.0 && interval.upper_bound > 1.0);
+    }
+
+    #[test]
+    fn separation_reports_touch_and_interior_overlap_distinctly() {
+        let a = vec![vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]];
+        let touching = vec![vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0]]];
+        let overlapping = vec![vec![[0.5, 0.0], [1.5, 0.0], [1.5, 1.0], [0.5, 1.0]]];
+        let touch = minimum_separation_interval(&a, &touching, 1_000.0, 0.0, 0.0).unwrap();
+        let overlap = minimum_separation_interval(&a, &overlapping, 1_000.0, 0.0, 0.0).unwrap();
+        assert_eq!(touch.relation, RegionRelation::BoundaryTouch);
+        assert_eq!(overlap.relation, RegionRelation::InteriorOverlap);
+        assert_eq!(assess_clearance(touch, 0.0).unwrap(), ClearanceDecision::Meets);
+        assert_eq!(assess_clearance(touch, 0.1).unwrap(), ClearanceDecision::Violates);
+        assert_eq!(assess_clearance(overlap, 0.0).unwrap(), ClearanceDecision::Violates);
+    }
+
+    #[test]
+    fn source_approximation_error_widens_separation_interval() {
+        let a = vec![vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]]];
+        let b = vec![vec![[12.0, 0.0], [22.0, 0.0], [22.0, 10.0], [12.0, 10.0]]];
+        let exactish = minimum_separation_interval(&a, &b, 1_000.0, 0.0, 0.0).unwrap();
+        let approximate = minimum_separation_interval(&a, &b, 1_000.0, 0.1, 0.1).unwrap();
+        assert!(approximate.lower_bound < exactish.lower_bound);
+        assert!(approximate.upper_bound > exactish.upper_bound);
+        assert_eq!(assess_clearance(approximate, 1.9).unwrap(), ClearanceDecision::Indeterminate);
+    }
 
     #[test]
     fn offset_preflight_requires_explicit_loop_roles_and_winding() {

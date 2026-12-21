@@ -72,6 +72,10 @@ Observed panel field coverage:
 |---|---:|
 | `Butts` | 116 |
 | `TexAngle` | 94 |
+| `TexDir` | 142 |
+| `Mat` | 142 |
+| `Thick` | 142 |
+| `Trans` | 142 |
 | `FrontFace` | 11 |
 | `Plastics` | 4 |
 

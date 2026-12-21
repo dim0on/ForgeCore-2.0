@@ -37,7 +37,7 @@ The adapter currently:
 - resolves Type 3001 `FastID` values against FurnList child keys using the viewer-observed `F{FastID}` convention;
 - decodes direct `Contour` blob values while retaining original blob and record bytes.
 
-Schema: `schemas/bazis-b3d-semantic-observations.schema.json`.
+Schema: `schemas/bazis-b3d-semantic-observations.schema.json`. Source-bound cross-field validation is provided by `tools/bazis_semantic_contract/validator.py`; it verifies the source SHA-256, aggregate object/type counts, FastID target locators, raw collection counts and contour record counts.
 
 ## 3. Evidence and interpretation levels
 

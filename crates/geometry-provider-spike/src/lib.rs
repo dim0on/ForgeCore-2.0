@@ -10,6 +10,99 @@ use i_overlay::mesh::float::outline::offset::OutlineOffset;
 use i_overlay::mesh::float::style::{LineJoin, OutlineStyle};
 
 
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoopRole { Outer, Inner }
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Bounds2 {
+    pub min: [f64; 2],
+    pub max: [f64; 2],
+}
+
+/// Computes bounds from finite coordinates. The caller supplies already-resolved contours.
+pub fn region_bounds(contours: &[Vec<[f64; 2]>]) -> Result<Bounds2, String> {
+    let mut bounds = Bounds2 {
+        min: [f64::INFINITY, f64::INFINITY],
+        max: [f64::NEG_INFINITY, f64::NEG_INFINITY],
+    };
+    let mut count = 0usize;
+    for point in contours.iter().flatten() {
+        if !point[0].is_finite() || !point[1].is_finite() {
+            return Err("bounds input contains a non-finite coordinate".into());
+        }
+        bounds.min[0] = bounds.min[0].min(point[0]);
+        bounds.min[1] = bounds.min[1].min(point[1]);
+        bounds.max[0] = bounds.max[0].max(point[0]);
+        bounds.max[1] = bounds.max[1].max(point[1]);
+        count += 1;
+    }
+    if count == 0 { return Err("bounds input is empty".into()); }
+    Ok(bounds)
+}
+
+/// Computes area from explicit CGM loop roles; it does not infer containment or loop ownership.
+pub fn region_area_with_roles(
+    contours: &[Vec<[f64; 2]>],
+    roles: &[LoopRole],
+) -> Result<f64, String> {
+    if contours.is_empty() || contours.len() != roles.len() {
+        return Err("each non-empty contour must have exactly one explicit loop role".into());
+    }
+    let bounds = region_bounds(contours)?;
+    let origin = bounds.min;
+    let mut total = 0.0_f64;
+    for (contour, role) in contours.iter().zip(roles) {
+        if contour.len() < 3 { return Err("area contour must contain at least three vertices".into()); }
+        let mut twice_area = 0.0_f64;
+        for i in 0..contour.len() {
+            let a = [contour[i][0] - origin[0], contour[i][1] - origin[1]];
+            let next = contour[(i + 1) % contour.len()];
+            let b = [next[0] - origin[0], next[1] - origin[1]];
+            if !a[0].is_finite() || !a[1].is_finite() || !b[0].is_finite() || !b[1].is_finite() {
+                return Err("area calculation overflowed its local coordinate frame".into());
+            }
+            twice_area += a[0] * b[1] - b[0] * a[1];
+        }
+        let contribution = twice_area.abs() * 0.5;
+        total += match role { LoopRole::Outer => contribution, LoopRole::Inner => -contribution };
+    }
+    if !total.is_finite() || total < 0.0 {
+        return Err("explicit loop roles produce an invalid filled area".into());
+    }
+    Ok(total)
+}
+
+/// Applies only exact orthogonal quarter-turn rotations and translation; never mirrors or scales.
+pub fn transform_quarter_turn(
+    contours: &[Vec<[f64; 2]>],
+    quarter_turns: u8,
+    translation: [f64; 2],
+) -> Result<Vec<Vec<[f64; 2]>>, String> {
+    if quarter_turns > 3 || !translation[0].is_finite() || !translation[1].is_finite() {
+        return Err("quarter-turn count or translation is invalid".into());
+    }
+    let mut result = Vec::with_capacity(contours.len());
+    for contour in contours {
+        let mut transformed = Vec::with_capacity(contour.len());
+        for point in contour {
+            if !point[0].is_finite() || !point[1].is_finite() {
+                return Err("transform input contains a non-finite coordinate".into());
+            }
+            let rotated = match quarter_turns {
+                0 => [point[0], point[1]],
+                1 => [-point[1], point[0]],
+                2 => [-point[0], -point[1]],
+                3 => [point[1], -point[0]],
+                _ => unreachable!(),
+            };
+            transformed.push([rotated[0] + translation[0], rotated[1] + translation[1]]);
+        }
+        result.push(transformed);
+    }
+    Ok(result)
+}
+
 type GridPoint = (i64, i64);
 
 fn quantize_point(point: [f64; 2], origin: [f64; 2], scale: f64) -> Result<GridPoint, String> {
@@ -212,6 +305,40 @@ mod tests {
     use super::*;
 
 
+
+
+    #[test]
+    fn bounds_and_area_respect_explicit_outer_and_hole_roles() {
+        let contours = vec![
+            vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+            vec![[3.0, 3.0], [3.0, 7.0], [7.0, 7.0], [7.0, 3.0]],
+        ];
+        let bounds = region_bounds(&contours).unwrap();
+        assert_eq!(bounds.min, [0.0, 0.0]);
+        assert_eq!(bounds.max, [10.0, 10.0]);
+        assert_eq!(region_area_with_roles(&contours, &[LoopRole::Outer, LoopRole::Inner]).unwrap(), 84.0);
+    }
+
+    #[test]
+    fn quarter_turn_transform_round_trips_without_mirroring() {
+        let source = vec![vec![[1.0, 2.0], [4.0, 2.0], [4.0, 5.0], [1.0, 5.0]]];
+        let rotated = transform_quarter_turn(&source, 1, [0.0, 0.0]).unwrap();
+        assert_eq!(rotated[0][0], [-2.0, 1.0]);
+        let restored = transform_quarter_turn(&rotated, 3, [0.0, 0.0]).unwrap();
+        assert_eq!(restored, source);
+    }
+
+    #[test]
+    fn containment_distinguishes_material_from_hole() {
+        let ringed = vec![
+            vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+            vec![[3.0, 3.0], [3.0, 7.0], [7.0, 7.0], [7.0, 3.0]],
+        ];
+        let in_hole = vec![vec![[4.0, 4.0], [6.0, 4.0], [6.0, 6.0], [4.0, 6.0]]];
+        let in_material = vec![vec![[1.0, 1.0], [2.0, 1.0], [2.0, 2.0], [1.0, 2.0]]];
+        assert!(!in_hole.within(&ringed));
+        assert!(in_material.within(&ringed));
+    }
 
     #[test]
     fn clearance_offset_closes_narrow_concave_neck_conservatively() {

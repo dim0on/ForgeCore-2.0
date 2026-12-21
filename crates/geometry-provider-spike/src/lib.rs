@@ -416,6 +416,18 @@ pub fn expanded_region_intersects(
     Ok(false)
 }
 
+
+pub fn expanded_region_intersects_with_roles(
+    subject: &[Vec<[f64; 2]>],
+    roles: &[LoopRole],
+    candidate: &[Vec<[f64; 2]>],
+    required_clearance: f64,
+    scale: f64,
+) -> Result<bool, String> {
+    validate_polygon_input_with_roles(subject, roles, scale)?;
+    expanded_region_intersects(&subject.to_vec(), &candidate.to_vec(), required_clearance, scale)
+}
+
 /// Builds a small closed curve shape for the analytic-curve provider smoke tests.
 fn cubic_lobed_shape() -> Result<i_curve::FloatCurveShape<[f64; 2]>, String> {
     let mut builder = CurveBuilder::new();
@@ -647,7 +659,7 @@ mod tests {
         let candidate_in_neck = vec![vec![
             [4.5, 5.0], [5.5, 5.0], [5.5, 6.0], [4.5, 6.0],
         ]];
-        assert!(expanded_region_intersects(&u_shape, &candidate_in_neck, 1.1, 10_000.0).unwrap());
+        assert!(expanded_region_intersects_with_roles(&u_shape, &[LoopRole::Outer], &candidate_in_neck, 1.1, 10_000.0).unwrap());
     }
 
     #[test]
@@ -777,8 +789,8 @@ mod tests {
         let too_close_to_hole_wall = vec![vec![
             [3.5, 4.5], [4.5, 4.5], [4.5, 5.5], [3.5, 5.5],
         ]];
-        assert!(!expanded_region_intersects(&ringed_part, &safe_core, 1.0, 10_000.0).unwrap());
-        assert!(expanded_region_intersects(&ringed_part, &too_close_to_hole_wall, 1.0, 10_000.0).unwrap());
+        assert!(!expanded_region_intersects_with_roles(&ringed_part, &[LoopRole::Outer, LoopRole::Inner], &safe_core, 1.0, 10_000.0).unwrap());
+        assert!(expanded_region_intersects_with_roles(&ringed_part, &[LoopRole::Outer, LoopRole::Inner], &too_close_to_hole_wall, 1.0, 10_000.0).unwrap());
     }
 
     #[test]

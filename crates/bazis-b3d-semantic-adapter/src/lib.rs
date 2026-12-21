@@ -243,6 +243,9 @@ pub fn observe(report: &Report) -> Value {
     }
     let objects = object_nodes.iter().map(|(node, locator)| observe_object(node, locator, furnlist)).collect::<Vec<_>>();
 
+    let model_source_tree = model.map(|node| node_tree(node, "document/root/Model")).unwrap_or(Value::Null);
+    let furnlist_source_tree = furnlist.map(|node| node_tree(node, "document/root/FurnList")).unwrap_or(Value::Null);
+
     let furnlist_entries = furnlist.map(|list| list.children.iter().enumerate().map(|(index, item)| {
         json!({
             "locator": format!("document/root/FurnList/children/{index}"),
@@ -279,9 +282,11 @@ pub fn observe(report: &Report) -> Value {
                 "immediate_child_names": document.children.iter().map(|n| n.name.clone()).collect::<Vec<_>>()
             },
             "model_object_count": objects.len(),
+            "model_source_tree": model_source_tree,
             "model_type_code_counts": type_counts,
             "model_objects": objects,
             "furnlist_entry_count": furnlist_entries.len(),
+            "furnlist_source_tree": furnlist_source_tree,
             "furnlist_entries": furnlist_entries,
             "resolved_fastener_definition_links": resolved_fastener_links,
             "container_report": {

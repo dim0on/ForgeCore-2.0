@@ -15,4 +15,4 @@ Run:
 
 The dependency versions are exact-pinned so the experiment is reproducible. Before promotion, expand the suite to the full provider evaluation matrix and record platform, precision, performance, license and failure-mode evidence.
 
-The spike also exposes a polygonal separation interval with conservative grid/source-error bounds and a tri-state clearance decision. It does not claim analytic-curve distance or production-grade exactness. The 30-test revision passed on Ubuntu and Windows; the latest role-aware-offset change is undergoing repeat CI.
+The spike also exposes a polygonal separation interval with conservative grid/source-error bounds and a tri-state clearance decision. It does not claim analytic-curve distance or production-grade exactness. The current 30-test revision passes on Ubuntu and Windows. Hole-aware containment tests use fixed-scale predicates.

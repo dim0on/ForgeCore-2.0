@@ -242,7 +242,12 @@ fn flatten_records(node: &Node, locator: &str, parent: Option<&str>, source_bran
         "relationships": relationships
     }));
     for (index, item) in node.children.iter().enumerate() {
-        flatten_records(item, &format!("{locator}/children/{index}"), Some(locator), source_branch, furnlist, records);
+        let child_branch = if node.name.as_deref() == Some("Document") {
+            item.name.as_deref().unwrap_or(source_branch)
+        } else {
+            source_branch
+        };
+        flatten_records(item, &format!("{locator}/children/{index}"), Some(locator), child_branch, furnlist, records);
     }
 }
 
@@ -484,6 +489,8 @@ mod tests {
         let records = result["data"]["records"].as_array().unwrap();
         let object_record = records.iter().find(|item| item["locator"] == "document/root/children/0/children/0").unwrap();
         assert_eq!(object_record["raw_fields"]["typed_value"]["kind"], "none");
+        assert_eq!(records.iter().find(|item| item["locator"] == "document/root/children/0").unwrap()["raw_fields"]["source_branch"], "Model");
+        assert_eq!(records.iter().find(|item| item["locator"] == "document/root/children/1").unwrap()["raw_fields"]["source_branch"], "FurnList");
         assert_eq!(object_record["relationships"][0]["relation_type"], "viewer_fast_id_lookup");
         assert_eq!(object_record["relationships"][0]["target_locator"], "document/root/children/1/children/0");
         assert!(records.iter().any(|item| item["locator"] == "document/root/children/0/children/0/children/1"));

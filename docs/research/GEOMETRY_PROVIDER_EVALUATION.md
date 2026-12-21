@@ -137,6 +137,8 @@ The spike now includes a polygonal minimum-separation interval and a three-way c
 
 The interval combines a conservative two-grid-step quantization allowance, floating arithmetic allowance and caller-supplied source approximation bounds. A region wholly inside another region's hole is treated as disjoint material and its separation is measured to the hole boundary. Grid-ambiguous near-touching geometry is not silently accepted at zero clearance. Offsetting now has a role-aware entry point requiring explicit outer/inner loop roles and winding (outer CCW, inner CW).
 
-The 30-test revision passed on both Ubuntu and Windows; the latest role-aware-offset revision is undergoing its own cross-platform CI run.
+The current 30-test revision passes on both Ubuntu and Windows. Hole-aware containment now uses iOverlay's fixed-scale predicate API, keeping its precision model aligned with the boolean and distance checks.
 
 **Limits remain significant:** this distance experiment operates on polygonal line segments only. It is not an analytic-curve distance solver or a formal exact-distance certificate. Curved source geometry must retain its CGM authority and provide a bounded polygonal approximation whose deviation is added to the interval. Round-offset accuracy, acute-corner behavior, inward-offset collapse, large-scale performance and a broad adversarial corpus remain open. No production provider is selected.
+
+The current verified provider-spike commit is `1e3885ca1c3600692683ea2fa1ccd597e1f00c9a`; the Geometry provider spike workflow and the full BAZIS intake validation workflow both completed successfully on this commit.

@@ -23,6 +23,7 @@ on:
       - "crates/bazis-native-reader/**"
       - "crates/bazis-contour-decoder/**"
       - "crates/bazis-b3d-semantic-adapter/**"
+      - "crates/bazis-inspector-model/**"
       - "crates/geometry-provider-spike/**"
       - ".github/workflows/geometry-provider-spike.yml"
       - "schemas/fdm-production-part.schema.json"
@@ -106,6 +107,8 @@ jobs:
         run: cargo test --manifest-path crates/bazis-contour-decoder/Cargo.toml --all-targets
       - name: Test BAZIS B3D semantic adapter
         run: cargo test --manifest-path crates/bazis-b3d-semantic-adapter/Cargo.toml --all-targets
+      - name: Test BAZIS inspector presentation model
+        run: cargo test --manifest-path crates/bazis-inspector-model/Cargo.toml --all-targets
       - name: Test isolated geometry provider spike
         run: cargo test --locked --manifest-path crates/geometry-provider-spike/Cargo.toml --all-targets
 

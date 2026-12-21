@@ -55,6 +55,7 @@ def minimal_observation():
                 "source_material": None,
                 "source_transform": None,
                 "raw_fields": {},
+                "source_collections": {"Butts": None, "Plastics": None},
                 "contour_observation": None,
                 "fastener_definition_link": None,
                 "semantic_status": "source_observation_only",

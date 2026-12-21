@@ -1,0 +1,9 @@
+[package]
+name = "forgecore-bazis-contour-decoder"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Loss-preserving decoder for observed BAZIS B3D contour records"
+
+[lib]
+path = "src/lib.rs"

@@ -144,13 +144,13 @@ Not validated by this sample alone:
 
 A Rust semantic observation adapter is now implemented in `crates/bazis-b3d-semantic-adapter/`, with CLI `bazis-semantic-observe`. It navigates Model and FurnList, enumerates `Obj` nodes, records viewer-derived type labels, extracts source field summaries, resolves FastID references using the observed `F{FastID}` key convention, and decodes direct Contour blobs. It also exposes `Butts` and `Plastics` as raw locator-bearing collection observations with direct field summaries; these are not yet mapped to edge-treatment or face-finish entities.
 
-The adapter preserves the complete Model and FurnList source trees exactly once. Per-object records reference stable source locators and contain compact direct-field summaries, avoiding repeated serialization of nested subtrees. Raw contour bytes remain preserved in the Model source tree; contour observations expose analytic segment parameters and raw record hashes.
+The adapter emits one flat, parent-linked record for every Header/Document node. Exact blob and raw-text bytes are preserved once in those records; focused Model object and FurnList views use stable locators and compact field summaries. The flat `data.records` shape is compatible with the existing Mapping Profile Runtime contract, while no mapping rule is implicitly activated.
 
-The adapter, contour decoder, native reader and semantic observation schema passed BAZIS intake CI run `50889513823`. The real sample has not yet been run through the Rust CLI as a local integration test; the CI run uses synthetic unit tests and does not ingest the private source file.
+The adapter, contour decoder, native reader, semantic observation schema and source-bound consistency validator have passed BAZIS intake CI in the latest completed validation run. The real sample has not yet been run through the Rust CLI as a local integration test; CI uses synthetic unit tests and does not ingest the private source file.
 
 ## 8. Next implementation steps
 
-1. Run `bazis-semantic-observe` against the real user file in a local controlled environment; compare Model/FurnList counts, FastID links and every contour record count with the inspected sample manifest.
+1. Run `bazis-semantic-observe` against the real user file in a local controlled environment, then validate the output with `tools/bazis_semantic_contract/validator.py`; compare Model/FurnList counts, FastID links, edge/hole collection counts and every contour record count with the inspected sample manifest.
 2. Add explicit source-observation projections for `Butts`, `Plastics`, thickness and material tokens while preserving the original tree and exact locators.
 3. Differentially compare hierarchy transforms and rendered output with the viewer before promoting any coordinate or side mapping into FDM semantics.
 4. Establish controlled BAZIS-side fixtures before mapping FaceA/FaceB, texture direction, drilling semantics or operation intent.

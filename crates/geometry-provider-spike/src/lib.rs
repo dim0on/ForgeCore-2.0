@@ -7,8 +7,8 @@ use i_overlay::float::scale::FixedScaleFloatOverlay;
 
 /// Intersects two polygonal shapes using a pinned iOverlay precision scale.
 pub fn polygon_intersection(
-    subject: &[Vec<[f64; 2]>],
-    clip: &[Vec<[f64; 2]>],
+    subject: &Vec<Vec<[f64; 2]>>,
+    clip: &Vec<Vec<[f64; 2]>>,
     scale: f64,
 ) -> Result<bool, String> {
     if !scale.is_finite() || scale <= 0.0 {

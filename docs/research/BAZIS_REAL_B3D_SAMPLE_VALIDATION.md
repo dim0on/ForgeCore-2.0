@@ -150,8 +150,8 @@ The adapter, contour decoder, native reader and semantic observation schema pass
 
 ## 8. Next implementation steps
 
-1. Keep the native BZ85 reader lossless at the typed-node/blob level and retain exact source locators.
-2. Add a separate semantic observation adapter for `Document.Model.Obj` and `Document.FurnList`; do not bake viewer-specific labels into the low-level reader.
-3. Integrate the tested contour decoder into the BAZIS semantic observation adapter and add a real-sample integration check while preserving analytic source records.
-4. Add this sample's aggregate counts as a private-data-free regression manifest; do not commit the source B3D or extracted geometry.
-5. Differentially compare hierarchy transforms and rendered output with the viewer before promoting any coordinate or side mapping into FDM semantics.
+1. Run `bazis-semantic-observe` against the real user file in a local controlled environment; compare Model/FurnList counts, FastID links and every contour record count with the inspected sample manifest.
+2. Add explicit source-observation projections for `Butts`, `Plastics`, thickness and material tokens while preserving the original tree and exact locators.
+3. Differentially compare hierarchy transforms and rendered output with the viewer before promoting any coordinate or side mapping into FDM semantics.
+4. Establish controlled BAZIS-side fixtures before mapping FaceA/FaceB, texture direction, drilling semantics or operation intent.
+5. Keep aggregate counts as a private-data-free regression manifest; do not commit the source B3D or extracted geometry.

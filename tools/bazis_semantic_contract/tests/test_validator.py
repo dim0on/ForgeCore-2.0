@@ -165,6 +165,13 @@ class SemanticObservationValidatorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "collection Butts"):
             validate_observations(self.source, self.payload, SCHEMA)
 
+    def test_structural_parent_cycle_is_rejected(self):
+        records = self.payload["data"]["records"]
+        records[0]["parent_locator"] = records[1]["locator"]
+        records[1]["parent_locator"] = records[0]["locator"]
+        with self.assertRaisesRegex(ValidationError, "parent cycle"):
+            validate_observations(self.source, self.payload, SCHEMA)
+
     def test_type_code_count_mismatch_is_rejected(self):
         self.payload["data"]["model_type_code_counts"] = {"4001": 1}
         with self.assertRaisesRegex(ValidationError, "model_type_code_counts"):

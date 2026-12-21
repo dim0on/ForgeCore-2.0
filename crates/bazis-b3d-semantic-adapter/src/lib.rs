@@ -119,6 +119,30 @@ fn direct_field(node: &Node, name: &str) -> Value {
     child(node, name).map(|item| value_json(&item.value)).unwrap_or(Value::Null)
 }
 
+fn direct_field_summaries(node: &Node) -> Map<String, Value> {
+    let mut fields = Map::new();
+    for item in &node.children {
+        let name = item.name.clone().unwrap_or_else(|| "<unnamed>".into());
+        let value = json!({
+            "typed_value": value_summary(&item.value),
+            "section_offset": item.section_offset,
+            "child_count": item.children.len()
+        });
+        match fields.remove(&name) {
+            None => { fields.insert(name, value); }
+            Some(previous) => {
+                let mut values = match previous {
+                    Value::Array(values) => values,
+                    other => vec![other]
+                };
+                values.push(value);
+                fields.insert(name, Value::Array(values));
+            }
+        }
+    }
+    fields
+}
+
 fn node_tree(node: &Node, locator: &str) -> Value {
     let children = node.children.iter().enumerate().map(|(index, item)| {
         node_tree(item, &format!("{locator}/children/{index}"))
@@ -220,27 +244,7 @@ fn observe_object(node: &Node, locator: &str, furnlist: Option<&Node>) -> Value 
         "Plastics": collection_observation(node, "Plastics", locator)
     });
 
-    let mut raw_fields = Map::new();
-    for item in &node.children {
-        let name = item.name.clone().unwrap_or_else(|| "<unnamed>".into());
-        let value = json!({
-            "typed_value": value_summary(&item.value),
-            "section_offset": item.section_offset,
-            "child_count": item.children.len()
-        });
-        // Preserve repeated names rather than silently overwriting one.
-        match raw_fields.remove(&name) {
-            None => { raw_fields.insert(name, value); }
-            Some(previous) => {
-                let mut values = match previous {
-                    Value::Array(values) => values,
-                    other => vec![other]
-                };
-                values.push(value);
-                raw_fields.insert(name, Value::Array(values));
-            }
-        }
-    }
+    let raw_fields = direct_field_summaries(node);
 
     json!({
         "locator": locator,
@@ -284,10 +288,15 @@ pub fn observe(report: &Report) -> Value {
     let furnlist_source_tree = furnlist.map(|node| node_tree(node, "document/root/FurnList")).unwrap_or(Value::Null);
 
     let furnlist_entries = furnlist.map(|list| list.children.iter().enumerate().map(|(index, item)| {
+        let locator = format!("document/root/FurnList/children/{index}");
         json!({
-            "locator": format!("document/root/FurnList/children/{index}"),
+            "locator": locator,
             "source_key": item.name,
             "child_count": item.children.len(),
+            "raw_fields": direct_field_summaries(item),
+            "source_collections": {
+                "Holes": collection_observation(item, "Holes", &locator)
+            },
             "semantic_status": "reusable_definition_source_observation"
         })
     }).collect::<Vec<_>>()).unwrap_or_default();
@@ -393,6 +402,29 @@ mod tests {
         assert_eq!(result["data"]["model_source_tree"]["node_name"], "Model");
         assert!(result["data"]["model_objects"][0].get("source_tree").is_none());
         assert_eq!(result["data"]["model_objects"][0]["semantic_status"], "source_observation_only");
+    }
+
+    #[test]
+    fn exposes_furnlist_holes_as_raw_collection_observations() {
+        let hole = node("Hole", NodeValue::None, vec![
+            node("X", NodeValue::F64(10.0), vec![], 30),
+            node("Y", NodeValue::F64(20.0), vec![], 31),
+            node("Radius", NodeValue::F64(3.0), vec![], 32),
+            node("Depth", NodeValue::F64(12.0), vec![], 33),
+        ], 29);
+        let definition = node("F42", NodeValue::None, vec![
+            node("FastID", NodeValue::I32(42), vec![], 20),
+            node("Holes", NodeValue::None, vec![hole], 28),
+        ], 19);
+        let document = node("Document", NodeValue::None, vec![
+            node("Model", NodeValue::None, vec![], 8),
+            node("FurnList", NodeValue::None, vec![definition], 18),
+        ], 7);
+        let result = observe(&report(document));
+        let entry = &result["data"]["furnlist_entries"][0];
+        assert_eq!(entry["raw_fields"]["FastID"]["typed_value"]["value"], 42);
+        assert_eq!(entry["source_collections"]["Holes"]["entry_count"], 1);
+        assert_eq!(entry["source_collections"]["Holes"]["entries"][0]["direct_fields"][2]["field_name"], "Radius");
     }
 
     #[test]

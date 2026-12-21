@@ -219,8 +219,6 @@ pub fn assess_clearance(interval: SeparationInterval, required: f64) -> Result<C
     }
     match interval.relation {
         RegionRelation::InteriorOverlap => Ok(ClearanceDecision::Violates),
-        RegionRelation::BoundaryTouch if required == 0.0 && interval.upper_bound == 0.0 =>
-            Ok(ClearanceDecision::Meets),
         RegionRelation::BoundaryTouch if interval.upper_bound < required =>
             Ok(ClearanceDecision::Violates),
         RegionRelation::BoundaryTouch => Ok(ClearanceDecision::Indeterminate),
@@ -493,7 +491,7 @@ mod tests {
 
 
     #[test]
-    fn zero_clearance_requires_proven_positive_separation_or_exact_contact() {
+    fn zero_clearance_does_not_accept_grid_ambiguous_gap() {
         let a = vec![vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]];
         let b = vec![vec![[1.0001, 0.0], [2.0001, 0.0], [2.0001, 1.0], [1.0001, 1.0]]];
         let interval = minimum_separation_interval(&a, &b, 1_000.0, 0.0, 0.0).unwrap();
@@ -545,7 +543,7 @@ mod tests {
         let overlap = minimum_separation_interval(&a, &overlapping, 1_000.0, 0.0, 0.0).unwrap();
         assert_eq!(touch.relation, RegionRelation::BoundaryTouch);
         assert_eq!(overlap.relation, RegionRelation::InteriorOverlap);
-        assert_eq!(assess_clearance(touch, 0.0).unwrap(), ClearanceDecision::Meets);
+        assert_eq!(assess_clearance(touch, 0.0).unwrap(), ClearanceDecision::Indeterminate);
         assert_eq!(assess_clearance(touch, 0.1).unwrap(), ClearanceDecision::Violates);
         assert_eq!(assess_clearance(overlap, 0.0).unwrap(), ClearanceDecision::Violates);
     }

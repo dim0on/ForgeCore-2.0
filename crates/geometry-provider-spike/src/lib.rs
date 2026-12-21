@@ -4,7 +4,7 @@ use i_curve::{CurveBuilder, FillRule as CurveFillRule, FloatCurveOverlay, Overla
 use i_curve::float::arc::{Ellipse, EllipticArc};
 use i_overlay::core::fill_rule::FillRule;
 use i_overlay::core::overlay_rule::OverlayRule;
-use i_overlay::float::scale::FixedScaleFloatOverlay;
+use i_overlay::float::scale::{FixedScaleFloatOverlay, FixedScaleFloatRelate};
 use i_overlay::float::relate::FloatRelate;
 use i_overlay::mesh::float::outline::offset::OutlineOffset;
 use i_overlay::mesh::float::style::{LineJoin, OutlineStyle};
@@ -646,8 +646,8 @@ mod tests {
         ];
         let in_hole = vec![vec![[4.0, 4.0], [6.0, 4.0], [6.0, 6.0], [4.0, 6.0]]];
         let in_material = vec![vec![[1.0, 1.0], [2.0, 1.0], [2.0, 2.0], [1.0, 2.0]]];
-        assert!(!in_hole.within(&ringed));
-        assert!(in_material.within(&ringed));
+        assert!(!in_hole.within_with_fixed_scale(&ringed, 1_000.0).unwrap());
+        assert!(in_material.within_with_fixed_scale(&ringed, 1_000.0).unwrap());
     }
 
     #[test]

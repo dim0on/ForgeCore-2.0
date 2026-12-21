@@ -1,0 +1,14 @@
+# Geometry provider spike (non-production)
+
+This isolated crate evaluates candidate Rust planar geometry libraries for ForgeCore N1.
+
+- iOverlay: polygon boolean operation smoke tests at an explicit fixed scale.
+- iCurve: curve-preserving boolean smoke test with a cubic Bézier boundary and explicit scale.
+
+The crate is intentionally not a dependency of the BAZIS reader or any production runtime. Passing these smoke tests does not establish manufacturing correctness, full N1 coverage, independent validation, or production suitability.
+
+Run:
+
+    cargo test --manifest-path crates/geometry-provider-spike/Cargo.toml --all-targets
+
+The dependency versions are exact-pinned so the experiment is reproducible. Before promotion, expand the suite to the full provider evaluation matrix and record platform, precision, performance, license and failure-mode evidence.

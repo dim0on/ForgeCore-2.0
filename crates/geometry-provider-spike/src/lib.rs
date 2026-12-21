@@ -10,13 +10,14 @@ pub fn polygon_intersection(
     subject: &[Vec<[f64; 2]>],
     clip: &[Vec<[f64; 2]>],
     scale: f64,
-) -> Result<Vec<Vec<Vec<[f64; 2]>>>, String> {
+) -> Result<bool, String> {
     if !scale.is_finite() || scale <= 0.0 {
         return Err("scale must be finite and positive".into());
     }
-    Ok(subject
+    let result = subject
         .overlay_with_fixed_scale(clip, OverlayRule::Intersect, FillRule::EvenOdd, scale)
-        .map_err(|error| format!("fixed-scale overlay rejected: {error:?}"))?)
+        .map_err(|error| format!("fixed-scale overlay rejected: {error:?}"))?;
+    Ok(!result.is_empty())
 }
 
 /// Builds a small closed curve shape for the analytic-curve provider smoke tests.
@@ -35,13 +36,14 @@ pub fn curve_intersection(
     subject: &i_curve::FloatCurveShape<[f64; 2]>,
     clip: &i_curve::FloatCurveShape<[f64; 2]>,
     scale: f64,
-) -> Result<(usize, f64), String> {
+) -> Result<(usize, f64, bool), String> {
     let overlay = FloatCurveOverlay::<[f64; 2], i32>::try_with_scale(subject, clip, scale)
         .map_err(|e| format!("curve conversion rejected: {e:?}"))?;
     let effective_scale = overlay.scale();
     let conversion = overlay.conversion_report();
+    let has_degeneracies = conversion.has_degeneracies();
     let result = overlay.overlay(CurveOverlayRule::Intersect, CurveFillRule::NonZero);
-    Ok((result.len(), effective_scale + conversion.subject_topology_changes as f64 * 0.0))
+    Ok((result.len(), effective_scale, has_degeneracies))
 }
 
 #[cfg(test)]
@@ -59,7 +61,7 @@ mod tests {
             [4.0, 5.0], [6.0, 5.0], [6.0, 6.0], [4.0, 6.0],
         ]];
         let result = polygon_intersection(&u_shape, &bridge, 1_000.0).unwrap();
-        assert!(result.is_empty(), "bridge lies entirely in the U-shaped void");
+        assert!(!result, "bridge lies entirely in the U-shaped void");
     }
 
     #[test]
@@ -72,7 +74,7 @@ mod tests {
             [1.0, 1.0], [4.0, 1.0], [4.0, 4.0], [1.0, 4.0],
         ]];
         let result = polygon_intersection(&l_shape, &square, 10_000.0).unwrap();
-        assert!(!result.is_empty());
+        assert!(result);
     }
 
     #[test]
@@ -92,8 +94,9 @@ mod tests {
             .line_to([3.0, 5.0]).unwrap()
             .close_contour().unwrap();
         let clip = clip_builder.build().unwrap();
-        let (shape_count, effective_scale) = curve_intersection(&subject, &clip, 10_000.0).unwrap();
+        let (shape_count, effective_scale, has_degeneracies) = curve_intersection(&subject, &clip, 10_000.0).unwrap();
         assert!(shape_count > 0);
         assert_eq!(effective_scale, 10_000.0);
+        assert!(!has_degeneracies);
     }
 }

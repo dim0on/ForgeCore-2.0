@@ -198,7 +198,7 @@ The application track must not wait for all future 3D CAD, hardware, CAM and pos
 
 ## 7. P0 local execution support
 
-A Windows x64 GitHub Actions workflow is added at `.github/workflows/bazis-semantic-cli-build.yml`. It builds the standalone `bazis-semantic-observe` CLI, runs the adapter tests, and packages the executable together with the source-bound Python validator and JSON Schema as a short-lived workflow artifact.
+The existing `.github/workflows/bazis-profile-registry.yml` validation workflow now includes a Windows x64 job. It builds the standalone `bazis-semantic-observe` CLI, runs the adapter tests, and packages the executable together with the source-bound Python validator and JSON Schema as a short-lived workflow artifact. Keeping this job in the established PR workflow ensures it runs before the new workflow file is merged into the default branch and avoids duplicate builds.
 
 This artifact is intended to let the owner run the real B3D sample locally without installing Rust. The source B3D file is not uploaded to GitHub by the workflow. The artifact is not considered available until a successful workflow run publishes it. The generated observations may contain proprietary model properties and geometry blobs; they must be reviewed before sharing.
 

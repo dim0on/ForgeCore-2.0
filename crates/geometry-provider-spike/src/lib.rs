@@ -212,6 +212,19 @@ mod tests {
     use super::*;
 
 
+
+    #[test]
+    fn clearance_offset_closes_narrow_concave_neck_conservatively() {
+        let u_shape = vec![vec![
+            [0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [6.0, 10.0],
+            [6.0, 2.0], [4.0, 2.0], [4.0, 10.0], [0.0, 10.0],
+        ]];
+        let candidate_in_neck = vec![vec![
+            [4.5, 5.0], [5.5, 5.0], [5.5, 6.0], [4.5, 6.0],
+        ]];
+        assert!(expanded_region_intersects(&u_shape, &candidate_in_neck, 1.1, 10_000.0).unwrap());
+    }
+
     #[test]
     fn nested_island_is_filled_under_even_odd_topology() {
         let nested = vec![

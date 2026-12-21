@@ -181,6 +181,21 @@ mod tests {
     }
 
     #[test]
+    fn fixed_scale_decisions_are_repeatable() {
+        let first = vec![vec![
+            [0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [7.0, 10.0],
+            [7.0, 3.0], [3.0, 3.0], [3.0, 10.0], [0.0, 10.0],
+        ]];
+        let candidate = vec![vec![
+            [2.0, 5.0], [8.0, 5.0], [8.0, 6.0], [2.0, 6.0],
+        ]];
+        let outcomes = (0..32)
+            .map(|_| polygon_intersection(&first, &candidate, 10_000.0).unwrap())
+            .collect::<Vec<_>>();
+        assert!(outcomes.iter().all(|value| *value == outcomes[0]));
+    }
+
+    #[test]
     fn invalid_scale_is_rejected_before_provider_call() {
         let shape = vec![vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]]];
         assert!(polygon_intersection(&shape, &shape, f64::NAN).is_err());

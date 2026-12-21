@@ -58,10 +58,10 @@ jobs:
           Open PowerShell in this folder and run:
 
           ```powershell
-          $json = & .\bazis-semantic-observe.exe "C:\path\to\project.b3d"
+          $source = "C:\path\to\project.b3d"
+          $command = '.\bazis-semantic-observe.exe "' + $source + '" > observations.json'
+          cmd.exe /d /c $command
           if ($LASTEXITCODE -ne 0) { throw "BAZIS observation failed with exit code $LASTEXITCODE" }
-          $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
-          [System.IO.File]::WriteAllText((Join-Path $PWD "observations.json"), (($json -join [Environment]::NewLine) + [Environment]::NewLine), $utf8NoBom)
           ```
 
           ## 2. Validate against the exact source

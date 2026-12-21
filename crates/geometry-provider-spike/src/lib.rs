@@ -888,8 +888,12 @@ mod tests {
         let near_tip = vec![vec![
             [-0.08, 0.08], [-0.04, 0.08], [-0.04, 0.12], [-0.08, 0.12],
         ]];
-        let result = expanded_region_intersects(&acute, &near_tip, 0.1, 10_000.0);
-        assert!(result.is_ok(), "acute-corner offset should remain numerically valid: {result:?}");
+        assert!(expanded_region_intersects(&acute, &near_tip, 0.1, 10_000.0).unwrap());
+
+        let distant = vec![vec![
+            [-0.5, 0.5], [-0.4, 0.5], [-0.4, 0.6], [-0.5, 0.6],
+        ]];
+        assert!(!expanded_region_intersects(&acute, &distant, 0.1, 10_000.0).unwrap());
     }
 
     #[test]

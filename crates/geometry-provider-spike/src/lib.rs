@@ -300,12 +300,59 @@ fn curve_intersection(
     Ok((result.len(), effective_scale, has_degeneracies))
 }
 
+
+/// Strict curve overlay result: any topology change during precision conversion is rejected.
+pub fn curve_intersection_checked(
+    subject: &i_curve::FloatCurveShape<[f64; 2]>,
+    clip: &i_curve::FloatCurveShape<[f64; 2]>,
+    scale: f64,
+) -> Result<(usize, f64), String> {
+    let (shape_count, effective_scale, has_degeneracies) = curve_intersection(subject, clip, scale)?;
+    if has_degeneracies {
+        return Err("curve conversion reported collapsed or degenerate topology on the selected precision grid".into());
+    }
+    Ok((shape_count, effective_scale))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
 
 
+
+
+    #[test]
+    fn curve_builder_rejects_open_contours() {
+        let mut builder = CurveBuilder::new();
+        builder.move_to([0.0_f64, 0.0]).unwrap()
+            .line_to([2.0, 0.0]).unwrap()
+            .line_to([2.0, 2.0]).unwrap();
+        assert!(builder.build().is_err());
+    }
+
+    #[test]
+    fn curve_conversion_degeneracy_is_not_accepted_as_success() {
+        let mut tiny_builder = CurveBuilder::new();
+        tiny_builder.move_to([0.0_f64, 0.0]).unwrap()
+            .line_to([0.00004, 0.0]).unwrap()
+            .line_to([0.00004, 0.00004]).unwrap()
+            .line_to([0.0, 0.00004]).unwrap()
+            .close_contour().unwrap();
+        let tiny = tiny_builder.build().unwrap();
+
+        let mut clip_builder = CurveBuilder::new();
+        clip_builder.move_to([-1.0_f64, -1.0]).unwrap()
+            .line_to([1.0, -1.0]).unwrap()
+            .line_to([1.0, 1.0]).unwrap()
+            .line_to([-1.0, 1.0]).unwrap()
+            .close_contour().unwrap();
+        let clip = clip_builder.build().unwrap();
+
+        let (_, _, has_degeneracies) = curve_intersection(&tiny, &clip, 1_000.0).unwrap();
+        assert!(has_degeneracies);
+        assert!(curve_intersection_checked(&tiny, &clip, 1_000.0).is_err());
+    }
 
     #[test]
     fn bounds_and_area_respect_explicit_outer_and_hole_roles() {

@@ -140,6 +140,14 @@ Not validated by this sample alone:
 - production-grade topology, machining intent, or NC readiness;
 - other BAZIS versions and BZ80/XML variants.
 
+## 7.1 Semantic observation adapter
+
+A Rust semantic observation adapter is now implemented in `crates/bazis-b3d-semantic-adapter/`, with CLI `bazis-semantic-observe`. It navigates Model and FurnList, enumerates `Obj` nodes, records viewer-derived type labels, extracts source field summaries, resolves FastID references using the observed `F{FastID}` key convention, and decodes direct Contour blobs.
+
+The adapter preserves the complete Model and FurnList source trees exactly once. Per-object records reference stable source locators and contain compact direct-field summaries, avoiding repeated serialization of nested subtrees. Raw contour bytes remain preserved in the Model source tree; contour observations expose analytic segment parameters and raw record hashes.
+
+The adapter, contour decoder, native reader and semantic observation schema passed BAZIS intake CI run `50889513823`. The real sample has not yet been run through the Rust CLI as a local integration test; the CI run uses synthetic unit tests and does not ingest the private source file.
+
 ## 8. Next implementation steps
 
 1. Keep the native BZ85 reader lossless at the typed-node/blob level and retain exact source locators.

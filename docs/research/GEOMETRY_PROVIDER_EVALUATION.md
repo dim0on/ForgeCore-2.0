@@ -116,6 +116,6 @@ The six smoke tests currently pass in GitHub Actions:
 
 This establishes that both crates compile together and that the documented APIs can perform a small set of useful operations. It does **not** establish exact curve intersection, robust offsets, minimum distance, general self-intersection repair, all fill-rule/hole nesting cases, cross-platform determinism, performance at production scale or manufacturing readiness.
 
-CI run: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50841509475 (11 provider tests on Ubuntu and Windows); full intake pipeline: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50841509446; full intake pipeline: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50840101352
+CI run: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50841838164 (11 provider tests on Ubuntu and Windows); full intake pipeline: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50841838179; full intake pipeline: https://github.com/dim0on/ForgeCore-2.0/actions/runs/50840101352
 
 The production provider decision remains open. Continue with the complete fixture matrix, including offset collapse, narrow necks, near-threshold clearance, circular/elliptic arcs, nested islands, coordinate-range limits, resource limits and repeated runs.

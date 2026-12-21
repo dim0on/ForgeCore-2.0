@@ -226,6 +226,41 @@ fn collect_named<'a>(node: &'a Node, name: &str, locator: &str, out: &mut Vec<(&
     }
 }
 
+fn flatten_records(node: &Node, locator: &str, parent: Option<&str>, source_branch: &str,
+                   furnlist: Option<&Node>, records: &mut Vec<Value>) {
+    let type_code = child(node, "Type").and_then(|item| integer_value(&item.value));
+    let relationships = if type_code == Some(3001) {
+        child(node, "FastID").and_then(|item| integer_value(&item.value)).and_then(|fast_id| {
+            let key = format!("F{fast_id}");
+            furnlist.and_then(|list| list.children.iter().position(|item| item.name.as_deref() == Some(&key)))
+                .map(|index| vec![json!({
+                    "relation_type": "viewer_fast_id_lookup",
+                    "target_locator": format!("document/root/FurnList/children/{index}"),
+                    "raw_value": value_summary(&child(node, "FastID").expect("FastID exists").value)
+                })])
+        }).unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    records.push(json!({
+        "locator": locator,
+        "record_type": Value::Null,
+        "parent_locator": parent,
+        "raw_fields": {
+            "node_name": node.name,
+            "typed_value": value_summary(&node.value),
+            "section_offset": node.section_offset,
+            "section_offset_basis": "decoded_section_bytes",
+            "child_count": node.children.len(),
+            "source_branch": source_branch
+        },
+        "relationships": relationships
+    }));
+    for (index, item) in node.children.iter().enumerate() {
+        flatten_records(item, &format!("{locator}/children/{index}"), Some(locator), source_branch, furnlist, records);
+    }
+}
+
 fn observe_object(node: &Node, locator: &str, furnlist: Option<&Node>) -> Value {
     let type_code = child(node, "Type").and_then(|n| integer_value(&n.value));
     let fast_id = child(node, "FastID").and_then(|n| integer_value(&n.value));
@@ -282,6 +317,13 @@ pub fn observe(report: &Report) -> Value {
     if let Some(model_node) = model {
         collect_named(model_node, "Obj", "document/root/Model", &mut object_nodes);
     }
+    let mut records = Vec::new();
+    if let Some(model_node) = model {
+        flatten_records(model_node, "document/root/Model", None, "Model", furnlist, &mut records);
+    }
+    if let Some(furnlist_node) = furnlist {
+        flatten_records(furnlist_node, "document/root/FurnList", None, "FurnList", None, &mut records);
+    }
     let objects = object_nodes.iter().map(|(node, locator)| observe_object(node, locator, furnlist)).collect::<Vec<_>>();
 
     let model_source_tree = model.map(|node| node_tree(node, "document/root/Model")).unwrap_or(Value::Null);
@@ -321,6 +363,7 @@ pub fn observe(report: &Report) -> Value {
         "source_sha256": report.source_sha256,
         "data": {
             "format_candidate": report.format_candidate,
+            "records": records,
             "header": node_tree(&report.header.root, "header/root"),
             "document_root": {
                 "locator": "document/root",
@@ -446,6 +489,25 @@ mod tests {
         assert_eq!(observation["segment_count"], 1);
         assert_eq!(observation["segments"][0]["kind"], "circular_arc");
         assert_eq!(observation["segments"][0]["direction_flag_raw"], 1);
+    }
+
+    #[test]
+    fn emits_flat_records_for_mapping_runtime_with_raw_fastid_relationship() {
+        let fastener = node("Obj", NodeValue::None, vec![
+            node("Type", NodeValue::I32(3001), vec![], 10),
+            node("FastID", NodeValue::I32(42), vec![], 11),
+        ], 9);
+        let model = node("Model", NodeValue::None, vec![fastener], 8);
+        let definition = node("F42", NodeValue::None, vec![], 12);
+        let furnlist = node("FurnList", NodeValue::None, vec![definition], 13);
+        let document = node("Document", NodeValue::None, vec![model, furnlist], 7);
+        let result = observe(&report(document));
+        let records = result["data"]["records"].as_array().unwrap();
+        let object_record = records.iter().find(|item| item["locator"] == "document/root/Model/children/0").unwrap();
+        assert_eq!(object_record["raw_fields"]["typed_value"]["kind"], "none");
+        assert_eq!(object_record["relationships"][0]["relation_type"], "viewer_fast_id_lookup");
+        assert_eq!(object_record["relationships"][0]["target_locator"], "document/root/FurnList/children/0");
+        assert!(records.iter().any(|item| item["locator"] == "document/root/Model/children/0/children/1"));
     }
 
     #[test]

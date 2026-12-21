@@ -44,3 +44,6 @@ Reconsider the candidate if curve overlay or near-threshold behavior fails the N
 ## References
 
 See [Planar Geometry Provider Evaluation](../research/GEOMETRY_PROVIDER_EVALUATION.md) for the candidate comparison, external source links, precision requirements and fixture matrix.
+
+
+The provider spike has progressed beyond overlay smoke tests: it now exercises bounds, area, rigid quarter-turn transforms, hole-aware containment, winding-aware offsets, and conservative polygonal separation intervals with explicit Meets/Violates/Indeterminate outcomes. The 30-test revision passed on Ubuntu and Windows; the current role-aware-offset revision is being re-run. This remains a non-production candidate evaluation, not approval of iOverlay/iCurve for production.

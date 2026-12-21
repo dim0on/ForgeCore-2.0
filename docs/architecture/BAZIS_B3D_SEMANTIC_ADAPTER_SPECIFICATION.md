@@ -34,7 +34,7 @@ The adapter currently:
 - locates the immediate `Document.Model` and `Document.FurnList` branches;
 - recursively locates `Obj` nodes under `Model`;
 - extracts direct `Type`, `ID`, `Name`, `Mat`, `Trans`, `FastID`, and `Contour` fields without assigning production semantics;
-- preserves every object's complete recursive source tree and decoded-section offsets;
+- emits one flat, parent-linked record for every Header/Document node, with raw typed values and decoded-section offsets; blob and raw-text bytes are carried once in their record value;
 - exposes repeated field names without overwriting earlier occurrences;
 - adds viewer-derived type-code labels with explicit non-authoritative provenance;
 - resolves Type 3001 `FastID` values against FurnList child keys using the viewer-observed `F{FastID}` convention;
@@ -51,7 +51,7 @@ The current adapter's output is an observation envelope, not an FDM part model. 
 - `TexDir` and `TexAngle` are preserved; grain axis and material texture policy are not inferred.
 - `Trans` is preserved; transform order, handedness, units and axis conversion are not inferred.
 - `Thick` and `Thickness` remain source values; no unit assignment is made here.
-- `Butts`, `Plastics`, `Bent`, `BentContour`, `BentDirection`, drilling fields and TriData remain in the recursive source tree. No edge treatment, bent-panel solid, machining feature or CAM operation is generated yet.
+- `Butts`, `Plastics`, `Bent`, `BentContour`, `BentDirection`, drilling fields and TriData remain in the flat source records and raw collection projections. No edge treatment, bent-panel solid, machining feature or CAM operation is generated yet.
 - Fastener linkage is an observed lookup convention, not a universal relational guarantee.
 
 ## 4. Real-file evidence
@@ -69,22 +69,23 @@ The source file and its extracted geometry are intentionally not committed. Thes
 ## 5. Current verification boundary
 
 Synthetic unit tests cover:
-- Model object traversal;
+- Model object traversal and flat-record locator coverage;
 - viewer-derived type label emission;
 - preservation of unknown fields and blobs;
-- FastID/FurnList lookup convention;
+- panel `Butts`/`Plastics` and FurnList `Holes` raw collection projections;
+- FastID/FurnList lookup convention and explicit flat relationship output;
+- analytic contour integration without tessellation;
 - explicit absence of inferred physical-side and transform semantics.
 
 The BAZIS intake CI compiles and tests the native reader, contour decoder and semantic adapter. A successful CI run does not mean the user's private B3D has been ingested by the Rust CLI. That real-file differential check remains an outstanding task.
 
 ## 6. Next steps
 
-1. Run `bazis-semantic-observe` against the real user file in a local controlled environment and compare aggregate counts to the inspected sample manifest.
-2. Validate every contour blob's decoded status and compare exact contour record counts.
-3. Extend the adapter with typed observations for `Butts`, `Plastics`, panel thickness and material tokens while preserving original field trees.
-4. Add transform observation records only after a controlled comparison against the viewer's hierarchy and rendered positions.
-5. Establish source-side controlled fixtures before mapping FaceA/FaceB, texture direction, drilling semantics or operation intent.
-6. Only then add a separate Mapping Profile layer that converts verified observations into FDM entities.
+1. Run `bazis-semantic-observe` against the real user file in a local controlled environment, then run `tools/bazis_semantic_contract/validator.py` against the output.
+2. Compare Model/FurnList counts, FastID links, 284 Butt records, 899 Hole records and all contour segment counts with the inspected sample manifest.
+3. Differentially compare hierarchy transforms and rendered positions with the viewer before promoting any coordinate or side mapping.
+4. Establish source-side controlled fixtures before mapping FaceA/FaceB, texture direction, drilling semantics or operation intent.
+5. Define exact Mapping Profile rules only for source fields backed by reviewed evidence; the adapter's runtime-compatible records do not authorize semantic promotion by themselves.
 
 ## 7. Non-goals
 

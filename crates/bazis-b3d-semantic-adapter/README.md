@@ -1,6 +1,6 @@
 # BAZIS BZ85 Semantic Observation Adapter
 
-This crate is the second layer after the strict BZ85 container/tree reader. It navigates the observed `Document.Model` and `Document.FurnList` branches, emits object observations, preserves raw field values and source locators, and decodes panel/profile `Contour` blobs through the loss-preserving contour decoder.
+This crate is the second layer after the strict BZ85 container/tree reader. It emits both a flat `data.records` view compatible with the Mapping Profile Runtime's record contract and focused `model_objects`/`furnlist_entries` projections for inspection. It navigates the observed `Document.Model` and `Document.FurnList` branches, emits object observations, preserves raw field values and source locators, and decodes panel/profile `Contour` blobs through the loss-preserving contour decoder.
 
 The adapter also exposes raw, locator-bearing `Butts` and `Plastics` collection entries with their direct field summaries. This is a navigation/provenance aid only: no edge-treatment, finish-stack or physical-side semantics are assigned. The adapter deliberately does not produce FDM parts. Viewer type labels are tagged as viewer-derived interpretations. `FastID` links are resolved using the viewer-observed `F{FastID}` key convention and are labelled as such. `FrontFace`, `TexDir`, transforms, units, and manufacturing intent remain unclassified.
 

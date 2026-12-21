@@ -8,6 +8,7 @@ on:
       - "schemas/bazis-fixture-manifest.schema.json"
       - "schemas/bazis-fixture-run-record.schema.json"
       - "schemas/bazis-adapter-observations.schema.json"
+      - "schemas/bazis-b3d-semantic-observations.schema.json"
       - "schemas/bazis-structural-snapshot.schema.json"
       - "schemas/bazis-decoded-structure-observations.schema.json"
       - "schemas/bazis-assembly-plan.schema.json"

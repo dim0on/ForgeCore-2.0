@@ -30,6 +30,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "records",
         "format_candidate",
         "header",
         "document_root",
@@ -223,6 +224,59 @@
               "type": "null"
             }
           ]
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "locator",
+              "record_type",
+              "parent_locator",
+              "raw_fields",
+              "relationships"
+            ],
+            "properties": {
+              "locator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "record_type": {},
+              "parent_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "raw_fields": {
+                "type": "object"
+              },
+              "relationships": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "relation_type",
+                    "target_locator",
+                    "raw_value"
+                  ],
+                  "properties": {
+                    "relation_type": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "target_locator": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "raw_value": {}
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }

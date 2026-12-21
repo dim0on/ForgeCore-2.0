@@ -48,21 +48,21 @@ def flatten_source_tree(node, parent=None, branch="Model"):
 
 
 def envelope(digest):
-    model_tree = source_tree("document/root/Model", "Model", [
-        source_tree("document/root/Model/children/0", "Obj", [
-            source_tree("document/root/Model/children/0/children/0", "Type")
+    model_tree = source_tree("document/root/children/0", "Model", [
+        source_tree("document/root/children/0/children/0", "Obj", [
+            source_tree("document/root/children/0/children/0/children/0", "Type")
         ])
     ])
-    furn_tree = source_tree("document/root/FurnList", "FurnList", [
-        source_tree("document/root/FurnList/children/0", "F42", [
-            source_tree("document/root/FurnList/children/0/children/0", "FastID"),
-            source_tree("document/root/FurnList/children/0/children/1", "Holes", [
-                source_tree("document/root/FurnList/children/0/children/1/children/0", "Hole")
+    furn_tree = source_tree("document/root/children/1", "FurnList", [
+        source_tree("document/root/children/1/children/0", "F42", [
+            source_tree("document/root/children/1/children/0/children/0", "FastID"),
+            source_tree("document/root/children/1/children/0/children/1", "Holes", [
+                source_tree("document/root/children/1/children/0/children/1/children/0", "Hole")
             ]),
         ])
     ])
     obj = {
-        "locator": "document/root/Model/children/0",
+        "locator": "document/root/children/0/children/0",
         "source_node_name": "Obj",
         "source_type_code": 4002,
         "viewer_type_interpretation": "panel",
@@ -91,7 +91,7 @@ def envelope(digest):
             "model_objects": [obj],
             "furnlist_entry_count": 1,
             "furnlist_entries": [{
-                "locator": "document/root/FurnList/children/0",
+                "locator": "document/root/children/1/children/0",
                 "source_key": "F42",
                 "child_count": 2,
                 "raw_fields": {
@@ -145,7 +145,7 @@ class SemanticObservationValidatorTests(unittest.TestCase):
 
     def test_furnlist_hole_count_mismatch_is_rejected(self):
         self.payload["data"]["furnlist_entries"][0]["source_collections"]["Holes"] = {
-            "collection_locator": "document/root/FurnList/children/0/children/1",
+            "collection_locator": "document/root/children/1/children/0/children/1",
             "source_collection_name": "Holes",
             "entry_count": 1,
             "entries": [],
@@ -156,7 +156,7 @@ class SemanticObservationValidatorTests(unittest.TestCase):
 
     def test_panel_collection_count_mismatch_is_rejected(self):
         self.payload["data"]["model_objects"][0]["source_collections"]["Butts"] = {
-            "collection_locator": "document/root/Model/children/0/children/1",
+            "collection_locator": "document/root/children/0/children/0/children/1",
             "source_collection_name": "Butts",
             "entry_count": 1,
             "entries": [],

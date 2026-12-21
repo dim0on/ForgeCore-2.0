@@ -102,6 +102,21 @@ The native reader was corrected to map `1 | 2 | 8` to `Bool(tag == 2)`, and a re
 
 **Correction commit:** `cd86ca83e2da0833469915f3903db08887d59175`.
 
+## 6.1 Loss-preserving contour decoder implementation
+
+A separate Rust crate, `crates/bazis-contour-decoder/`, now implements the viewer-observed contour record layouts:
+
+- tag 16 line segments;
+- tag 18 circular arcs, retaining the original direction byte without assigning CW/CCW meaning;
+- tags 17 and 20 full-circle records, retaining the signed source radius parameter.
+
+Every decoded segment retains its exact raw record bytes, and the contour retains the complete source blob. The decoder does not tessellate arcs, join loops, infer units, or assign manufacturing semantics.
+
+The crate has 10 unit tests covering all four tags, raw-byte preservation, malformed/truncated records, invalid counts, non-finite coordinates, unknown tags, and trailing data. BAZIS intake CI run `50887873205` completed successfully, including both the native-reader and contour-decoder test steps.
+
+Important boundary: the real sample's 572 line and 2 arc records were independently inspected against the viewer's record layout; the new Rust crate's tests currently use synthetic record bytes. A real-sample integration test is still required before claiming that the Rust contour decoder has ingested the complete customer file.
+
+
 The correction passed GitHub Actions run `50887207720` (workflow `BAZIS intake validation`): native-reader unit tests **13/13**, CLI observation integration test **1/1**, and the complete workflow concluded successfully. The isolated geometry provider suite also passed **32/32** in the same run. This CI run validates the code change and regression tests; it did not ingest the user's private sample as a CI fixture.
 
 ## 7. What this sample validates — and what it does not
@@ -129,6 +144,6 @@ Not validated by this sample alone:
 
 1. Keep the native BZ85 reader lossless at the typed-node/blob level and retain exact source locators.
 2. Add a separate semantic observation adapter for `Document.Model.Obj` and `Document.FurnList`; do not bake viewer-specific labels into the low-level reader.
-3. Implement and test contour decoding for tags 16, 17, 18, and 20 while preserving analytic source records.
+3. Integrate the tested contour decoder into the BAZIS semantic observation adapter and add a real-sample integration check while preserving analytic source records.
 4. Add this sample's aggregate counts as a private-data-free regression manifest; do not commit the source B3D or extracted geometry.
 5. Differentially compare hierarchy transforms and rendered output with the viewer before promoting any coordinate or side mapping into FDM semantics.

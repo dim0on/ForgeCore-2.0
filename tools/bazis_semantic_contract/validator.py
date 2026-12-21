@@ -85,6 +85,15 @@ def validate_consistency(payload: dict[str, Any]) -> None:
         for relation in record["relationships"]:
             if relation["target_locator"] not in record_locator_set:
                 raise ValidationError("dangling_relationship_target", f"{record['locator']} references missing target {relation['target_locator']}")
+    parents = {record["locator"]: record["parent_locator"] for record in records}
+    for locator in parents:
+        visited: set[str] = set()
+        current: str | None = locator
+        while current is not None:
+            if current in visited:
+                raise ValidationError("parent_cycle", f"Structural parent cycle detected at {current}")
+            visited.add(current)
+            current = parents.get(current)
     if any(locator not in record_locator_set for locator in [item["locator"] for item in objects]):
         raise ValidationError("model_object_record_missing", "A model object locator is absent from flat records")
     if any(locator not in record_locator_set for locator in [item["locator"] for item in entries]):

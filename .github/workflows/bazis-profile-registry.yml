@@ -19,6 +19,8 @@ on:
       - "tools/bazis_intake_snapshot/**"
       - "tools/bazis_fdm_assembler/**"
       - "crates/bazis-native-reader/**"
+      - "crates/geometry-provider-spike/**"
+      - ".github/workflows/geometry-provider-spike.yml"
       - "schemas/fdm-production-part.schema.json"
       - "schemas/fdm-production-part-catalog.json"
       - "schemas/fdm-production-job-input.schema.json"
@@ -92,3 +94,5 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
       - name: Test BAZIS native reader
         run: cargo test --manifest-path crates/bazis-native-reader/Cargo.toml --all-targets
+      - name: Test isolated geometry provider spike
+        run: cargo test --manifest-path crates/geometry-provider-spike/Cargo.toml --all-targets

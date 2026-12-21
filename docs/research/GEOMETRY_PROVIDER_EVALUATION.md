@@ -142,3 +142,15 @@ The current 30-test revision passes on both Ubuntu and Windows. Hole-aware conta
 **Limits remain significant:** this distance experiment operates on polygonal line segments only. It is not an analytic-curve distance solver or a formal exact-distance certificate. Curved source geometry must retain its CGM authority and provide a bounded polygonal approximation whose deviation is added to the interval. Round-offset accuracy, acute-corner behavior, inward-offset collapse, large-scale performance and a broad adversarial corpus remain open. No production provider is selected.
 
 The current verified provider-spike commit is `1e3885ca1c3600692683ea2fa1ccd597e1f00c9a`; the Geometry provider spike workflow and the full BAZIS intake validation workflow both completed successfully on this commit.
+
+## 12. Acute-corner and disconnected-component cases — 2026-12-21
+
+Two additional adversarial test cases have been added to the isolated Rust spike:
+
+- an acute triangular corner with a nearby candidate and a distant control candidate, exercising the current bounded-miter offset path;
+- disconnected material components, checking that a candidate near one component is detected while a remote candidate remains clear.
+
+These cases extend the test source from 30 to 32 tests. They are **not yet recorded as passing**: no GitHub Actions run was returned for the commits created through the repository connector. The CI path filter was corrected so future pull-request changes under `crates/geometry-provider-spike/**` trigger the combined BAZIS intake workflow. A successful run is still required before treating these cases as verified.
+
+The acute-corner case is a behavioral smoke test, not a proof that miter offsets equal Euclidean distance or are uniformly conservative for every concavity. The spike still uses `LineJoin::Miter(2.0)`; round-offset accuracy, offset topology changes, narrow feature collapse and independent-engine differential checks remain open. No provider selection or production-readiness claim follows from adding these tests.
+

@@ -123,6 +123,28 @@ class SemanticObservationValidatorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "furnlist_entry_count"):
             validate_observations(self.source, self.payload, SCHEMA)
 
+    def test_furnlist_hole_count_mismatch_is_rejected(self):
+        self.payload["data"]["furnlist_entries"][0]["source_collections"]["Holes"] = {
+            "collection_locator": "document/root/FurnList/children/0/children/1",
+            "source_collection_name": "Holes",
+            "entry_count": 1,
+            "entries": [],
+            "semantic_status": "raw_collection_observation_no_manufacturing_mapping",
+        }
+        with self.assertRaisesRegex(ValidationError, "Holes entry_count"):
+            validate_observations(self.source, self.payload, SCHEMA)
+
+    def test_panel_collection_count_mismatch_is_rejected(self):
+        self.payload["data"]["model_objects"][0]["source_collections"]["Butts"] = {
+            "collection_locator": "document/root/Model/children/0/children/1",
+            "source_collection_name": "Butts",
+            "entry_count": 1,
+            "entries": [],
+            "semantic_status": "raw_collection_observation_no_manufacturing_mapping",
+        }
+        with self.assertRaisesRegex(ValidationError, "collection Butts"):
+            validate_observations(self.source, self.payload, SCHEMA)
+
     def test_type_code_count_mismatch_is_rejected(self):
         self.payload["data"]["model_type_code_counts"] = {"4001": 1}
         with self.assertRaisesRegex(ValidationError, "model_type_code_counts"):

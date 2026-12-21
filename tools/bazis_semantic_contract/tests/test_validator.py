@@ -1,0 +1,117 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from validator import ValidationError, validate_observations
+
+
+ROOT = Path(__file__).resolve().parents[3]
+SCHEMA = json.loads((ROOT / "schemas" / "bazis-b3d-semantic-observations.schema.json").read_text(encoding="utf-8"))
+
+
+def source_tree(locator, name, children=None):
+    children = children or []
+    return {
+        "locator": locator,
+        "node_name": name,
+        "typed_value": {"kind": "none"},
+        "section_offset": 0,
+        "section_offset_basis": "decoded_section_bytes",
+        "child_count": len(children),
+        "children": children,
+    }
+
+
+def envelope(digest):
+    header = source_tree("header/root", "Header")
+    model_tree = source_tree("document/root/Model", "Model", [
+        source_tree("document/root/Model/children/0", "Obj", [
+            source_tree("document/root/Model/children/0/children/0", "Type")
+        ])
+    ])
+    furn_tree = source_tree("document/root/FurnList", "FurnList")
+    obj = {
+        "locator": "document/root/Model/children/0",
+        "source_node_name": "Obj",
+        "source_type_code": 4002,
+        "viewer_type_interpretation": "panel",
+        "viewer_type_interpretation_evidence": "inspected_b3d_viewer_source_not_official_registry",
+        "source_id": None,
+        "source_name": None,
+        "source_material": None,
+        "source_transform": None,
+        "raw_fields": {"Type": {"typed_value": {"kind": "i32", "value": 4002}, "section_offset": 1, "child_count": 0}},
+        "source_collections": {"Butts": None, "Plastics": None},
+        "contour_observation": None,
+        "fastener_definition_link": None,
+        "semantic_status": "source_observation_only",
+    }
+    return {
+        "observation_schema_version": "1.0",
+        "adapter_id": "forgecore.bazis.bz85-semantic-observer",
+        "adapter_version": "0.1.0",
+        "source_sha256": digest,
+        "data": {
+            "format_candidate": "bazis_bz85_container",
+            "header": header,
+            "model_source_tree": model_tree,
+            "furnlist_source_tree": furn_tree,
+            "document_root": {"locator": "document/root", "node_name": "Document", "immediate_child_names": ["Model", "FurnList"]},
+            "model_object_count": 1,
+            "model_type_code_counts": {"4002": 1},
+            "model_objects": [obj],
+            "furnlist_entry_count": 0,
+            "furnlist_entries": [],
+            "resolved_fastener_definition_links": 0,
+            "container_report": {
+                "file_bytes": 4, "marker_offset": 0, "compressed_document_bytes": 1,
+                "decompressed_document_bytes": 1, "header_node_count": 1, "document_node_count": 1,
+                "limitations": []
+            },
+            "diagnostics": [],
+            "semantic_boundary": [],
+        },
+    }
+
+
+class SemanticObservationValidatorTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.source = Path(self.temp.name) / "sample.b3d"
+        self.source.write_bytes(b"test")
+        self.digest = hashlib.sha256(b"test").hexdigest()
+        self.payload = envelope(self.digest)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_valid_source_bound_observation_passes(self):
+        result = validate_observations(self.source, self.payload, SCHEMA)
+        self.assertEqual(result["model_objects"], 1)
+
+    def test_source_fingerprint_mismatch_is_rejected(self):
+        self.payload["source_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValidationError, "different source file"):
+            validate_observations(self.source, self.payload, SCHEMA)
+
+    def test_object_count_mismatch_is_rejected(self):
+        self.payload["data"]["model_object_count"] = 2
+        with self.assertRaisesRegex(ValidationError, "model_object_count"):
+            validate_observations(self.source, self.payload, SCHEMA)
+
+    def test_type_code_count_mismatch_is_rejected(self):
+        self.payload["data"]["model_type_code_counts"] = {"4001": 1}
+        with self.assertRaisesRegex(ValidationError, "model_type_code_counts"):
+            validate_observations(self.source, self.payload, SCHEMA)
+
+    def test_symlink_source_is_rejected(self):
+        link = Path(self.temp.name) / "link.b3d"
+        link.symlink_to(self.source)
+        with self.assertRaisesRegex(ValidationError, "symbolic link"):
+            validate_observations(link, self.payload, SCHEMA)
+
+
+if __name__ == "__main__":
+    unittest.main()

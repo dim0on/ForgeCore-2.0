@@ -26,6 +26,27 @@ def source_tree(locator, name, children=None):
     }
 
 
+def flatten_source_tree(node, parent=None, branch="Model"):
+    record = {
+        "locator": node["locator"],
+        "record_type": None,
+        "parent_locator": parent,
+        "raw_fields": {
+            "node_name": node["node_name"],
+            "typed_value": node["typed_value"],
+            "section_offset": node["section_offset"],
+            "section_offset_basis": node["section_offset_basis"],
+            "child_count": node["child_count"],
+            "source_branch": branch,
+        },
+        "relationships": [],
+    }
+    result = [record]
+    for child in node["children"]:
+        result.extend(flatten_source_tree(child, node["locator"], branch))
+    return result
+
+
 def envelope(digest):
     header = source_tree("header/root", "Header")
     model_tree = source_tree("document/root/Model", "Model", [
@@ -64,6 +85,7 @@ def envelope(digest):
         "source_sha256": digest,
         "data": {
             "format_candidate": "bazis_bz85_container",
+            "records": flatten_source_tree(model_tree, branch="Model") + flatten_source_tree(furn_tree, branch="FurnList"),
             "header": header,
             "model_source_tree": model_tree,
             "furnlist_source_tree": furn_tree,
